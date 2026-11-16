@@ -1044,7 +1044,8 @@ function getBoardCell(
 
 function renderShipSprites(
   board,
-  ships
+  ships,
+  lineup = selectedLineup
 ) {
 
   if (
@@ -1063,7 +1064,7 @@ function renderShipSprites(
   ships.forEach(
     ship => {
 
-      const definition =
+      let definition =
         SHIP_TYPES.find(
           item =>
             item.id
@@ -1085,6 +1086,13 @@ function renderShipSprites(
       }
 
 
+      const assetId = lineup === "nailong"
+        ? ({ destroyer: "radar", radar: "destroyer" }[ship.id] || ship.id)
+        : ship.id;
+      definition = { ...definition,
+        sprite: lineup === "nailong" ? `/static/images/ships/${assetId}.png?v=egg-expedition-2` : "/static/images/ships/character-ship-sprites.png",
+        logo: lineup === "nailong" ? `/static/images/ships/${assetId}-logo.png` : "/static/images/ships/character-line-logos.png"
+      };
       const cells =
         ship.cells.map(
           cellKey => {
@@ -1262,6 +1270,23 @@ function renderShipSprites(
 
       logo.style.height =
         `${cellSize * 0.78}px`;
+
+      const quadrant = { destroyer: "0 0", radar: "100% 0", shield: "0 100%", missile: "100% 100%" }[ship.id];
+      sprite.style.backgroundSize = lineup === "nailong" ? "100% 100%" : ship.id === "missile" ? "188% 200%" : "200% 200%";
+      sprite.style.backgroundPosition = lineup === "nailong" ? "center" : quadrant;
+      sprite.style.transform = lineup === "nailong"
+        ? ship.id === "destroyer" ? "scaleX(-1)" : ship.id === "radar" ? "scale(1.15)" : "none"
+        : ship.id === "destroyer" ? "scale(1.45)" : "none";
+      sprite.style.bottom = lineup === "nailong" && ship.id === "missile" ? "-12%" : "0";
+      sprite.style.clipPath = lineup === "chiikawa" && ship.id === "shield" ? "inset(0 5% 0 0)" : "none";
+      logo.style.backgroundSize = lineup === "nailong" ? "100% 100%" : "200% 200%";
+      logo.style.backgroundPosition = lineup === "nailong" ? "center" : quadrant;
+      logo.style.left = (lineup === "nailong" ? ["destroyer", "shield"] : ["radar", "missile"]).includes(ship.id) ? "12%" : "88%";
+      if (ship.sunk && board.id === "enemyBoard") {
+        visual.classList.add("sunk-ship-revealed");
+        visual.style.opacity = "0.85";
+        visual.setAttribute("aria-label", `已擊沉 ${definition.name}`);
+      }
 
       visual.appendChild(
         sprite
@@ -2340,7 +2365,8 @@ if (confirmSetupBtn) {
               playerId,
 
             ships:
-              setupShips
+              setupShips,
+            lineup: selectedLineup
           }
         );
 
@@ -2670,6 +2696,8 @@ function renderBattle() {
     );
   }
 
+
+  renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], state.enemy_lineup || "chiikawa");
 
   renderSkills(
     state
