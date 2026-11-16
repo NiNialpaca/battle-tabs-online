@@ -4,95 +4,32 @@ const SHIP_TYPES = [
     name: "Destroyer",
     size: 2,
     cooldown: 3,
-    description: "指定中心格必炸，並隨機轟炸周圍最多 4 格。",
-    sprite: "/static/images/ships/character-ship-sprites.png",
-    logo: "/static/images/ships/character-line-logos.png"
+    description: "指定中心格必炸，並隨機轟炸周圍最多 4 格。"
   },
   {
     id: "radar",
     name: "Radar Ship",
     size: 3,
     cooldown: 3,
-    description: "掃描 3×3 區域，並攻擊指定的中心格。",
-    sprite: "/static/images/ships/character-ship-sprites.png",
-    logo: "/static/images/ships/character-line-logos.png"
+    description: "掃描 3×3 區域，並攻擊指定的中心格。"
   },
   {
     id: "shield",
     name: "Shield Ship",
     size: 3,
     cooldown: 4,
-    description: "啟動後，下一次攻擊會被轉移到鄰近格。",
-    sprite: "/static/images/ships/character-ship-sprites.png",
-    logo: "/static/images/ships/character-line-logos.png"
+    description: "啟動後，下一次攻擊會被轉移到鄰近格。"
   },
   {
     id: "missile",
     name: "Missile Ship",
     size: 4,
     cooldown: 4,
-    description: "十字攻擊中心與上下左右共 5 格。",
-    sprite: "/static/images/ships/character-ship-sprites.png",
-    logo: "/static/images/ships/character-line-logos.png"
+    description: "十字攻擊中心與上下左右共 5 格。"
   }
 ];
 
 const BOARD_SIZE = 10;
-
-const LINEUPS = [
-  { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶龍", "奶蛙"] },
-  { id: "chiikawa", name: "吉伊卡哇艦隊", characters: ["小八", "烏薩奇", "小桃", "吉一"] },
-  { id: "coming", name: "第三主題", characters: [], unavailable: true }
-];
-let selectedLineup = "chiikawa";
-
-function renderLineupPicker() {
-  document.body.dataset.lineup = selectedLineup;
-  let options = document.getElementById("lineupOptions");
-  if (!options) {
-    const screen = document.getElementById("setupScreen");
-    if (screen) {
-      const picker = document.createElement("div");
-      picker.className = "lineup-picker";
-      picker.innerHTML = '<h3>選擇你的陣容</h3><div id="lineupOptions" class="lineup-options"></div><p id="lineupStatus" aria-live="polite"></p>';
-      screen.querySelector(".setup-layout")?.before(picker);
-      options = document.getElementById("lineupOptions");
-    }
-  }
-  if (!options) return;
-  options.replaceChildren();
-  LINEUPS.forEach(lineup => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "lineup-option";
-    button.setAttribute("aria-pressed", String(lineup.id === selectedLineup));
-    button.disabled = lineup.unavailable || setupLocked;
-    const title = document.createElement("strong");
-    title.textContent = lineup.name;
-    const detail = document.createElement("span");
-    detail.textContent = lineup.unavailable ? "即將推出" : lineup.characters.join(" ／ ");
-    button.append(title, detail);
-    button.onclick = () => {
-      selectedLineup = lineup.id;
-      selectedSetupShip = null;
-      selectedPlacementShipId = null;
-      SHIP_TYPES.forEach((ship, index) => {
-        const assetId = { destroyer: "radar", radar: "destroyer" }[ship.id] || ship.id;
-        ship.sprite = lineup.id === "nailong"
-          ? `/static/images/ships/${assetId}.png?v=egg-expedition-2`
-          : "/static/images/ships/character-ship-sprites.png";
-        ship.logo = lineup.id === "nailong"
-          ? `/static/images/ships/${assetId}-logo.png`
-          : "/static/images/ships/character-line-logos.png";
-      });
-      renderSetup();
-    };
-    options.append(button);
-  });
-  document.getElementById("lineupStatus").textContent = setupLocked
-    ? "陣容已套用，部署期間固定使用此陣容。"
-    : `目前陣容：${LINEUPS.find(item => item.id === selectedLineup).name}`;
-}
 
 
 // ======================================================
@@ -117,21 +54,14 @@ let setupShips = [];
 
 let setupShipIndex = 0;
 
-// 以第一個格子為旋轉軸，順時針角度依序為 0、90、180、270 度
-let direction = 0;
+let direction = "horizontal";
 
 let setupLocked = false;
 
-// 目前選中的已部署船
 let selectedSetupShip = null;
 
-// 目前準備放置的船
-let selectedPlacementShipId = null;
-
-// 拖曳中的船
 let draggingShipIndex = null;
 
-// 抓住的是船的哪一格
 let dragOffsetRow = 0;
 let dragOffsetCol = 0;
 
@@ -143,6 +73,9 @@ let dragOffsetCol = 0;
 let latestState = null;
 
 let selectedSkill = null;
+
+// 攻擊動畫播放時防止連點
+let attackAnimating = false;
 
 
 // ======================================================
@@ -201,9 +134,7 @@ function wsUrl() {
       : "ws";
 
 
-  return (
-    `${protocol}://${location.host}/ws`
-  );
+  return `${protocol}://${location.host}/ws`;
 }
 
 
@@ -365,7 +296,7 @@ function scheduleReconnect() {
 
 
 // ======================================================
-// 傳訊息
+// 傳送資料
 // ======================================================
 
 function send(
@@ -545,7 +476,7 @@ function handleMessage(msg) {
 
 
   // ====================================================
-  // 建房成功
+  // 建立房間成功
   // ====================================================
 
   if (
@@ -586,7 +517,7 @@ function handleMessage(msg) {
 
 
   // ====================================================
-  // 加入成功
+  // 加入房間
   // ====================================================
 
   if (
@@ -686,7 +617,7 @@ function handleMessage(msg) {
 
 
   // ====================================================
-  // 對手斷線 / 重連
+  // 對手連線狀態
   // ====================================================
 
   if (
@@ -714,7 +645,7 @@ function handleMessage(msg) {
 
 
   // ====================================================
-  // 擊沉
+  // 擊沉通知
   // ====================================================
 
   if (
@@ -738,7 +669,7 @@ function handleMessage(msg) {
 
 
   // ====================================================
-  // 遊戲結束
+  // GAME OVER
   // ====================================================
 
   if (
@@ -756,7 +687,7 @@ function handleMessage(msg) {
 
 
   // ====================================================
-  // State
+  // 遊戲狀態
   // ====================================================
 
   if (
@@ -885,8 +816,6 @@ function beginSetup() {
 
   selectedSetupShip = null;
 
-  selectedPlacementShipId = null;
-
   draggingShipIndex = null;
 
   dragOffsetRow = 0;
@@ -894,7 +823,7 @@ function beginSetup() {
   dragOffsetCol = 0;
 
   direction =
-    0;
+    "horizontal";
 
 
   updateDirectionButtons();
@@ -904,7 +833,7 @@ function beginSetup() {
 
 
 // ======================================================
-// 基本棋盤工具
+// 棋盤工具
 // ======================================================
 
 function key(
@@ -912,9 +841,7 @@ function key(
   col
 ) {
 
-  return (
-    `${row},${col}`
-  );
+  return `${row},${col}`;
 }
 
 
@@ -947,6 +874,7 @@ function renderBoard(
 
   container.innerHTML =
     "";
+
 
   for (
     let row = 0;
@@ -1014,9 +942,7 @@ function getBoardCell(
 ) {
 
   return [
-    ...board.querySelectorAll(
-      ".cell"
-    )
+    ...board.children
   ].find(
     cell => {
 
@@ -1039,248 +965,7 @@ function getBoardCell(
 
 
 // ======================================================
-// 顯示角色船身
-// ======================================================
-
-function renderShipSprites(
-  board,
-  ships
-) {
-
-  if (
-    !board
-    ||
-    !ships
-  ) {
-    return;
-  }
-
-
-  const boardRect =
-    board.getBoundingClientRect();
-
-
-  ships.forEach(
-    ship => {
-
-      const definition =
-        SHIP_TYPES.find(
-          item =>
-            item.id
-            ===
-            ship.id
-        );
-
-
-      if (
-        !definition
-        ||
-        !definition.sprite
-        ||
-        !ship.cells
-        ||
-        !ship.cells.length
-      ) {
-        return;
-      }
-
-
-      const cells =
-        ship.cells.map(
-          cellKey => {
-            const [row, col] =
-              cellKey
-                .split(",")
-                .map(Number);
-
-            return getBoardCell(
-              board,
-              row,
-              col
-            );
-          }
-        ).filter(Boolean);
-
-
-      if (!cells.length) {
-        return;
-      }
-
-
-      const rects =
-        cells.map(
-          cell =>
-            cell.getBoundingClientRect()
-        );
-
-
-      const minLeft =
-        Math.min(
-          ...rects.map(
-            rect => rect.left
-          )
-        );
-
-
-      const minTop =
-        Math.min(
-          ...rects.map(
-            rect => rect.top
-          )
-        );
-
-
-      const maxRight =
-        Math.max(
-          ...rects.map(
-            rect => rect.right
-          )
-        );
-
-
-      const maxBottom =
-        Math.max(
-          ...rects.map(
-            rect => rect.bottom
-          )
-        );
-
-
-      const horizontalSpan =
-        Math.max(
-          maxRight - minLeft,
-          maxBottom - minTop
-        );
-
-
-      const cellSize =
-        rects[0].width;
-
-
-      const angle =
-        getPlacedShipRotation(
-          ship
-        );
-
-
-      const occupiedWidth =
-        angle % 180 === 0
-          ? horizontalSpan
-          : cellSize;
-
-
-      const occupiedHeight =
-        angle % 180 === 0
-          ? cellSize
-          : horizontalSpan;
-
-
-      const centerX =
-        minLeft
-        +
-        occupiedWidth / 2;
-
-
-      const centerY =
-        minTop
-        +
-        occupiedHeight / 2;
-
-
-      const visual =
-        document.createElement(
-          "div"
-        );
-
-
-      visual.className =
-        "ship-visual";
-
-      visual.style.left =
-        `${centerX - horizontalSpan / 2 - boardRect.left}px`;
-
-      visual.style.top =
-        `${centerY - cellSize / 2 - boardRect.top}px`;
-
-      visual.style.width =
-        `${horizontalSpan}px`;
-
-      visual.style.height =
-        `${cellSize}px`;
-
-      visual.style.transform =
-        `rotate(${angle}deg)`;
-
-
-      const sprite =
-        document.createElement(
-          "div"
-        );
-
-
-      sprite.className =
-        `ship-sprite ship-sprite--${definition.id}`;
-
-      sprite.style.backgroundImage =
-        `url("${definition.sprite}")`;
-
-      sprite.setAttribute(
-        "role",
-        "img"
-      );
-
-      sprite.setAttribute(
-        "aria-label",
-        `${definition.name} character ship`
-      );
-
-
-      const logo =
-        document.createElement(
-          "div"
-        );
-
-
-      logo.className =
-        `ship-logo ship-logo--${definition.id}`;
-
-      logo.style.backgroundImage =
-        `url("${definition.logo}")`;
-
-      logo.setAttribute(
-        "role",
-        "img"
-      );
-
-      logo.setAttribute(
-        "aria-label",
-        `${definition.name} logo`
-      );
-
-      logo.style.width =
-        `${cellSize * 0.78}px`;
-
-      logo.style.height =
-        `${cellSize * 0.78}px`;
-
-      visual.appendChild(
-        sprite
-      );
-
-      visual.appendChild(
-        logo
-      );
-
-      board.appendChild(
-        visual
-      );
-    }
-  );
-}
-
-
-// ======================================================
-// 建立一艘船的格子
+// 建立船格
 // ======================================================
 
 function buildShipCells(
@@ -1300,22 +985,24 @@ function buildShipCells(
     i++
   ) {
 
-    let row =
-      startRow;
+    const row =
+      shipDirection
+      ===
+      "vertical"
+        ?
+        startRow + i
+        :
+        startRow;
 
-    let col =
-      startCol;
 
-
-    if (shipDirection === 90) {
-      row += i;
-    } else if (shipDirection === 180) {
-      col -= i;
-    } else if (shipDirection === 270) {
-      row -= i;
-    } else {
-      col += i;
-    }
+    const col =
+      shipDirection
+      ===
+      "horizontal"
+        ?
+        startCol + i
+        :
+        startCol;
 
 
     if (
@@ -1343,10 +1030,10 @@ function buildShipCells(
 
 
 // ======================================================
-// 判斷已放船方向
+// 判斷船方向
 // ======================================================
 
-function getPlacedShipRotation(
+function getPlacedShipDirection(
   ship
 ) {
 
@@ -1356,7 +1043,7 @@ function getPlacedShipRotation(
     ship.cells.length < 2
   ) {
 
-    return 0;
+    return "horizontal";
   }
 
 
@@ -1372,12 +1059,17 @@ function getPlacedShipRotation(
       .map(Number);
 
 
-  if (first[0] === second[0]) {
-    return second[1] > first[1] ? 0 : 180;
+  if (
+    first[0]
+    !==
+    second[0]
+  ) {
+
+    return "vertical";
   }
 
 
-  return second[0] > first[0] ? 90 : 270;
+  return "horizontal";
 }
 
 
@@ -1436,7 +1128,6 @@ function hasSetupCollision(
 // ======================================================
 
 function renderSetup() {
-  renderLineupPicker();
 
   const board =
     document.getElementById(
@@ -1449,19 +1140,11 @@ function renderSetup() {
   }
 
 
-  // ====================================================
-  // 先畫空棋盤
-  // ====================================================
-
   renderBoard(
     board,
     tryPlaceShip
   );
 
-
-  // ====================================================
-  // 顯示所有船
-  // ====================================================
 
   setupShips.forEach(
     (
@@ -1511,10 +1194,6 @@ function renderSetup() {
           }
 
 
-          // ==================================================
-          // 確認部署後不能再調整
-          // ==================================================
-
           if (setupLocked) {
 
             cell.onclick = null;
@@ -1524,10 +1203,6 @@ function renderSetup() {
             return;
           }
 
-
-          // ==================================================
-          // 點一下選船
-          // ==================================================
 
           cell.onclick =
             event => {
@@ -1542,7 +1217,7 @@ function renderSetup() {
 
 
               direction =
-                getPlacedShipRotation(
+                getPlacedShipDirection(
                   ship
                 );
 
@@ -1552,10 +1227,6 @@ function renderSetup() {
               renderSetup();
             };
 
-
-          // ==================================================
-          // 開始拖曳
-          // ==================================================
 
           cell.onpointerdown =
             event => {
@@ -1579,7 +1250,7 @@ function renderSetup() {
 
 
               direction =
-                getPlacedShipRotation(
+                getPlacedShipDirection(
                   ship
                 );
 
@@ -1593,9 +1264,9 @@ function renderSetup() {
                   .map(Number);
 
 
-              // 抓住船哪一格
               dragOffsetRow =
                 row - firstRow;
+
 
               dragOffsetCol =
                 col - firstCol;
@@ -1611,12 +1282,6 @@ function renderSetup() {
         }
       );
     }
-  );
-
-
-  renderShipSprites(
-    board,
-    setupShips
   );
 
 
@@ -1637,7 +1302,10 @@ function renderSetup() {
 
 
     SHIP_TYPES.forEach(
-      shipType => {
+      (
+        shipType,
+        index
+      ) => {
 
         const card =
           document.createElement(
@@ -1650,32 +1318,15 @@ function renderSetup() {
 
 
         const placed =
-          setupShips.some(
-            ship =>
-              ship.id
-              ===
-              shipType.id
-          );
-
-
-        if (placed) {
-          card.classList.add(
-            "used"
-          );
-
-          card.setAttribute(
-            "aria-disabled",
-            "true"
-          );
-        }
+          index
+          <
+          setupShips.length;
 
 
         if (
-          !placed
-          &&
-          selectedPlacementShipId
+          index
           ===
-          shipType.id
+          selectedSetupShip
         ) {
 
           card.classList.add(
@@ -1695,66 +1346,47 @@ function renderSetup() {
               ?
               "已鎖定"
               :
-              "已使用（請點棋盤上的船調整）";
-        } else if (
-          selectedPlacementShipId
-          ===
-          shipType.id
-        ) {
-          stateText =
-            "準備放置";
+              "已部署，可拖曳調整";
         }
 
 
         card.innerHTML = `
-          <div class="ship-card-main">
-            <div class="ship-card-art">
-              <div
-                class="ship-card-logo ship-card-logo--${shipType.id}"
-                style="background-image: url('${shipType.logo}')"
-                role="img"
-                aria-label="${shipType.name} 角色 logo"
-              ></div>
+          <strong>
+            ${shipType.name}
+          </strong>
 
-              <div
-                class="ship-card-sprite ship-card-sprite--${shipType.id}"
-                style="background-image: url('${shipType.sprite}')"
-                role="img"
-                aria-label="${shipType.name} 船隻"
-              ></div>
-            </div>
+          <span>
+            長度 ${shipType.size}
+            ｜${shipType.description}
+          </span>
 
-            <div class="ship-card-copy">
-              <strong>
-                ${shipType.name}
-              </strong>
-
-              <span>
-                長度 ${shipType.size}
-                ｜${shipType.description}
-              </span>
-
-              <span>
-                ${stateText}
-              </span>
-            </div>
-          </div>
+          <span>
+            ${stateText}
+          </span>
         `;
 
 
-        if (!placed && !setupLocked) {
+        if (
+          placed
+          &&
+          !setupLocked
+        ) {
+
           card.onclick =
             () => {
-              selectedPlacementShipId =
-                shipType.id;
 
               selectedSetupShip =
-                null;
+                index;
+
 
               direction =
-                0;
+                getPlacedShipDirection(
+                  setupShips[index]
+                );
+
 
               updateDirectionButtons();
+
               renderSetup();
             };
         }
@@ -1768,26 +1400,31 @@ function renderSetup() {
   }
 
 
-  // ====================================================
-  // 旋轉按鈕
-  // ====================================================
-
-  const rotateButton =
+  const horizontal =
     document.getElementById(
-      "rotateBtn"
+      "horizontalBtn"
     );
 
 
-  if (rotateButton) {
+  const vertical =
+    document.getElementById(
+      "verticalBtn"
+    );
 
-    rotateButton.disabled =
+
+  if (horizontal) {
+
+    horizontal.disabled =
       setupLocked;
   }
 
 
-  // ====================================================
-  // 確認部署
-  // ====================================================
+  if (vertical) {
+
+    vertical.disabled =
+      setupLocked;
+  }
+
 
   const confirm =
     document.getElementById(
@@ -1821,7 +1458,6 @@ function tryPlaceShip(
   }
 
 
-  // 正在拖船，不要同時新增船
   if (
     draggingShipIndex
     !==
@@ -1843,21 +1479,9 @@ function tryPlaceShip(
 
 
   const shipType =
-    SHIP_TYPES.find(
-      item =>
-        item.id
-        ===
-        selectedPlacementShipId
-    );
-
-
-  if (!shipType) {
-    alert(
-      "請先從艦隊清單選擇要放置的船"
-    );
-
-    return;
-  }
+    SHIP_TYPES[
+      setupShips.length
+    ];
 
 
   const cells =
@@ -1904,16 +1528,13 @@ function tryPlaceShip(
   setupShipIndex =
     setupShips.length;
 
-  selectedPlacementShipId =
-    null;
-
 
   selectedSetupShip =
     setupShips.length - 1;
 
 
   direction =
-    getPlacedShipRotation(
+    getPlacedShipDirection(
       setupShips[
         selectedSetupShip
       ]
@@ -1922,13 +1543,12 @@ function tryPlaceShip(
 
   updateDirectionButtons();
 
-  // 放置完成後立即重畫，讓船身與 logo 同步出現在棋盤上
   renderSetup();
 }
 
 
 // ======================================================
-// 移動已放的船
+// 移動船
 // ======================================================
 
 function moveSetupShip(
@@ -1968,7 +1588,7 @@ function moveSetupShip(
 
 
   const shipDirection =
-    getPlacedShipRotation(
+    getPlacedShipDirection(
       ship
     );
 
@@ -2012,7 +1632,7 @@ function moveSetupShip(
 
 
 // ======================================================
-// 全域 pointerup：拖船真正放下
+// 拖曳放下
 // ======================================================
 
 document.addEventListener(
@@ -2117,7 +1737,6 @@ document.addEventListener(
 );
 
 
-// 如果滑鼠離開視窗，也結束拖曳
 window.addEventListener(
   "blur",
   () => {
@@ -2228,38 +1847,59 @@ function rotateSetupShip(
 
 
 // ======================================================
-// 更新方向按鈕
+// 方向按鈕外觀
 // ======================================================
 
 function updateDirectionButtons() {
 
-  const rotateButton =
+  const horizontal =
     document.getElementById(
-      "rotateBtn"
+      "horizontalBtn"
     );
 
 
-  if (rotateButton) {
+  const vertical =
+    document.getElementById(
+      "verticalBtn"
+    );
 
-    rotateButton.textContent =
-      `右轉 90°（目前 ${direction}°）`;
+
+  if (horizontal) {
+
+    horizontal.classList.toggle(
+      "active",
+      direction
+      ===
+      "horizontal"
+    );
+  }
+
+
+  if (vertical) {
+
+    vertical.classList.toggle(
+      "active",
+      direction
+      ===
+      "vertical"
+    );
   }
 }
 
 
 // ======================================================
-// 旋轉 90 度
+// 水平
 // ======================================================
 
-const rotateBtn =
+const horizontalBtn =
   document.getElementById(
-    "rotateBtn"
+    "horizontalBtn"
   );
 
 
-if (rotateBtn) {
+if (horizontalBtn) {
 
-  rotateBtn.onclick =
+  horizontalBtn.onclick =
     () => {
 
       if (setupLocked) {
@@ -2267,8 +1907,8 @@ if (rotateBtn) {
       }
 
 
-      const nextDirection =
-        (direction + 90) % 360;
+      direction =
+        "horizontal";
 
 
       if (
@@ -2277,21 +1917,10 @@ if (rotateBtn) {
         null
       ) {
 
-        const rotated =
-          rotateSetupShip(
+        rotateSetupShip(
           selectedSetupShip,
-            nextDirection
-          );
-
-
-        if (!rotated) {
-          updateDirectionButtons();
-          renderSetup();
-          return;
-        }
-      } else {
-        direction =
-          nextDirection;
+          "horizontal"
+        );
       }
 
 
@@ -2303,7 +1932,51 @@ if (rotateBtn) {
 
 
 // ======================================================
-// 確認部署：從這一刻鎖死
+// 垂直
+// ======================================================
+
+const verticalBtn =
+  document.getElementById(
+    "verticalBtn"
+  );
+
+
+if (verticalBtn) {
+
+  verticalBtn.onclick =
+    () => {
+
+      if (setupLocked) {
+        return;
+      }
+
+
+      direction =
+        "vertical";
+
+
+      if (
+        selectedSetupShip
+        !==
+        null
+      ) {
+
+        rotateSetupShip(
+          selectedSetupShip,
+          "vertical"
+        );
+      }
+
+
+      updateDirectionButtons();
+
+      renderSetup();
+    };
+}
+
+
+// ======================================================
+// 確認部署
 // ======================================================
 
 const confirmSetupBtn =
@@ -2350,10 +2023,6 @@ if (confirmSetupBtn) {
       }
 
 
-      // =================================================
-      // 正式鎖定
-      // =================================================
-
       setupLocked =
         true;
 
@@ -2386,6 +2055,226 @@ if (confirmSetupBtn) {
 
       renderSetup();
     };
+}
+
+
+// ======================================================
+// 找敵方指定格
+// ======================================================
+
+function findEnemyCell(
+  row,
+  col
+) {
+
+  const board =
+    document.getElementById(
+      "enemyBoard"
+    );
+
+
+  if (!board) {
+
+    return null;
+  }
+
+
+  return [
+    ...board.children
+  ].find(
+    cell => {
+
+      return (
+        Number(
+          cell.dataset.row
+        )
+        ===
+        row
+        &&
+        Number(
+          cell.dataset.col
+        )
+        ===
+        col
+      );
+    }
+  );
+}
+
+
+// ======================================================
+// 砲彈投射＋爆炸動畫
+// ======================================================
+
+function playProjectileAnimation(
+  targetCell,
+  onComplete
+) {
+
+  if (!targetCell) {
+
+    if (onComplete) {
+      onComplete();
+    }
+
+    return;
+  }
+
+
+  attackAnimating =
+    true;
+
+
+  const targetRect =
+    targetCell.getBoundingClientRect();
+
+
+  const targetX =
+    targetRect.left
+    +
+    targetRect.width / 2;
+
+
+  const targetY =
+    targetRect.top
+    +
+    targetRect.height / 2;
+
+
+  // ====================================================
+  // 建立砲彈
+  // ====================================================
+
+  const projectile =
+    document.createElement(
+      "div"
+    );
+
+
+  projectile.className =
+    "projectile";
+
+
+  document.body.appendChild(
+    projectile
+  );
+
+
+  // 從畫面下方中央出發
+  const startX =
+    window.innerWidth / 2;
+
+
+  const startY =
+    window.innerHeight - 70;
+
+
+  projectile.style.left =
+    `${startX}px`;
+
+
+  projectile.style.top =
+    `${startY}px`;
+
+
+  // 強迫瀏覽器先算起點
+  projectile.getBoundingClientRect();
+
+
+  requestAnimationFrame(
+    () => {
+
+      projectile.style.transform =
+        `
+          translate(
+            ${targetX - startX}px,
+            ${targetY - startY}px
+          )
+          rotate(-35deg)
+        `;
+    }
+  );
+
+
+  // ====================================================
+  // 到達目標
+  // ====================================================
+
+  setTimeout(
+    () => {
+
+      projectile.remove();
+
+
+      createExplosion(
+        targetX,
+        targetY
+      );
+
+
+      // 先讓爆炸播一下再把攻擊送到 server
+      setTimeout(
+        () => {
+
+          attackAnimating =
+            false;
+
+
+          if (onComplete) {
+
+            onComplete();
+          }
+
+        },
+        280
+      );
+
+    },
+    550
+  );
+}
+
+
+// ======================================================
+// 爆炸
+// ======================================================
+
+function createExplosion(
+  x,
+  y
+) {
+
+  const explosion =
+    document.createElement(
+      "div"
+    );
+
+
+  explosion.className =
+    "explosion";
+
+
+  explosion.style.left =
+    `${x}px`;
+
+
+  explosion.style.top =
+    `${y}px`;
+
+
+  document.body.appendChild(
+    explosion
+  );
+
+
+  setTimeout(
+    () => {
+
+      explosion.remove();
+
+    },
+    400
+  );
 }
 
 
@@ -2452,38 +2341,6 @@ function renderBattle() {
           :
           "等待對手行動"
       );
-  }
-
-
-  const enemyPanel =
-    document.getElementById(
-      "enemyPanel"
-    );
-
-
-  const skillPanel =
-    document.getElementById(
-      "skillPanel"
-    );
-
-
-  const yourTurn =
-    state.is_your_turn === true;
-
-
-  if (enemyPanel) {
-    enemyPanel.classList.toggle(
-      "your-turn-highlight",
-      yourTurn
-    );
-  }
-
-
-  if (skillPanel) {
-    skillPanel.classList.toggle(
-      "your-turn-highlight",
-      yourTurn
-    );
   }
 
 
@@ -2583,12 +2440,6 @@ function renderBattle() {
       }
     );
   }
-
-
-  renderShipSprites(
-    ownBoard,
-    state.own_ships
-  );
 
 
   // ====================================================
@@ -2762,6 +2613,8 @@ function renderSkills(state) {
           ship.cooldown_remaining
             >
             0
+          ||
+          attackAnimating
         );
 
 
@@ -2790,7 +2643,7 @@ function renderSkills(state) {
         button.onclick =
           () => {
 
-            // Shield 直接啟動
+            // Shield 不需要指定格子
             if (
               ship.id
               ===
@@ -2893,6 +2746,13 @@ function onEnemyClick(
   }
 
 
+  // 動畫播放中不能連續攻擊
+  if (attackAnimating) {
+
+    return;
+  }
+
+
   if (
     !socket
     ||
@@ -2907,12 +2767,98 @@ function onEnemyClick(
   }
 
 
-  // 技能
+  const targetCell =
+    findEnemyCell(
+      row,
+      col
+    );
+
+
+  if (!targetCell) {
+
+    return;
+  }
+
+
+  // ====================================================
+  // 技能攻擊
+  // ====================================================
+
   if (selectedSkill) {
 
-    const sent =
+    const skillToUse =
+      selectedSkill;
+
+
+    selectedSkill =
+      null;
+
+
+    const status =
+      document.getElementById(
+        "statusText"
+      );
+
+
+    if (status) {
+
+      status.textContent =
+        "攻擊發射！";
+    }
+
+
+    playProjectileAnimation(
+      targetCell,
+      () => {
+
+        send(
+          "use_skill",
+          {
+            room_code:
+              roomCode,
+
+            player_id:
+              playerId,
+
+            skill:
+              skillToUse,
+
+            row,
+            col
+          }
+        );
+
+      }
+    );
+
+
+    return;
+  }
+
+
+  // ====================================================
+  // 普通攻擊
+  // ====================================================
+
+  const status =
+    document.getElementById(
+      "statusText"
+    );
+
+
+  if (status) {
+
+    status.textContent =
+      "砲彈發射！";
+  }
+
+
+  playProjectileAnimation(
+    targetCell,
+    () => {
+
       send(
-        "use_skill",
+        "attack",
         {
           room_code:
             roomCode,
@@ -2920,38 +2866,11 @@ function onEnemyClick(
           player_id:
             playerId,
 
-          skill:
-            selectedSkill,
-
           row,
           col
         }
       );
 
-
-    if (sent) {
-
-      selectedSkill =
-        null;
-    }
-
-
-    return;
-  }
-
-
-  // 普攻
-  send(
-    "attack",
-    {
-      room_code:
-        roomCode,
-
-      player_id:
-        playerId,
-
-      row,
-      col
     }
   );
 }
@@ -3049,6 +2968,10 @@ if (closeSunkModalBtn) {
 function showResultOverlay(
   youWon
 ) {
+
+  attackAnimating =
+    false;
+
 
   const existing =
     document.getElementById(
