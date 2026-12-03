@@ -2482,3 +2482,16 @@ body[data-lineup="chiikawa"] #battleScreen {
     bottom: 12px;
   }
 }
+
+
+.settings-divider {
+  height: 1px;
+  margin: 16px 0;
+  background: rgba(255,255,255,.11);
+}
+
+#sfxVolumeSlider {
+  width: 100%;
+  accent-color: #ff9f57;
+  cursor: pointer;
+}
