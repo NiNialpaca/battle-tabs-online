@@ -190,6 +190,58 @@ function showScreen(name) {
 
 
 // ======================================================
+// 大廳子選單
+// ======================================================
+
+function showLobbyPane(paneId) {
+  const paneIds = [
+    "lobbyMainMenu",
+    "lobbyCreatePane",
+    "lobbyJoinPane",
+    "lobbyHelpPane"
+  ];
+
+  paneIds.forEach(id => {
+    const pane = document.getElementById(id);
+    if (pane) {
+      pane.classList.toggle("hidden", id !== paneId);
+    }
+  });
+
+  const status = document.getElementById("lobbyStatus");
+  if (status) {
+    status.textContent = "";
+  }
+}
+
+const openCreateRoomBtn = document.getElementById("openCreateRoomBtn");
+if (openCreateRoomBtn) {
+  openCreateRoomBtn.onclick = () => showLobbyPane("lobbyCreatePane");
+}
+
+const openJoinRoomBtn = document.getElementById("openJoinRoomBtn");
+if (openJoinRoomBtn) {
+  openJoinRoomBtn.onclick = () => {
+    showLobbyPane("lobbyJoinPane");
+    requestAnimationFrame(() => {
+      document.getElementById("roomCodeInput")?.focus();
+    });
+  };
+}
+
+const openHowToPlayBtn = document.getElementById("openHowToPlayBtn");
+if (openHowToPlayBtn) {
+  openHowToPlayBtn.onclick = () => showLobbyPane("lobbyHelpPane");
+}
+
+document.querySelectorAll("[data-lobby-back]").forEach(button => {
+  button.onclick = () => showLobbyPane("lobbyMainMenu");
+});
+
+showLobbyPane("lobbyMainMenu");
+
+
+// ======================================================
 // WebSocket
 // ======================================================
 
@@ -575,6 +627,15 @@ function handleMessage(msg) {
         roomCode;
     }
 
+    const copyStatus =
+      document.getElementById(
+        "copyRoomCodeStatus"
+      );
+
+    if (copyStatus) {
+      copyStatus.textContent = "";
+    }
+
 
     showScreen(
       "waiting"
@@ -837,6 +898,87 @@ function handleMessage(msg) {
 
     return;
   }
+}
+
+
+// ======================================================
+// 一鍵複製房間代碼
+// ======================================================
+
+const copyRoomCodeBtn =
+  document.getElementById(
+    "copyRoomCodeBtn"
+  );
+
+if (copyRoomCodeBtn) {
+  copyRoomCodeBtn.onclick =
+    async () => {
+
+      if (!roomCode) {
+        return;
+      }
+
+      const status =
+        document.getElementById(
+          "copyRoomCodeStatus"
+        );
+
+      try {
+        if (
+          navigator.clipboard
+          &&
+          window.isSecureContext
+        ) {
+          await navigator.clipboard.writeText(roomCode);
+        } else {
+          const textarea =
+            document.createElement("textarea");
+
+          textarea.value = roomCode;
+          textarea.setAttribute("readonly", "");
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+
+          document.body.appendChild(textarea);
+          textarea.select();
+
+          document.execCommand("copy");
+          textarea.remove();
+        }
+
+        if (status) {
+          status.textContent =
+            `已複製房號 ${roomCode} ✓`;
+        }
+
+        copyRoomCodeBtn.textContent =
+          "已複製";
+
+        setTimeout(
+          () => {
+            copyRoomCodeBtn.textContent =
+              "複製房號";
+
+            if (status) {
+              status.textContent = "";
+            }
+          },
+          1800
+        );
+
+      } catch (error) {
+
+        console.error(
+          "複製房號失敗:",
+          error
+        );
+
+        if (status) {
+          status.textContent =
+            `房號：${roomCode}，請手動複製`;
+        }
+      }
+    };
 }
 
 
