@@ -2624,3 +2624,77 @@ body[data-lineup="chiikawa"] #battleScreen {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* =========================================================
+   Non-blocking sunk notification
+   ========================================================= */
+
+.sunk-toast {
+  position: fixed;
+  top: 86px;
+  left: 50%;
+  z-index: 1000010;
+  width: min(430px, calc(100vw - 32px));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  border: 1px solid rgba(255, 193, 105, .42);
+  border-radius: 16px;
+  background: rgba(18, 26, 38, .9);
+  color: #fff;
+  box-shadow:
+    0 18px 50px rgba(0,0,0,.34),
+    0 0 28px rgba(255, 164, 70, .14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  transform: translate(-50%, -12px);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity .18s ease,
+    transform .18s ease;
+}
+
+.sunk-toast.show {
+  transform: translate(-50%, 0);
+  opacity: 1;
+}
+
+.sunk-toast-copy {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+}
+
+.sunk-toast-copy strong {
+  font-size: 16px;
+  color: #ffd58f;
+}
+
+.sunk-toast-copy span {
+  font-size: 13px;
+  line-height: 1.45;
+  color: rgba(255,255,255,.9);
+}
+
+.sunk-toast button {
+  flex: 0 0 auto;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+@media (max-width: 620px) {
+  .sunk-toast {
+    top: 72px;
+  }
+}
