@@ -1284,3 +1284,1074 @@ body.dragging-ship * {
   }
 
 }
+
+
+/* =========================================================
+   Cinematic lobby / loading CG
+   ========================================================= */
+
+.lobby-cinematic {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  min-height: 100vh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding: clamp(18px, 4vw, 48px);
+  background: #020711;
+}
+
+.lobby-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.lobby-video-shade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 48%, rgba(5, 15, 27, .08), rgba(2, 7, 17, .38) 72%),
+    linear-gradient(180deg, rgba(2, 7, 17, .18), rgba(2, 7, 17, .48));
+}
+
+.lobby-hero {
+  position: relative;
+  z-index: 2;
+  width: min(920px, 92vw);
+  display: grid;
+  justify-items: center;
+  gap: clamp(20px, 4vh, 38px);
+  text-align: center;
+}
+
+.lobby-title-wrap {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  text-shadow: 0 5px 28px rgba(0, 0, 0, .72);
+}
+
+.lobby-kicker {
+  margin: 0;
+  color: #f4dba5;
+  font-size: clamp(13px, 1.4vw, 18px);
+  font-weight: 800;
+  letter-spacing: .28em;
+}
+
+.lobby-title {
+  margin: 0;
+  color: #fff7df;
+  font-size: clamp(44px, 7vw, 92px);
+  line-height: .98;
+  font-weight: 1000;
+  letter-spacing: .01em;
+  text-wrap: balance;
+  -webkit-text-stroke: 1px rgba(75, 46, 17, .42);
+  text-shadow:
+    0 3px 0 rgba(100, 59, 22, .55),
+    0 10px 36px rgba(0, 0, 0, .7),
+    0 0 22px rgba(255, 209, 122, .18);
+}
+
+.lobby-tagline {
+  margin: 0;
+  color: rgba(244, 247, 250, .88);
+  font-size: clamp(14px, 1.6vw, 19px);
+}
+
+.lobby-control-card {
+  width: min(520px, 92vw);
+  display: grid;
+  gap: 14px;
+  padding: 18px;
+  border: 1px solid rgba(255, 239, 205, .24);
+  border-radius: 22px;
+  background: rgba(4, 12, 22, .52);
+  box-shadow:
+    0 22px 60px rgba(0, 0, 0, .42),
+    inset 0 1px 0 rgba(255,255,255,.08);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.lobby-create-btn {
+  min-height: 54px;
+  font-size: 17px;
+  background:
+    linear-gradient(135deg, #f6d68a, #dba552);
+  color: #211406;
+  box-shadow:
+    0 12px 28px rgba(208, 153, 71, .22);
+}
+
+.lobby-control-card .join-row {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 10px;
+}
+
+.lobby-control-card input {
+  min-height: 50px;
+  background: rgba(2, 8, 15, .7);
+  border-color: rgba(255, 239, 205, .22);
+  text-align: center;
+  letter-spacing: .18em;
+  font-weight: 900;
+}
+
+.lobby-control-card .ghost-btn {
+  min-width: 126px;
+  border: 1px solid rgba(255, 239, 205, .26);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .07);
+  color: #fff7e8;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.lobby-control-card .ghost-btn:hover {
+  background: rgba(255, 255, 255, .12);
+}
+
+.lobby-status {
+  min-height: 22px;
+  margin: 0;
+  color: #ffe8b6;
+}
+
+@media (max-width: 620px) {
+  .lobby-cinematic {
+    padding: 16px;
+  }
+
+  .lobby-hero {
+    width: 100%;
+    gap: 22px;
+  }
+
+  .lobby-title {
+    font-size: clamp(38px, 13vw, 62px);
+  }
+
+  .lobby-control-card {
+    width: 100%;
+  }
+
+  .lobby-control-card .join-row {
+    grid-template-columns: 1fr;
+  }
+
+  .lobby-control-card .ghost-btn {
+    min-height: 48px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lobby-video {
+    display: none;
+  }
+
+  .lobby-cinematic {
+    background:
+      radial-gradient(circle at 50% 25%, #233a50, #07101d 58%, #020711);
+  }
+}
+
+
+/* =========================================================
+   Lobby layout refinement: preserve CG, left-side controls
+   ========================================================= */
+
+.lobby-cinematic {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(28px, 5vw, 88px);
+}
+
+.lobby-video {
+  object-fit: cover;
+  object-position: center;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.lobby-video-shade {
+  background: transparent !important;
+}
+
+.lobby-hero {
+  width: min(460px, 38vw);
+  justify-items: stretch;
+  text-align: left;
+  margin-left: clamp(12px, 3vw, 54px);
+  margin-top: clamp(120px, 18vh, 210px);
+}
+
+.lobby-title-wrap,
+.lobby-kicker,
+.lobby-title,
+.lobby-tagline {
+  display: none !important;
+}
+
+.lobby-control-card {
+  width: 100%;
+  padding: 14px;
+  gap: 12px;
+  border-radius: 18px;
+  background: rgba(5, 12, 18, .28);
+  border: 1px solid rgba(255, 239, 205, .18);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.lobby-create-btn {
+  min-height: 50px;
+}
+
+@media (max-width: 900px) {
+  .lobby-cinematic {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 24px;
+  }
+
+  .lobby-hero {
+    width: min(440px, 88vw);
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 5vh;
+  }
+}
+
+@media (max-width: 620px) {
+  .lobby-cinematic {
+    padding: 16px;
+  }
+
+  .lobby-hero {
+    width: 100%;
+    margin-bottom: 3vh;
+  }
+
+  .lobby-control-card {
+    background: rgba(5, 12, 18, .38);
+  }
+}
+
+
+/* Further lower the lobby controls into the empty sea area */
+@media (min-width: 901px) {
+  .lobby-cinematic {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-left: clamp(54px, 7vw, 120px);
+    padding-bottom: clamp(54px, 7vh, 96px);
+  }
+
+  .lobby-hero {
+    width: min(430px, 34vw);
+    margin: 0;
+  }
+
+  .lobby-control-card {
+    transform: translateY(28px);
+  }
+}
+
+
+/* =========================================================
+   Layered game-style lobby menu
+   ========================================================= */
+
+.game-menu-card {
+  padding: 14px;
+  background: rgba(4, 10, 18, .22);
+  border: 1px solid rgba(255, 239, 205, .16);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.lobby-menu-pane {
+  display: grid;
+  gap: 10px;
+}
+
+.menu-choice {
+  width: 100%;
+  border: 1px solid rgba(255, 245, 220, .18);
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(6, 15, 24, .66),
+      rgba(9, 21, 31, .46)
+    );
+  color: #fff7e7;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.05),
+    0 8px 24px rgba(0,0,0,.14);
+}
+
+.menu-choice:hover {
+  border-color: rgba(247, 206, 126, .52);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(30, 38, 42, .72),
+      rgba(15, 28, 36, .58)
+    );
+}
+
+.menu-choice-primary {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(232, 180, 88, .94),
+      rgba(208, 147, 64, .88)
+    );
+  color: #201506;
+  border-color: rgba(255, 229, 173, .72);
+}
+
+.menu-choice-primary:hover {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(246, 201, 116, .98),
+      rgba(220, 159, 73, .94)
+    );
+}
+
+.menu-choice-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 1000;
+  letter-spacing: .04em;
+}
+
+.menu-choice-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: .7;
+}
+
+.menu-pane-heading {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.menu-pane-heading h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.menu-pane-heading p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: rgba(244, 247, 250, .74);
+}
+
+.menu-eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .22em;
+  color: #efc575;
+}
+
+.menu-back-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 247, 232, .76);
+  text-align: left;
+  padding: 7px 2px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.menu-back-btn:hover {
+  color: #fff;
+  transform: none;
+}
+
+.how-to-list {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.how-to-list p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(244, 247, 250, .8);
+}
+
+.how-to-list strong {
+  color: #f2cf88;
+}
+
+.waiting-room-card {
+  width: min(560px, 92vw);
+  margin: 10vh auto 0;
+  text-align: center;
+  border-radius: 24px;
+}
+
+.waiting-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.waiting-code-row .room-code {
+  font-size: clamp(32px, 6vw, 54px);
+  letter-spacing: .22em;
+  padding: 14px 22px;
+}
+
+.copy-code-btn {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 218, 143, .48);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f4cf7c, #d89f4d);
+  color: #211506;
+  font-weight: 1000;
+  cursor: pointer;
+}
+
+.copy-status {
+  min-height: 22px;
+  margin: 10px 0 0;
+  color: #ffd98d;
+  font-weight: 800;
+}
+
+@media (min-width: 901px) {
+  .lobby-hero {
+    width: min(390px, 31vw);
+  }
+
+  .game-menu-card {
+    transform: translateY(28px);
+  }
+}
+
+@media (max-width: 620px) {
+  .game-menu-card {
+    background: rgba(4, 10, 18, .38);
+  }
+
+  .menu-choice {
+    padding: 13px 14px;
+  }
+}
+
+
+/* =========================================================
+   Desktop game workspace polish
+   ========================================================= */
+
+/* Lobby uses its own full-screen composition. All other screens share
+   a centered game workspace instead of stretching edge to edge. */
+.topbar {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 16px 0 8px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+
+.topbar p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+main {
+  width: 100%;
+}
+
+#setupScreen,
+#battleScreen,
+#gameOverScreen,
+#waitingScreen {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto 32px;
+}
+
+#setupScreen {
+  padding: 22px 24px 26px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 22px;
+  background: rgba(10, 28, 46, .44);
+  box-shadow: 0 18px 48px rgba(0,0,0,.16);
+}
+
+#setupScreen > .room-strip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#setupScreen > h2 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 3vw, 42px);
+}
+
+#setupScreen > .muted {
+  margin: 10px 0 14px;
+  font-size: 13px;
+}
+
+.lineup-picker {
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  background: rgba(255,255,255,.025);
+}
+
+.lineup-picker h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.lineup-picker > .muted {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.lineup-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.lineup-option {
+  min-height: 72px;
+  padding: 12px 14px;
+  gap: 5px;
+  border-radius: 12px;
+}
+
+.lineup-option strong {
+  font-size: 14px;
+}
+
+.lineup-option span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#lineupStatus {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+/* Main deployment area: board + fleet sit as one centered composition. */
+.setup-layout {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  grid-template-columns: minmax(460px, 560px) minmax(300px, 350px);
+  justify-content: center;
+  gap: clamp(24px, 3vw, 42px);
+  align-items: start;
+}
+
+.setup-layout > div:first-child {
+  min-width: 0;
+}
+
+.setup-layout .board-title {
+  margin: 0 0 9px 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+#setupBoard {
+  width: min(100%, 520px);
+  margin: 0 auto;
+}
+
+/* Keep decorations close to the board instead of pushing the fleet away. */
+body[data-lineup] #setupBoard::before {
+  right: calc(100% + 8px);
+}
+
+body[data-lineup] #setupBoard::after {
+  left: calc(100% + 8px);
+}
+
+.fleet-panel {
+  width: 100%;
+  min-width: 0;
+  padding-top: 0;
+}
+
+.fleet-panel > h3 {
+  margin: 0 0 9px;
+  font-size: 17px;
+}
+
+#shipList {
+  display: grid;
+  gap: 8px;
+}
+
+.ship-card {
+  min-height: 86px;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.ship-card-main {
+  gap: 9px;
+}
+
+.ship-card-art {
+  flex: 0 0 126px;
+  gap: 2px;
+}
+
+.ship-card-logo {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+.ship-card-sprite {
+  width: 88px;
+  height: 46px;
+  flex-basis: 88px;
+}
+
+.ship-card-copy {
+  gap: 3px;
+}
+
+.ship-card strong {
+  font-size: 14px;
+}
+
+.ship-card span {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.fleet-panel > button {
+  min-height: 42px;
+  margin-top: 9px;
+}
+
+#rotateBtn {
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px;
+  background: rgba(255,255,255,.055);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#confirmSetupBtn {
+  margin-left: 6px;
+}
+
+#setupStatus {
+  margin: 9px 0 0;
+  font-size: 12px;
+}
+
+/* Battle screen follows the same centered visual language. */
+#battleScreen {
+  padding-bottom: 30px;
+}
+
+.battle-header {
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+.battle-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(240px, 280px);
+  gap: 18px;
+  align-items: start;
+}
+
+.battle-layout > .panel,
+#skillPanel {
+  min-width: 0;
+}
+
+.battle-layout .board {
+  width: min(100%, 430px);
+}
+
+#skillPanel {
+  position: sticky;
+  top: 16px;
+}
+
+/* The topbar should never compete with the lobby CG. */
+body:has(#lobbyScreen:not(.hidden)) .topbar {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .setup-layout {
+    grid-template-columns: minmax(420px, 1fr) minmax(280px, 330px);
+    gap: 22px;
+  }
+
+  .battle-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #skillPanel {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@media (max-width: 820px) {
+  .topbar,
+  #setupScreen,
+  #battleScreen,
+  #gameOverScreen,
+  #waitingScreen {
+    width: min(94vw, 720px);
+  }
+
+  #setupScreen {
+    padding: 18px;
+  }
+
+  .lineup-options {
+    grid-template-columns: 1fr;
+  }
+
+  .setup-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #setupBoard {
+    width: min(100%, 520px);
+  }
+
+  .fleet-panel {
+    width: min(100%, 520px);
+    margin: 0 auto;
+  }
+
+  .battle-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #skillPanel {
+    grid-column: auto;
+  }
+}
+
+
+/* =========================================================
+   Animated setup screen background
+   ========================================================= */
+
+#setupScreen {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: visible;
+  background: transparent !important;
+  border-color: rgba(194, 226, 255, .14);
+  box-shadow: none;
+}
+
+.setup-bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  object-position: center;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 1;
+  filter: none;
+}
+
+.setup-bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(4, 17, 31, .04) 0%,
+      rgba(4, 17, 31, .08) 55%,
+      rgba(3, 12, 24, .12) 100%
+    );
+}
+
+#setupScreen > *:not(.setup-bg-video):not(.setup-bg-glow) {
+  position: relative;
+  z-index: 1;
+}
+
+/* Make setup UI float above the animation rather than covering it. */
+#setupScreen .lineup-picker {
+  background: rgba(11, 31, 50, .42);
+  border-color: rgba(190, 225, 255, .18);
+  box-shadow:
+    0 16px 36px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.04);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+#setupScreen .lineup-option {
+  background: rgba(16, 42, 66, .48) !important;
+  border-color: rgba(190, 225, 255, .16) !important;
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+#setupScreen .lineup-option[aria-pressed="true"] {
+  background: rgba(27, 64, 89, .58) !important;
+  border-color: rgba(104, 226, 244, .72) !important;
+  box-shadow:
+    0 0 0 2px rgba(104, 226, 244, .16),
+    0 10px 28px rgba(0,0,0,.12);
+}
+
+#setupScreen .fleet-panel {
+  padding: 12px;
+  border: 1px solid rgba(190, 225, 255, .14);
+  border-radius: 16px;
+  background: rgba(8, 27, 45, .34);
+  box-shadow: 0 16px 40px rgba(0,0,0,.12);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+#setupScreen .ship-card {
+  background: rgba(13, 38, 61, .54);
+  border-color: rgba(191, 226, 255, .15);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.035),
+    0 8px 18px rgba(0,0,0,.08);
+}
+
+#setupScreen .ship-card.current {
+  background: rgba(78, 117, 143, .48);
+  border-color: rgba(255, 211, 113, .72);
+}
+
+#setupBoard .cell {
+  background: rgba(35, 71, 101, .72);
+  border-color: rgba(210, 235, 255, .12);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+#setupBoard .cell:hover:not(:disabled) {
+  background: rgba(61, 105, 140, .82);
+}
+
+#setupBoard .cell.ship {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(116, 157, 190, .9),
+      rgba(63, 99, 132, .9)
+    );
+}
+
+#setupScreen .room-strip {
+  background: rgba(7, 25, 42, .42);
+  border-color: rgba(193, 225, 255, .16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+#setupScreen > h2,
+#setupScreen .board-title,
+#setupScreen .fleet-panel > h3 {
+  text-shadow: 0 2px 10px rgba(0,0,0,.45);
+}
+
+/* Keep the movie visible behind the setup workspace on both themes. */
+body[data-lineup="nailong"] #setupScreen,
+body[data-lineup="chiikawa"] #setupScreen {
+  background: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .setup-bg-video {
+    display: none;
+  }
+
+  #setupScreen {
+    background:
+      radial-gradient(circle at 70% 10%, rgba(62, 133, 184, .28), transparent 35%),
+      linear-gradient(180deg, #12304c, #07182a) !important;
+  }
+}
+
+
+/* =========================================================
+   Animated battle screen background
+   ========================================================= */
+
+#battleScreen {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  overflow: visible;
+  background: transparent !important;
+}
+
+.battle-bg-video {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  object-fit: cover;
+  object-position: center;
+  z-index: -2;
+  pointer-events: none;
+  opacity: 1;
+  filter: none;
+}
+
+.battle-bg-glow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      180deg,
+      rgba(3, 13, 25, .03) 0%,
+      rgba(3, 13, 25, .06) 50%,
+      rgba(3, 13, 25, .11) 100%
+    );
+}
+
+#battleScreen > *:not(.battle-bg-video):not(.battle-bg-glow) {
+  position: relative;
+  z-index: 1;
+}
+
+#battleScreen .battle-header,
+#battleScreen .battle-layout > .panel,
+#battleScreen #skillPanel {
+  background: rgba(8, 27, 45, .34) !important;
+  border-color: rgba(190, 225, 255, .15) !important;
+  box-shadow:
+    0 14px 34px rgba(0,0,0,.12),
+    inset 0 1px 0 rgba(255,255,255,.035);
+  backdrop-filter: blur(9px);
+  -webkit-backdrop-filter: blur(9px);
+}
+
+#battleScreen .battle-header {
+  background: rgba(7, 24, 41, .28) !important;
+}
+
+#battleScreen .skill-card {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(16, 42, 66, .50),
+      rgba(10, 31, 51, .46)
+    ) !important;
+  border-color: rgba(191, 226, 255, .13) !important;
+}
+
+#battleScreen .skill-btn {
+  background: rgba(53, 114, 158, .28);
+  border-color: rgba(118, 194, 241, .34);
+}
+
+#battleScreen .skill-btn:hover:not(:disabled) {
+  background: rgba(62, 133, 184, .42);
+}
+
+#battleScreen .board .cell {
+  background: rgba(35, 71, 101, .72);
+  border-color: rgba(210, 235, 255, .11);
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
+
+#battleScreen .board .cell:hover:not(:disabled) {
+  background: rgba(61, 105, 140, .82);
+}
+
+#battleScreen .board .cell.miss {
+  background: rgba(7, 11, 16, .82) !important;
+}
+
+#battleScreen .board .cell.hit {
+  background:
+    linear-gradient(
+      145deg,
+      rgba(168, 50, 66, .92),
+      rgba(104, 27, 38, .92)
+    ) !important;
+}
+
+#battleScreen .badge,
+#battleScreen .status {
+  text-shadow: 0 2px 10px rgba(0,0,0,.38);
+}
+
+body[data-lineup="nailong"] #battleScreen,
+body[data-lineup="chiikawa"] #battleScreen {
+  background: transparent !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .battle-bg-video {
+    display: none;
+  }
+
+  #battleScreen {
+    background:
+      radial-gradient(circle at 70% 10%, rgba(62, 133, 184, .28), transparent 35%),
+      linear-gradient(180deg, #12304c, #07182a) !important;
+  }
+}

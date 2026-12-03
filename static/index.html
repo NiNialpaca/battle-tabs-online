@@ -3,39 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Battle Tabs Online</title>
-  <link rel="stylesheet" href="/static/style.css?v=lineup-2" />
+  <title>咻～蹦幾勒金大聲</title>
+  <link rel="stylesheet" href="/static/style.css?v=battle-cg-1" />
 </head>
 <body>
 <div class="app-shell">
   <header class="topbar">
     <div>
-      <h1>⚓ Battle Tabs Online</h1>
+      <h1>⚓ 咻～蹦幾勒金大聲</h1>
       <p>雙人房間制海戰</p>
     </div>
   </header>
 
   <main>
-    <section id="lobbyScreen" class="panel lobby-panel">
-      <h2>開始遊戲</h2>
-      <div class="lobby-actions">
-        <button id="createRoomBtn" class="primary-btn">建立房間</button>
-        <div class="join-row">
-          <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼" />
-          <button id="joinRoomBtn" class="ghost-btn">加入房間</button>
+    <section id="lobbyScreen" class="lobby-panel lobby-cinematic">
+      <video class="lobby-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/static/videos/lobby-bg.mp4" type="video/mp4" />
+      </video>
+      <div class="lobby-video-shade" aria-hidden="true"></div>
+
+      <div class="lobby-hero">
+        <div class="lobby-control-card game-menu-card">
+          <div id="lobbyMainMenu" class="lobby-menu-pane">
+            <button id="openCreateRoomBtn" class="menu-choice menu-choice-primary" type="button">
+              <span class="menu-choice-title">建立房間</span>
+              <span class="menu-choice-sub">開一間新的雙人海戰房</span>
+            </button>
+
+            <button id="openJoinRoomBtn" class="menu-choice" type="button">
+              <span class="menu-choice-title">加入房間</span>
+              <span class="menu-choice-sub">輸入朋友給你的 4 碼房號</span>
+            </button>
+
+            <button id="openHowToPlayBtn" class="menu-choice" type="button">
+              <span class="menu-choice-title">遊戲說明</span>
+              <span class="menu-choice-sub">看技能與基本玩法</span>
+            </button>
+          </div>
+
+          <div id="lobbyCreatePane" class="lobby-menu-pane hidden">
+            <div class="menu-pane-heading">
+              <span class="menu-eyebrow">CREATE ROOM</span>
+              <h2>建立房間</h2>
+              <p>建立後會產生 4 碼房號，直接複製給朋友就可以開打。</p>
+            </div>
+            <button id="createRoomBtn" class="primary-btn lobby-create-btn" type="button">建立新房間</button>
+            <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
+          </div>
+
+          <div id="lobbyJoinPane" class="lobby-menu-pane hidden">
+            <div class="menu-pane-heading">
+              <span class="menu-eyebrow">JOIN ROOM</span>
+              <h2>加入房間</h2>
+              <p>輸入對方分享給你的 4 碼代碼。</p>
+            </div>
+            <div class="join-row">
+              <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼房號" autocomplete="off" />
+              <button id="joinRoomBtn" class="ghost-btn" type="button">加入房間</button>
+            </div>
+            <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
+          </div>
+
+          <div id="lobbyHelpPane" class="lobby-menu-pane hidden">
+            <div class="menu-pane-heading">
+              <span class="menu-eyebrow">HOW TO PLAY</span>
+              <h2>遊戲說明</h2>
+            </div>
+            <div class="how-to-list">
+              <p><strong>① 部署：</strong>選擇陣容，拖曳並旋轉四艘船。</p>
+              <p><strong>② 開火：</strong>輪到你時點擊敵方海域進行攻擊。</p>
+              <p><strong>③ 技能：</strong>Destroyer、Radar、Shield、Missile 各有特殊能力。</p>
+              <p><strong>④ 勝利：</strong>先擊沉對手全部戰艦的人獲勝。</p>
+            </div>
+            <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
+          </div>
+
+          <p id="lobbyStatus" class="muted lobby-status"></p>
         </div>
       </div>
-      <p id="lobbyStatus" class="muted"></p>
     </section>
 
-    <section id="waitingScreen" class="panel hidden center-panel">
+    <section id="waitingScreen" class="panel hidden center-panel waiting-room-card">
+      <span class="menu-eyebrow">WAITING ROOM</span>
       <h2>等待對手加入</h2>
-      <p>房間代碼</p>
-      <div id="roomCodeDisplay" class="room-code">----</div>
-      <p class="muted">把這 4 碼傳給朋友。</p>
+      <p class="muted">把這個房號傳給朋友，對方加入後會自動進入部署。</p>
+      <div class="waiting-code-row">
+        <div id="roomCodeDisplay" class="room-code">----</div>
+        <button id="copyRoomCodeBtn" class="copy-code-btn" type="button">複製房號</button>
+      </div>
+      <p id="copyRoomCodeStatus" class="copy-status" aria-live="polite"></p>
     </section>
 
     <section id="setupScreen" class="panel hidden">
+      <video class="setup-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/static/videos/setup-bg.mp4" type="video/mp4" />
+      </video>
+      <div class="setup-bg-glow" aria-hidden="true"></div>
       <div class="room-strip">房間 <span id="roomCodeTop"></span> ｜ <span id="playerLabel"></span></div>
       <h2>部署艦隊</h2>
       <div class="lineup-picker" aria-label="選擇主題陣容">
@@ -61,6 +124,10 @@
     </section>
 
     <section id="battleScreen" class="hidden">
+      <video class="battle-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/static/videos/setup-bg.mp4" type="video/mp4" />
+      </video>
+      <div class="battle-bg-glow" aria-hidden="true"></div>
       <div class="battle-header panel">
         <div>
           <span class="badge">房間 <span id="battleRoomCode"></span></span>
@@ -97,6 +164,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=lineup-2"></script>
+<script src="/static/game.js?v=lobby-menu-2"></script>
 </body>
 </html>
