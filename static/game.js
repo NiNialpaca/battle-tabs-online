@@ -589,6 +589,94 @@ document.addEventListener(
 
 renderBgmSettings();
 
+const sfxVolumeSlider =
+  document.getElementById(
+    "sfxVolumeSlider"
+  );
+
+const sfxVolumeValue =
+  document.getElementById(
+    "sfxVolumeValue"
+  );
+
+const sfxMuteBtn =
+  document.getElementById(
+    "sfxMuteBtn"
+  );
+
+function renderSfxSettings() {
+  const percent =
+    Math.round(
+      sfxMasterVolume * 100
+    );
+
+  if (sfxVolumeSlider) {
+    sfxVolumeSlider.value =
+      String(percent);
+  }
+
+  if (sfxVolumeValue) {
+    sfxVolumeValue.textContent =
+      `${percent}%`;
+  }
+
+  if (sfxMuteBtn) {
+    sfxMuteBtn.textContent =
+      sfxMuted
+        ? "🔇 特效關閉"
+        : "💥 特效開啟";
+  }
+}
+
+if (sfxVolumeSlider) {
+  sfxVolumeSlider.oninput =
+    event => {
+      sfxMasterVolume =
+        Number(
+          event.target.value
+        )
+        /
+        100;
+
+      localStorage.setItem(
+        "battleTabsSfxVolume",
+        String(sfxMasterVolume)
+      );
+
+      if (
+        sfxMasterVolume
+        >
+        0
+      ) {
+        sfxMuted = false;
+
+        localStorage.setItem(
+          "battleTabsSfxMuted",
+          "false"
+        );
+      }
+
+      renderSfxSettings();
+    };
+}
+
+if (sfxMuteBtn) {
+  sfxMuteBtn.onclick =
+    () => {
+      sfxMuted =
+        !sfxMuted;
+
+      localStorage.setItem(
+        "battleTabsSfxMuted",
+        String(sfxMuted)
+      );
+
+      renderSfxSettings();
+    };
+}
+
+renderSfxSettings();
+
 
 // ======================================================
 // 大廳子選單
@@ -3451,10 +3539,39 @@ function renderSkills(state) {
 
 const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
 
+let sfxMasterVolume =
+  Math.max(
+    0,
+    Math.min(
+      1,
+      Number(
+        localStorage.getItem("battleTabsSfxVolume")
+        ?? 0.65
+      )
+    )
+  );
+
+let sfxMuted =
+  localStorage.getItem("battleTabsSfxMuted")
+  ===
+  "true";
+
+function getSfxVolume(baseVolume) {
+  return sfxMuted
+    ? 0
+    : Math.max(
+        0,
+        Math.min(
+          1,
+          baseVolume * sfxMasterVolume
+        )
+      );
+}
+
 function playFireSound(volume = 0.72) {
   const audio = new Audio(FIRE_AUDIO_SRC);
   audio.preload = "auto";
-  audio.volume = Math.max(0, Math.min(1, volume));
+  audio.volume = getSfxVolume(volume);
   audio.currentTime = 0;
 
   audio.play().catch(error => {
