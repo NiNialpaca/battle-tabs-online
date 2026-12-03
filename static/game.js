@@ -203,6 +203,35 @@ let bgmMuted =
   ===
   "true";
 
+let sfxMasterVolume =
+  Math.max(
+    0,
+    Math.min(
+      1,
+      Number(
+        localStorage.getItem("battleTabsSfxVolume")
+        ?? 0.65
+      )
+    )
+  );
+
+let sfxMuted =
+  localStorage.getItem("battleTabsSfxMuted")
+  ===
+  "true";
+
+function getSfxVolume(baseVolume) {
+  return sfxMuted
+    ? 0
+    : Math.max(
+        0,
+        Math.min(
+          1,
+          baseVolume * sfxMasterVolume
+        )
+      );
+}
+
 function getBgmVolume(baseVolume) {
   return bgmMuted
     ? 0
@@ -3538,35 +3567,6 @@ function renderSkills(state) {
 // ======================================================
 
 const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
-
-let sfxMasterVolume =
-  Math.max(
-    0,
-    Math.min(
-      1,
-      Number(
-        localStorage.getItem("battleTabsSfxVolume")
-        ?? 0.65
-      )
-    )
-  );
-
-let sfxMuted =
-  localStorage.getItem("battleTabsSfxMuted")
-  ===
-  "true";
-
-function getSfxVolume(baseVolume) {
-  return sfxMuted
-    ? 0
-    : Math.max(
-        0,
-        Math.min(
-          1,
-          baseVolume * sfxMasterVolume
-        )
-      );
-}
 
 function playFireSound(volume = 0.72) {
   const audio = new Audio(FIRE_AUDIO_SRC);
