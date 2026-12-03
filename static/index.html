@@ -4,9 +4,31 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=battle-cg-1" />
+  <link rel="stylesheet" href="/static/style.css?v=settings-audio-1" />
 </head>
 <body>
+<button id="settingsBtn" class="settings-fab" type="button" aria-label="開啟設定">⚙ Settings</button>
+
+<div id="settingsPanel" class="settings-panel hidden" role="dialog" aria-label="網站設定">
+  <div class="settings-panel-head">
+    <strong>Settings</strong>
+    <button id="closeSettingsBtn" type="button" aria-label="關閉設定">×</button>
+  </div>
+
+  <label class="settings-volume-row" for="bgmVolumeSlider">
+    <span>BGM 音量</span>
+    <span id="bgmVolumeValue">30%</span>
+  </label>
+
+  <input id="bgmVolumeSlider" type="range" min="0" max="100" step="1" value="30" />
+
+  <button id="bgmMuteBtn" class="settings-mute-btn" type="button">🔊 音樂開啟</button>
+</div>
+
+<button id="audioUnlockPrompt" class="audio-unlock-prompt hidden" type="button">
+  🔊 點一下開啟音效
+</button>
+
 <div class="app-shell">
   <header class="topbar">
     <div>
@@ -164,6 +186,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=game-bgm-2"></script>
+<script src="/static/game.js?v=settings-audio-1"></script>
 </body>
 </html>
