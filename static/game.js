@@ -167,6 +167,263 @@ const screens = {
 };
 
 
+// ======================================================
+// 背景音樂
+// ======================================================
+
+const lobbyBgm = new Audio("/static/audio/lobby-bgm.mp3");
+const gameBgm = new Audio("/static/audio/game-bgm.mp3");
+
+lobbyBgm.loop = true;
+gameBgm.loop = true;
+lobbyBgm.preload = "auto";
+gameBgm.preload = "auto";
+
+const LOBBY_BGM_VOLUME = 0.18;
+const GAME_BGM_VOLUME = 0.16;
+
+let bgmUnlocked = false;
+let currentBgm = null;
+let currentScreenName = "lobby";
+
+let bgmMasterVolume =
+  Math.max(
+    0,
+    Math.min(
+      1,
+      Number(
+        localStorage.getItem("battleTabsBgmVolumeV2")
+        ?? 0.15
+      )
+    )
+  );
+
+let bgmMuted =
+  localStorage.getItem("battleTabsBgmMuted")
+  ===
+  "true";
+
+let sfxMasterVolume =
+  Math.max(
+    0,
+    Math.min(
+      1,
+      Number(
+        localStorage.getItem("battleTabsSfxVolume")
+        ?? 0.65
+      )
+    )
+  );
+
+let sfxMuted =
+  localStorage.getItem("battleTabsSfxMuted")
+  ===
+  "true";
+
+function getSfxVolume(baseVolume) {
+  return sfxMuted
+    ? 0
+    : Math.max(
+        0,
+        Math.min(
+          1,
+          baseVolume * sfxMasterVolume
+        )
+      );
+}
+
+function getBgmVolume(baseVolume) {
+  return bgmMuted
+    ? 0
+    : Math.min(
+        1,
+        baseVolume
+        *
+        (bgmMasterVolume / 0.15)
+      );
+}
+
+function refreshCurrentBgmVolume() {
+  if (!currentBgm) {
+    return;
+  }
+
+  const baseVolume =
+    currentBgm === gameBgm
+      ? GAME_BGM_VOLUME
+      : LOBBY_BGM_VOLUME;
+
+  currentBgm.volume =
+    getBgmVolume(baseVolume);
+}
+
+function fadeOutAndPause(audio, duration = 450) {
+  if (!audio || audio.paused) return;
+
+  const startVolume = audio.volume;
+  const startedAt = performance.now();
+
+  function step(now) {
+    const p = Math.min(1, (now - startedAt) / duration);
+    audio.volume = Math.max(0, startVolume * (1 - p));
+
+    if (p < 1) {
+      requestAnimationFrame(step);
+    } else {
+      audio.pause();
+    }
+  }
+
+  requestAnimationFrame(step);
+}
+
+function playBgmForScreen(name, immediate = false) {
+  currentScreenName = name;
+
+  if (!bgmUnlocked) return;
+
+  const useGameBgm =
+    name === "setup" ||
+    name === "battle" ||
+    name === "gameOver";
+
+  const nextBgm = useGameBgm ? gameBgm : lobbyBgm;
+  const nextVolume = getBgmVolume(
+    useGameBgm
+      ? GAME_BGM_VOLUME
+      : LOBBY_BGM_VOLUME
+  );
+
+  if (currentBgm === nextBgm) {
+    nextBgm.volume = nextVolume;
+
+    if (nextBgm.paused) {
+      nextBgm.play().catch(error => {
+        console.warn("BGM play failed:", error);
+      });
+    }
+    return;
+  }
+
+  const previousBgm = currentBgm;
+  currentBgm = nextBgm;
+
+  if (previousBgm) {
+    fadeOutAndPause(previousBgm);
+  }
+
+  nextBgm.volume = immediate ? nextVolume : 0;
+
+  nextBgm.play()
+    .then(() => {
+      if (immediate) return;
+
+      const startedAt = performance.now();
+      const duration = 650;
+
+      function fadeIn(now) {
+        if (currentBgm !== nextBgm) return;
+
+        const p = Math.min(1, (now - startedAt) / duration);
+        nextBgm.volume = nextVolume * p;
+
+        if (p < 1) {
+          requestAnimationFrame(fadeIn);
+        }
+      }
+
+      requestAnimationFrame(fadeIn);
+    })
+    .catch(error => {
+      console.warn("BGM play failed:", error);
+    });
+}
+
+const audioUnlockPrompt =
+  document.getElementById(
+    "audioUnlockPrompt"
+  );
+
+function hideAudioUnlockPrompt() {
+  if (audioUnlockPrompt) {
+    audioUnlockPrompt.classList.add(
+      "hidden"
+    );
+  }
+}
+
+function showAudioUnlockPrompt() {
+  if (audioUnlockPrompt) {
+    audioUnlockPrompt.classList.remove(
+      "hidden"
+    );
+  }
+}
+
+function unlockBgm() {
+  if (bgmUnlocked) {
+    hideAudioUnlockPrompt();
+    return;
+  }
+
+  bgmUnlocked = true;
+  hideAudioUnlockPrompt();
+  playBgmForScreen(currentScreenName, true);
+}
+
+async function tryAutoplayBgm() {
+  currentScreenName = "lobby";
+  currentBgm = lobbyBgm;
+  lobbyBgm.volume =
+    getBgmVolume(
+      LOBBY_BGM_VOLUME
+    );
+
+  try {
+    await lobbyBgm.play();
+    bgmUnlocked = true;
+    hideAudioUnlockPrompt();
+
+  } catch (error) {
+    bgmUnlocked = false;
+    currentBgm = null;
+    showAudioUnlockPrompt();
+
+    console.debug(
+      "Autoplay with sound blocked by browser:",
+      error
+    );
+  }
+}
+
+if (audioUnlockPrompt) {
+  audioUnlockPrompt.onclick =
+    () => {
+      unlockBgm();
+    };
+}
+
+document.addEventListener(
+  "pointerdown",
+  unlockBgm,
+  {
+    once: true,
+    capture: true
+  }
+);
+
+document.addEventListener(
+  "keydown",
+  unlockBgm,
+  {
+    once: true,
+    capture: true
+  }
+);
+
+tryAutoplayBgm();
+
+
 function showScreen(name) {
 
   Object.values(screens).forEach(
@@ -186,7 +443,268 @@ function showScreen(name) {
       "hidden"
     );
   }
+
+  playBgmForScreen(name);
 }
+
+
+// ======================================================
+// Settings / BGM 音量
+// ======================================================
+
+const settingsBtn =
+  document.getElementById(
+    "settingsBtn"
+  );
+
+const settingsPanel =
+  document.getElementById(
+    "settingsPanel"
+  );
+
+const closeSettingsBtn =
+  document.getElementById(
+    "closeSettingsBtn"
+  );
+
+const bgmVolumeSlider =
+  document.getElementById(
+    "bgmVolumeSlider"
+  );
+
+const bgmVolumeValue =
+  document.getElementById(
+    "bgmVolumeValue"
+  );
+
+const bgmMuteBtn =
+  document.getElementById(
+    "bgmMuteBtn"
+  );
+
+function renderBgmSettings() {
+  const percent =
+    Math.round(
+      bgmMasterVolume * 100
+    );
+
+  if (bgmVolumeSlider) {
+    bgmVolumeSlider.value =
+      String(percent);
+  }
+
+  if (bgmVolumeValue) {
+    bgmVolumeValue.textContent =
+      `${percent}%`;
+  }
+
+  if (bgmMuteBtn) {
+    bgmMuteBtn.textContent =
+      bgmMuted
+        ? "🔇 音樂關閉"
+        : "🔊 音樂開啟";
+  }
+
+  refreshCurrentBgmVolume();
+}
+
+if (settingsBtn) {
+  settingsBtn.onclick =
+    event => {
+      event.stopPropagation();
+
+      settingsPanel?.classList.toggle(
+        "hidden"
+      );
+    };
+}
+
+if (closeSettingsBtn) {
+  closeSettingsBtn.onclick =
+    () => {
+      settingsPanel?.classList.add(
+        "hidden"
+      );
+    };
+}
+
+if (bgmVolumeSlider) {
+  bgmVolumeSlider.oninput =
+    event => {
+      bgmMasterVolume =
+        Number(
+          event.target.value
+        )
+        /
+        100;
+
+      localStorage.setItem(
+        "battleTabsBgmVolumeV2",
+        String(bgmMasterVolume)
+      );
+
+      if (
+        bgmMasterVolume
+        >
+        0
+      ) {
+        bgmMuted = false;
+
+        localStorage.setItem(
+          "battleTabsBgmMuted",
+          "false"
+        );
+      }
+
+      renderBgmSettings();
+
+      if (!bgmUnlocked) {
+        unlockBgm();
+      }
+    };
+}
+
+if (bgmMuteBtn) {
+  bgmMuteBtn.onclick =
+    () => {
+      bgmMuted =
+        !bgmMuted;
+
+      localStorage.setItem(
+        "battleTabsBgmMuted",
+        String(bgmMuted)
+      );
+
+      renderBgmSettings();
+
+      if (
+        !bgmMuted
+        &&
+        !bgmUnlocked
+      ) {
+        unlockBgm();
+      }
+    };
+}
+
+document.addEventListener(
+  "pointerdown",
+  event => {
+    if (
+      !settingsPanel
+      ||
+      settingsPanel.classList.contains(
+        "hidden"
+      )
+    ) {
+      return;
+    }
+
+    if (
+      !settingsPanel.contains(
+        event.target
+      )
+      &&
+      event.target
+      !==
+      settingsBtn
+    ) {
+      settingsPanel.classList.add(
+        "hidden"
+      );
+    }
+  }
+);
+
+renderBgmSettings();
+
+const sfxVolumeSlider =
+  document.getElementById(
+    "sfxVolumeSlider"
+  );
+
+const sfxVolumeValue =
+  document.getElementById(
+    "sfxVolumeValue"
+  );
+
+const sfxMuteBtn =
+  document.getElementById(
+    "sfxMuteBtn"
+  );
+
+function renderSfxSettings() {
+  const percent =
+    Math.round(
+      sfxMasterVolume * 100
+    );
+
+  if (sfxVolumeSlider) {
+    sfxVolumeSlider.value =
+      String(percent);
+  }
+
+  if (sfxVolumeValue) {
+    sfxVolumeValue.textContent =
+      `${percent}%`;
+  }
+
+  if (sfxMuteBtn) {
+    sfxMuteBtn.textContent =
+      sfxMuted
+        ? "🔇 特效關閉"
+        : "💥 特效開啟";
+  }
+}
+
+if (sfxVolumeSlider) {
+  sfxVolumeSlider.oninput =
+    event => {
+      sfxMasterVolume =
+        Number(
+          event.target.value
+        )
+        /
+        100;
+
+      localStorage.setItem(
+        "battleTabsSfxVolume",
+        String(sfxMasterVolume)
+      );
+
+      if (
+        sfxMasterVolume
+        >
+        0
+      ) {
+        sfxMuted = false;
+
+        localStorage.setItem(
+          "battleTabsSfxMuted",
+          "false"
+        );
+      }
+
+      renderSfxSettings();
+    };
+}
+
+if (sfxMuteBtn) {
+  sfxMuteBtn.onclick =
+    () => {
+      sfxMuted =
+        !sfxMuted;
+
+      localStorage.setItem(
+        "battleTabsSfxMuted",
+        String(sfxMuted)
+      );
+
+      renderSfxSettings();
+    };
+}
+
+renderSfxSettings();
 
 
 // ======================================================
@@ -3053,7 +3571,7 @@ const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
 function playFireSound(volume = 0.72) {
   const audio = new Audio(FIRE_AUDIO_SRC);
   audio.preload = "auto";
-  audio.volume = Math.max(0, Math.min(1, volume));
+  audio.volume = getSfxVolume(volume);
   audio.currentTime = 0;
 
   audio.play().catch(error => {
