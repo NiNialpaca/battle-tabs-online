@@ -3768,6 +3768,27 @@ function onEnemyClick(
 // 擊沉通知
 // ======================================================
 
+let sunkToastTimer = null;
+
+function hideSunkModal() {
+  const modal =
+    document.getElementById(
+      "sunkModal"
+    );
+
+  if (!modal) {
+    return;
+  }
+
+  modal.classList.add(
+    "hidden"
+  );
+
+  modal.classList.remove(
+    "show"
+  );
+}
+
 function showSunkModal(
   title,
   message
@@ -3778,47 +3799,58 @@ function showSunkModal(
       "sunkModal"
     );
 
-
   const modalTitle =
     document.getElementById(
       "sunkModalTitle"
     );
-
 
   const modalText =
     document.getElementById(
       "sunkModalText"
     );
 
-
   if (
-    modal
-    &&
-    modalTitle
-    &&
-    modalText
+    !modal
+    ||
+    !modalTitle
+    ||
+    !modalText
   ) {
-
-    modalTitle.textContent =
-      title;
-
-
-    modalText.textContent =
-      message;
-
-
-    modal.classList.remove(
-      "hidden"
-    );
-
-
     return;
   }
 
+  modalTitle.textContent =
+    title;
 
-  alert(
-    `${title}\n${message}`
+  modalText.textContent =
+    message;
+
+  if (sunkToastTimer) {
+    clearTimeout(
+      sunkToastTimer
+    );
+  }
+
+  modal.classList.remove(
+    "hidden"
   );
+
+  requestAnimationFrame(
+    () => {
+      modal.classList.add(
+        "show"
+      );
+    }
+  );
+
+  sunkToastTimer =
+    setTimeout(
+      () => {
+        hideSunkModal();
+        sunkToastTimer = null;
+      },
+      2600
+    );
 }
 
 
@@ -3833,18 +3865,15 @@ if (closeSunkModalBtn) {
   closeSunkModalBtn.onclick =
     () => {
 
-      const modal =
-        document.getElementById(
-          "sunkModal"
+      if (sunkToastTimer) {
+        clearTimeout(
+          sunkToastTimer
         );
 
-
-      if (modal) {
-
-        modal.classList.add(
-          "hidden"
-        );
+        sunkToastTimer = null;
       }
+
+      hideSunkModal();
     };
 }
 
