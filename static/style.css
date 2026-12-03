@@ -2495,3 +2495,132 @@ body[data-lineup="chiikawa"] #battleScreen {
   accent-color: #ff9f57;
   cursor: pointer;
 }
+
+
+/* =========================================================
+   Battle layout v2 — dual boards + horizontal skills
+   ========================================================= */
+
+#battleScreen .battle-layout {
+  display: grid !important;
+  grid-template-columns: 1fr !important;
+  gap: 14px !important;
+  align-items: start;
+}
+
+#battleScreen .battle-boards-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: start;
+}
+
+#battleScreen .battle-board-panel {
+  min-width: 0;
+}
+
+#battleScreen .battle-board-panel .board {
+  margin-inline: auto;
+}
+
+#battleScreen #skillPanel {
+  width: 100%;
+  min-width: 0;
+  padding: 12px 14px;
+}
+
+#battleScreen .skill-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+#battleScreen .skill-panel-head h3 {
+  margin: 0;
+  flex: 0 0 auto;
+}
+
+#battleScreen .battle-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: 0;
+  font-size: 12px;
+  opacity: .88;
+}
+
+#battleScreen #skillList {
+  display: grid !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+#battleScreen .skill-card {
+  min-width: 0;
+  min-height: 128px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+#battleScreen .skill-card strong {
+  font-size: 15px;
+  line-height: 1.2;
+}
+
+#battleScreen .skill-card span {
+  font-size: 12px;
+  line-height: 1.45;
+}
+
+#battleScreen .skill-card .skill-btn {
+  width: 100%;
+  min-height: 42px;
+  margin-top: auto;
+}
+
+/* Medium / split-screen: keep skills compact as 2 x 2 instead of long vertical cards */
+@media (max-width: 1050px) {
+  #battleScreen .battle-boards-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  #battleScreen #skillList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  #battleScreen .skill-card {
+    min-height: 118px;
+  }
+
+  #battleScreen .skill-panel-head {
+    align-items: flex-start;
+  }
+}
+
+/* Narrow screens: stack boards, but skills stay 2 columns */
+@media (max-width: 760px) {
+  #battleScreen .battle-boards-row {
+    grid-template-columns: 1fr;
+  }
+
+  #battleScreen .skill-panel-head {
+    flex-direction: column;
+  }
+
+  #battleScreen #skillList {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Very narrow phones only */
+@media (max-width: 480px) {
+  #battleScreen #skillList {
+    grid-template-columns: 1fr;
+  }
+}
