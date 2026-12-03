@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=settings-audio-1" />
+  <link rel="stylesheet" href="/static/style.css?v=settings-audio-2" />
 </head>
 <body>
 <button id="settingsBtn" class="settings-fab" type="button" aria-label="開啟設定">⚙ Settings</button>
@@ -23,6 +23,17 @@
   <input id="bgmVolumeSlider" type="range" min="0" max="100" step="1" value="15" />
 
   <button id="bgmMuteBtn" class="settings-mute-btn" type="button">🔊 音樂開啟</button>
+
+  <div class="settings-divider"></div>
+
+  <label class="settings-volume-row" for="sfxVolumeSlider">
+    <span>特效音量</span>
+    <span id="sfxVolumeValue">65%</span>
+  </label>
+
+  <input id="sfxVolumeSlider" type="range" min="0" max="100" step="1" value="65" />
+
+  <button id="sfxMuteBtn" class="settings-mute-btn" type="button">💥 特效開啟</button>
 </div>
 
 <button id="audioUnlockPrompt" class="audio-unlock-prompt hidden" type="button">
@@ -186,6 +197,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=settings-audio-2"></script>
+<script src="/static/game.js?v=settings-audio-3"></script>
 </body>
 </html>
