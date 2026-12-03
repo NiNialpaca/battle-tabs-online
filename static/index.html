@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=lobby-cg-1" />
+  <link rel="stylesheet" href="/static/style.css?v=lobby-menu-2" />
 </head>
 <body>
 <div class="app-shell">
@@ -23,22 +23,75 @@
       <div class="lobby-video-shade" aria-hidden="true"></div>
 
       <div class="lobby-hero">
-        <div class="lobby-control-card">
-          <button id="createRoomBtn" class="primary-btn lobby-create-btn">建立房間</button>
-          <div class="join-row">
-            <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼房號" autocomplete="off" />
-            <button id="joinRoomBtn" class="ghost-btn">加入房間</button>
+        <div class="lobby-control-card game-menu-card">
+          <div id="lobbyMainMenu" class="lobby-menu-pane">
+            <button id="openCreateRoomBtn" class="menu-choice menu-choice-primary" type="button">
+              <span class="menu-choice-title">建立房間</span>
+              <span class="menu-choice-sub">開一間新的雙人海戰房</span>
+            </button>
+
+            <button id="openJoinRoomBtn" class="menu-choice" type="button">
+              <span class="menu-choice-title">加入房間</span>
+              <span class="menu-choice-sub">輸入朋友給你的 4 碼房號</span>
+            </button>
+
+            <button id="openHowToPlayBtn" class="menu-choice" type="button">
+              <span class="menu-choice-title">遊戲說明</span>
+              <span class="menu-choice-sub">看技能與基本玩法</span>
+            </button>
           </div>
+
+          <div id="lobbyCreatePane" class="lobby-menu-pane hidden">
+            <div class="menu-pane-heading">
+              <span class="menu-eyebrow">CREATE ROOM</span>
+              <h2>建立房間</h2>
+              <p>建立後會產生 4 碼房號，直接複製給朋友就可以開打。</p>
+            </div>
+            <button id="createRoomBtn" class="primary-btn lobby-create-btn" type="button">建立新房間</button>
+            <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
+          </div>
+
+          <div id="lobbyJoinPane" class="lobby-menu-pane hidden">
+            <div class="menu-pane-heading">
+              <span class="menu-eyebrow">JOIN ROOM</span>
+              <h2>加入房間</h2>
+              <p>輸入對方分享給你的 4 碼代碼。</p>
+            </div>
+            <div class="join-row">
+              <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼房號" autocomplete="off" />
+              <button id="joinRoomBtn" class="ghost-btn" type="button">加入房間</button>
+            </div>
+            <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
+          </div>
+
+          <div id="lobbyHelpPane" class="lobby-menu-pane hidden">
+            <div class="menu-pane-heading">
+              <span class="menu-eyebrow">HOW TO PLAY</span>
+              <h2>遊戲說明</h2>
+            </div>
+            <div class="how-to-list">
+              <p><strong>① 部署：</strong>選擇陣容，拖曳並旋轉四艘船。</p>
+              <p><strong>② 開火：</strong>輪到你時點擊敵方海域進行攻擊。</p>
+              <p><strong>③ 技能：</strong>Destroyer、Radar、Shield、Missile 各有特殊能力。</p>
+              <p><strong>④ 勝利：</strong>先擊沉對手全部戰艦的人獲勝。</p>
+            </div>
+            <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
+          </div>
+
           <p id="lobbyStatus" class="muted lobby-status"></p>
         </div>
       </div>
     </section>
 
-    <section id="waitingScreen" class="panel hidden center-panel">
+    <section id="waitingScreen" class="panel hidden center-panel waiting-room-card">
+      <span class="menu-eyebrow">WAITING ROOM</span>
       <h2>等待對手加入</h2>
-      <p>房間代碼</p>
-      <div id="roomCodeDisplay" class="room-code">----</div>
-      <p class="muted">把這 4 碼傳給朋友。</p>
+      <p class="muted">把這個房號傳給朋友，對方加入後會自動進入部署。</p>
+      <div class="waiting-code-row">
+        <div id="roomCodeDisplay" class="room-code">----</div>
+        <button id="copyRoomCodeBtn" class="copy-code-btn" type="button">複製房號</button>
+      </div>
+      <p id="copyRoomCodeStatus" class="copy-status" aria-live="polite"></p>
     </section>
 
     <section id="setupScreen" class="panel hidden">
@@ -103,6 +156,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=lobby-cg-1"></script>
+<script src="/static/game.js?v=lobby-menu-2"></script>
 </body>
 </html>
