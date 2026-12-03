@@ -3,29 +3,41 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Battle Tabs Online</title>
-  <link rel="stylesheet" href="/static/style.css?v=lineup-2" />
+  <title>咻～蹦幾勒金大聲</title>
+  <link rel="stylesheet" href="/static/style.css?v=lobby-cg-1" />
 </head>
 <body>
 <div class="app-shell">
   <header class="topbar">
     <div>
-      <h1>⚓ Battle Tabs Online</h1>
+      <h1>⚓ 咻～蹦幾勒金大聲</h1>
       <p>雙人房間制海戰</p>
     </div>
   </header>
 
   <main>
-    <section id="lobbyScreen" class="panel lobby-panel">
-      <h2>開始遊戲</h2>
-      <div class="lobby-actions">
-        <button id="createRoomBtn" class="primary-btn">建立房間</button>
-        <div class="join-row">
-          <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼" />
-          <button id="joinRoomBtn" class="ghost-btn">加入房間</button>
+    <section id="lobbyScreen" class="lobby-panel lobby-cinematic">
+      <video class="lobby-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/static/videos/lobby-bg.mp4" type="video/mp4" />
+      </video>
+      <div class="lobby-video-shade" aria-hidden="true"></div>
+
+      <div class="lobby-hero">
+        <div class="lobby-title-wrap">
+          <p class="lobby-kicker">雙人房間制海戰</p>
+          <h2 class="lobby-title">咻～蹦幾勒金大聲</h2>
+          <p class="lobby-tagline">部署艦隊、開技能、把對面的奶蛙炸到懷疑蛙生。</p>
+        </div>
+
+        <div class="lobby-control-card">
+          <button id="createRoomBtn" class="primary-btn lobby-create-btn">建立房間</button>
+          <div class="join-row">
+            <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼房號" autocomplete="off" />
+            <button id="joinRoomBtn" class="ghost-btn">加入房間</button>
+          </div>
+          <p id="lobbyStatus" class="muted lobby-status"></p>
         </div>
       </div>
-      <p id="lobbyStatus" class="muted"></p>
     </section>
 
     <section id="waitingScreen" class="panel hidden center-panel">
@@ -97,6 +109,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=lineup-2"></script>
+<script src="/static/game.js?v=lobby-cg-1"></script>
 </body>
 </html>
