@@ -1570,3 +1570,199 @@ body.dragging-ship * {
     transform: translateY(28px);
   }
 }
+
+
+/* =========================================================
+   Layered game-style lobby menu
+   ========================================================= */
+
+.game-menu-card {
+  padding: 14px;
+  background: rgba(4, 10, 18, .22);
+  border: 1px solid rgba(255, 239, 205, .16);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+}
+
+.lobby-menu-pane {
+  display: grid;
+  gap: 10px;
+}
+
+.menu-choice {
+  width: 100%;
+  border: 1px solid rgba(255, 245, 220, .18);
+  border-radius: 14px;
+  padding: 14px 16px;
+  text-align: left;
+  background:
+    linear-gradient(
+      135deg,
+      rgba(6, 15, 24, .66),
+      rgba(9, 21, 31, .46)
+    );
+  color: #fff7e7;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.05),
+    0 8px 24px rgba(0,0,0,.14);
+}
+
+.menu-choice:hover {
+  border-color: rgba(247, 206, 126, .52);
+  background:
+    linear-gradient(
+      135deg,
+      rgba(30, 38, 42, .72),
+      rgba(15, 28, 36, .58)
+    );
+}
+
+.menu-choice-primary {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(232, 180, 88, .94),
+      rgba(208, 147, 64, .88)
+    );
+  color: #201506;
+  border-color: rgba(255, 229, 173, .72);
+}
+
+.menu-choice-primary:hover {
+  background:
+    linear-gradient(
+      135deg,
+      rgba(246, 201, 116, .98),
+      rgba(220, 159, 73, .94)
+    );
+}
+
+.menu-choice-title {
+  display: block;
+  font-size: 17px;
+  font-weight: 1000;
+  letter-spacing: .04em;
+}
+
+.menu-choice-sub {
+  display: block;
+  margin-top: 4px;
+  font-size: 12px;
+  opacity: .7;
+}
+
+.menu-pane-heading {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.menu-pane-heading h2 {
+  margin: 0;
+  font-size: 26px;
+}
+
+.menu-pane-heading p {
+  margin: 0 0 6px;
+  font-size: 13px;
+  color: rgba(244, 247, 250, .74);
+}
+
+.menu-eyebrow {
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .22em;
+  color: #efc575;
+}
+
+.menu-back-btn {
+  border: 0;
+  background: transparent;
+  color: rgba(255, 247, 232, .76);
+  text-align: left;
+  padding: 7px 2px;
+  cursor: pointer;
+  font-weight: 800;
+}
+
+.menu-back-btn:hover {
+  color: #fff;
+  transform: none;
+}
+
+.how-to-list {
+  display: grid;
+  gap: 8px;
+  padding: 4px 0;
+}
+
+.how-to-list p {
+  margin: 0;
+  font-size: 13px;
+  color: rgba(244, 247, 250, .8);
+}
+
+.how-to-list strong {
+  color: #f2cf88;
+}
+
+.waiting-room-card {
+  width: min(560px, 92vw);
+  margin: 10vh auto 0;
+  text-align: center;
+  border-radius: 24px;
+}
+
+.waiting-code-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+
+.waiting-code-row .room-code {
+  font-size: clamp(32px, 6vw, 54px);
+  letter-spacing: .22em;
+  padding: 14px 22px;
+}
+
+.copy-code-btn {
+  min-height: 52px;
+  padding: 0 18px;
+  border: 1px solid rgba(255, 218, 143, .48);
+  border-radius: 12px;
+  background: linear-gradient(135deg, #f4cf7c, #d89f4d);
+  color: #211506;
+  font-weight: 1000;
+  cursor: pointer;
+}
+
+.copy-status {
+  min-height: 22px;
+  margin: 10px 0 0;
+  color: #ffd98d;
+  font-weight: 800;
+}
+
+@media (min-width: 901px) {
+  .lobby-hero {
+    width: min(390px, 31vw);
+  }
+
+  .game-menu-card {
+    transform: translateY(28px);
+  }
+}
+
+@media (max-width: 620px) {
+  .game-menu-card {
+    background: rgba(4, 10, 18, .38);
+  }
+
+  .menu-choice {
+    padding: 13px 14px;
+  }
+}
