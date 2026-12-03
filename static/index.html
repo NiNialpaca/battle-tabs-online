@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=settings-audio-2" />
+  <link rel="stylesheet" href="/static/style.css?v=battle-layout-2" />
 </head>
 <body>
 <button id="settingsBtn" class="settings-fab" type="button" aria-label="開啟設定">⚙ Settings</button>
@@ -170,23 +170,29 @@
       </div>
 
       <div class="battle-layout">
-        <section class="panel">
-          <div class="board-title">你的艦隊</div>
-          <div id="ownBoard" class="board"></div>
-        </section>
-        <section id="enemyPanel" class="panel">
-          <div class="board-title">敵方海域</div>
-          <div id="enemyBoard" class="board"></div>
-        </section>
+        <div class="battle-boards-row">
+          <section class="panel battle-board-panel">
+            <div class="board-title">你的艦隊</div>
+            <div id="ownBoard" class="board"></div>
+          </section>
+
+          <section id="enemyPanel" class="panel battle-board-panel">
+            <div class="board-title">敵方海域</div>
+            <div id="enemyBoard" class="board"></div>
+          </section>
+        </div>
+
         <aside id="skillPanel" class="panel skill-panel">
-          <h3>技能</h3>
-          <div id="skillList"></div>
-          <div class="legend">
-            <div><span class="legend-box ship"></span> 自己的船</div>
-            <div><span class="legend-box hit"></span> 命中</div>
-            <div><span class="legend-box miss"></span> 未命中</div>
-            <div><span class="legend-box scan"></span> 雷達掃描中心</div>
+          <div class="skill-panel-head">
+            <h3>技能</h3>
+            <div class="legend battle-legend">
+              <div><span class="legend-box ship"></span> 自己的船</div>
+              <div><span class="legend-box hit"></span> 命中</div>
+              <div><span class="legend-box miss"></span> 未命中</div>
+              <div><span class="legend-box scan"></span> 雷達掃描</div>
+            </div>
           </div>
+          <div id="skillList"></div>
         </aside>
       </div>
     </section>
