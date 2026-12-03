@@ -179,8 +179,8 @@ gameBgm.loop = true;
 lobbyBgm.preload = "auto";
 gameBgm.preload = "auto";
 
-const LOBBY_BGM_VOLUME = 0.32;
-const GAME_BGM_VOLUME = 0.28;
+const LOBBY_BGM_VOLUME = 0.18;
+const GAME_BGM_VOLUME = 0.16;
 
 let bgmUnlocked = false;
 let currentBgm = null;
@@ -192,8 +192,8 @@ let bgmMasterVolume =
     Math.min(
       1,
       Number(
-        localStorage.getItem("battleTabsBgmVolume")
-        ?? 0.30
+        localStorage.getItem("battleTabsBgmVolumeV2")
+        ?? 0.15
       )
     )
   );
@@ -210,7 +210,7 @@ function getBgmVolume(baseVolume) {
         1,
         baseVolume
         *
-        (bgmMasterVolume / 0.30)
+        (bgmMasterVolume / 0.15)
       );
 }
 
@@ -510,7 +510,7 @@ if (bgmVolumeSlider) {
         100;
 
       localStorage.setItem(
-        "battleTabsBgmVolume",
+        "battleTabsBgmVolumeV2",
         String(bgmMasterVolume)
       );
 
