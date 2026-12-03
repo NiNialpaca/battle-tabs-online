@@ -44,6 +44,32 @@ const LINEUPS = [
   { id: "chiikawa", name: "吉伊卡哇艦隊", characters: ["小八", "烏薩奇", "小桃", "吉一"] },
   { id: "coming", name: "第三主題", characters: [], unavailable: true }
 ];
+
+const CHARACTER_NAMES = {
+  nailong: {
+    destroyer: "奶蛋",
+    radar: "奶蛇",
+    shield: "奶龍",
+    missile: "奶蛙"
+  },
+  chiikawa: {
+    destroyer: "小八",
+    radar: "烏薩奇",
+    shield: "小桃",
+    missile: "吉一"
+  }
+};
+
+function getShipDisplayName(shipId, lineup = selectedLineup) {
+  return (
+    CHARACTER_NAMES[lineup]?.[shipId]
+    ||
+    SHIP_TYPES.find(item => item.id === shipId)?.name
+    ||
+    shipId
+  );
+}
+
 let selectedLineup = "chiikawa";
 
 function renderLineupPicker() {
@@ -2411,7 +2437,7 @@ function renderSetup() {
 
             <div class="ship-card-copy">
               <strong>
-                ${shipType.name}
+                ${getShipDisplayName(shipType.id)}
               </strong>
 
               <span>
@@ -3415,7 +3441,7 @@ function renderSkills(state) {
 
       card.innerHTML = `
         <strong>
-          ${definition.name}
+          ${getShipDisplayName(ship.id, state.own_lineup || selectedLineup)}
           ${
             ship.sunk
               ?
@@ -3526,7 +3552,7 @@ function renderSkills(state) {
             if (status) {
 
               status.textContent =
-                `已選擇 ${definition.name}，請點敵方格子`;
+                `已選擇 ${getShipDisplayName(ship.id, state.own_lineup || selectedLineup)}，請點敵方格子`;
             }
 
 
