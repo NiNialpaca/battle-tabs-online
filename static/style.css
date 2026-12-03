@@ -1466,3 +1466,87 @@ body.dragging-ship * {
       radial-gradient(circle at 50% 25%, #233a50, #07101d 58%, #020711);
   }
 }
+
+
+/* =========================================================
+   Lobby layout refinement: preserve CG, left-side controls
+   ========================================================= */
+
+.lobby-cinematic {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding: clamp(28px, 5vw, 88px);
+}
+
+.lobby-video {
+  object-fit: cover;
+  object-position: center;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.lobby-video-shade {
+  background: transparent !important;
+}
+
+.lobby-hero {
+  width: min(460px, 38vw);
+  justify-items: stretch;
+  text-align: left;
+  margin-left: clamp(12px, 3vw, 54px);
+  margin-top: clamp(120px, 18vh, 210px);
+}
+
+.lobby-title-wrap,
+.lobby-kicker,
+.lobby-title,
+.lobby-tagline {
+  display: none !important;
+}
+
+.lobby-control-card {
+  width: 100%;
+  padding: 14px;
+  gap: 12px;
+  border-radius: 18px;
+  background: rgba(5, 12, 18, .28);
+  border: 1px solid rgba(255, 239, 205, .18);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, .18);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+}
+
+.lobby-create-btn {
+  min-height: 50px;
+}
+
+@media (max-width: 900px) {
+  .lobby-cinematic {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding: 24px;
+  }
+
+  .lobby-hero {
+    width: min(440px, 88vw);
+    margin-left: 0;
+    margin-top: 0;
+    margin-bottom: 5vh;
+  }
+}
+
+@media (max-width: 620px) {
+  .lobby-cinematic {
+    padding: 16px;
+  }
+
+  .lobby-hero {
+    width: 100%;
+    margin-bottom: 3vh;
+  }
+
+  .lobby-control-card {
+    background: rgba(5, 12, 18, .38);
+  }
+}
