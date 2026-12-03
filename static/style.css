@@ -1550,3 +1550,23 @@ body.dragging-ship * {
     background: rgba(5, 12, 18, .38);
   }
 }
+
+
+/* Further lower the lobby controls into the empty sea area */
+@media (min-width: 901px) {
+  .lobby-cinematic {
+    align-items: flex-end;
+    justify-content: flex-start;
+    padding-left: clamp(54px, 7vw, 120px);
+    padding-bottom: clamp(54px, 7vh, 96px);
+  }
+
+  .lobby-hero {
+    width: min(430px, 34vw);
+    margin: 0;
+  }
+
+  .lobby-control-card {
+    transform: translateY(28px);
+  }
+}
