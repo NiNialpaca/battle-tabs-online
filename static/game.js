@@ -209,7 +209,7 @@ const LOBBY_BGM_VOLUME = 0.18;
 const GAME_BGM_VOLUME = 0.16;
 
 let bgmUnlocked = false;
-let currentBgm = null;
+let currentBgm = lobbyBgm;
 let currentScreenName = "lobby";
 
 let bgmMasterVolume =
@@ -269,34 +269,68 @@ function getBgmVolume(baseVolume) {
       );
 }
 
-function refreshCurrentBgmVolume() {
-  if (!currentBgm) {
-    return;
-  }
-
-  const baseVolume =
-    currentBgm === gameBgm
-      ? GAME_BGM_VOLUME
-      : LOBBY_BGM_VOLUME;
-
-  currentBgm.volume =
-    getBgmVolume(baseVolume);
+function targetBgmForScreen(name) {
+  return (
+    name === "setup"
+    ||
+    name === "battle"
+    ||
+    name === "gameOver"
+  )
+    ? gameBgm
+    : lobbyBgm;
 }
 
-function fadeOutAndPause(audio, duration = 450) {
-  if (!audio || audio.paused) return;
+function refreshCurrentBgmVolume() {
+  const lobbyTarget =
+    currentBgm === lobbyBgm
+      ? getBgmVolume(LOBBY_BGM_VOLUME)
+      : 0;
 
-  const startVolume = audio.volume;
+  const gameTarget =
+    currentBgm === gameBgm
+      ? getBgmVolume(GAME_BGM_VOLUME)
+      : 0;
+
+  lobbyBgm.volume = lobbyTarget;
+  gameBgm.volume = gameTarget;
+}
+
+function fadeTracks(nextBgm, duration = 650) {
+  const startLobby = lobbyBgm.volume;
+  const startGame = gameBgm.volume;
+
+  const targetLobby =
+    nextBgm === lobbyBgm
+      ? getBgmVolume(LOBBY_BGM_VOLUME)
+      : 0;
+
+  const targetGame =
+    nextBgm === gameBgm
+      ? getBgmVolume(GAME_BGM_VOLUME)
+      : 0;
+
   const startedAt = performance.now();
 
   function step(now) {
-    const p = Math.min(1, (now - startedAt) / duration);
-    audio.volume = Math.max(0, startVolume * (1 - p));
+    const p =
+      Math.min(
+        1,
+        (now - startedAt) / duration
+      );
+
+    lobbyBgm.volume =
+      startLobby
+      +
+      (targetLobby - startLobby) * p;
+
+    gameBgm.volume =
+      startGame
+      +
+      (targetGame - startGame) * p;
 
     if (p < 1) {
       requestAnimationFrame(step);
-    } else {
-      audio.pause();
     }
   }
 
@@ -305,64 +339,19 @@ function fadeOutAndPause(audio, duration = 450) {
 
 function playBgmForScreen(name, immediate = false) {
   currentScreenName = name;
+  currentBgm = targetBgmForScreen(name);
 
-  if (!bgmUnlocked) return;
-
-  const useGameBgm =
-    name === "setup" ||
-    name === "battle" ||
-    name === "gameOver";
-
-  const nextBgm = useGameBgm ? gameBgm : lobbyBgm;
-  const nextVolume = getBgmVolume(
-    useGameBgm
-      ? GAME_BGM_VOLUME
-      : LOBBY_BGM_VOLUME
-  );
-
-  if (currentBgm === nextBgm) {
-    nextBgm.volume = nextVolume;
-
-    if (nextBgm.paused) {
-      nextBgm.play().catch(error => {
-        console.warn("BGM play failed:", error);
-      });
-    }
+  if (!bgmUnlocked) {
     return;
   }
 
-  const previousBgm = currentBgm;
-  currentBgm = nextBgm;
-
-  if (previousBgm) {
-    fadeOutAndPause(previousBgm);
+  // 兩首在第一次互動時就已經開始播放，只在背景維持 0 音量。
+  // 之後切畫面只需要改音量，不會再被瀏覽器阻擋第二首歌。
+  if (immediate) {
+    refreshCurrentBgmVolume();
+  } else {
+    fadeTracks(currentBgm);
   }
-
-  nextBgm.volume = immediate ? nextVolume : 0;
-
-  nextBgm.play()
-    .then(() => {
-      if (immediate) return;
-
-      const startedAt = performance.now();
-      const duration = 650;
-
-      function fadeIn(now) {
-        if (currentBgm !== nextBgm) return;
-
-        const p = Math.min(1, (now - startedAt) / duration);
-        nextBgm.volume = nextVolume * p;
-
-        if (p < 1) {
-          requestAnimationFrame(fadeIn);
-        }
-      }
-
-      requestAnimationFrame(fadeIn);
-    })
-    .catch(error => {
-      console.warn("BGM play failed:", error);
-    });
 }
 
 const audioUnlockPrompt =
@@ -371,48 +360,92 @@ const audioUnlockPrompt =
   );
 
 function hideAudioUnlockPrompt() {
-  if (audioUnlockPrompt) {
-    audioUnlockPrompt.classList.add(
-      "hidden"
-    );
-  }
+  audioUnlockPrompt?.classList.add(
+    "hidden"
+  );
 }
 
 function showAudioUnlockPrompt() {
-  if (audioUnlockPrompt) {
-    audioUnlockPrompt.classList.remove(
-      "hidden"
-    );
-  }
+  audioUnlockPrompt?.classList.remove(
+    "hidden"
+  );
 }
 
-function unlockBgm() {
+async function unlockBgm() {
   if (bgmUnlocked) {
     hideAudioUnlockPrompt();
     return;
   }
 
-  bgmUnlocked = true;
-  hideAudioUnlockPrompt();
-  playBgmForScreen(currentScreenName, true);
+  // 這個函式會在真正的使用者點擊/按鍵事件裡執行。
+  // 同一刻啟動兩首，非目前畫面的那首保持 0 音量。
+  lobbyBgm.volume =
+    currentScreenName === "lobby"
+      ? getBgmVolume(LOBBY_BGM_VOLUME)
+      : 0;
+
+  gameBgm.volume =
+    (
+      currentScreenName === "setup"
+      ||
+      currentScreenName === "battle"
+      ||
+      currentScreenName === "gameOver"
+    )
+      ? getBgmVolume(GAME_BGM_VOLUME)
+      : 0;
+
+  try {
+    await Promise.all([
+      lobbyBgm.play(),
+      gameBgm.play()
+    ]);
+
+    bgmUnlocked = true;
+    currentBgm =
+      targetBgmForScreen(
+        currentScreenName
+      );
+
+    hideAudioUnlockPrompt();
+    refreshCurrentBgmVolume();
+
+  } catch (error) {
+    bgmUnlocked = false;
+    showAudioUnlockPrompt();
+
+    console.debug(
+      "BGM unlock failed:",
+      error
+    );
+  }
 }
 
 async function tryAutoplayBgm() {
   currentScreenName = "lobby";
   currentBgm = lobbyBgm;
+
   lobbyBgm.volume =
     getBgmVolume(
       LOBBY_BGM_VOLUME
     );
 
+  gameBgm.volume = 0;
+
   try {
-    await lobbyBgm.play();
+    await Promise.all([
+      lobbyBgm.play(),
+      gameBgm.play()
+    ]);
+
     bgmUnlocked = true;
     hideAudioUnlockPrompt();
 
   } catch (error) {
+    lobbyBgm.pause();
+    gameBgm.pause();
+
     bgmUnlocked = false;
-    currentBgm = null;
     showAudioUnlockPrompt();
 
     console.debug(
