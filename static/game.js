@@ -3045,6 +3045,38 @@ function renderSkills(state) {
 
 
 // ======================================================
+// 發射音效
+// ======================================================
+
+const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
+
+function playFireSound(volume = 0.72) {
+  const audio = new Audio(FIRE_AUDIO_SRC);
+  audio.preload = "auto";
+  audio.volume = Math.max(0, Math.min(1, volume));
+  audio.currentTime = 0;
+
+  audio.play().catch(error => {
+    console.debug("fire sound blocked:", error);
+  });
+}
+
+function playFireBurst(count = 1, interval = 140) {
+  for (let i = 0; i < count; i++) {
+    setTimeout(() => {
+      const volume =
+        Math.min(
+          0.58 + i * 0.085,
+          0.95
+        );
+
+      playFireSound(volume);
+    }, i * interval);
+  }
+}
+
+
+// ======================================================
 // 點敵方格子
 // ======================================================
 
@@ -3080,6 +3112,9 @@ function onEnemyClick(
   // 技能
   if (selectedSkill) {
 
+    const skillToUse =
+      selectedSkill;
+
     const sent =
       send(
         "use_skill",
@@ -3091,7 +3126,7 @@ function onEnemyClick(
             playerId,
 
           skill:
-            selectedSkill,
+            skillToUse,
 
           row,
           col
@@ -3100,6 +3135,26 @@ function onEnemyClick(
 
 
     if (sent) {
+
+      if (
+        skillToUse === "destroyer"
+        ||
+        skillToUse === "missile"
+      ) {
+
+        playFireBurst(
+          5,
+          skillToUse === "missile"
+            ? 120
+            : 150
+        );
+
+      } else if (
+        skillToUse === "radar"
+      ) {
+
+        playFireBurst(1);
+      }
 
       selectedSkill =
         null;
@@ -3111,19 +3166,24 @@ function onEnemyClick(
 
 
   // 普攻
-  send(
-    "attack",
-    {
-      room_code:
-        roomCode,
+  const sent =
+    send(
+      "attack",
+      {
+        room_code:
+          roomCode,
 
-      player_id:
-        playerId,
+        player_id:
+          playerId,
 
-      row,
-      col
-    }
-  );
+        row,
+        col
+      }
+    );
+
+  if (sent) {
+    playFireBurst(1);
+  }
 }
 
 
