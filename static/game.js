@@ -167,6 +167,193 @@ const screens = {
 };
 
 
+// ======================================================
+// 背景音樂
+// ======================================================
+
+const lobbyBgm =
+  new Audio(
+    "/static/audio/lobby-bgm.mp3"
+  );
+
+const gameBgm =
+  new Audio(
+    "/static/audio/game-bgm.mp3"
+  );
+
+lobbyBgm.loop = true;
+gameBgm.loop = true;
+
+lobbyBgm.volume = 0;
+gameBgm.volume = 0;
+
+let bgmUnlocked = false;
+let currentBgm = null;
+let bgmFadeTimer = null;
+
+function fadeAudio(
+  audio,
+  targetVolume,
+  duration = 700
+) {
+
+  if (!audio) {
+    return;
+  }
+
+  const startVolume =
+    Number.isFinite(audio.volume)
+      ? audio.volume
+      : 0;
+
+  const startTime =
+    performance.now();
+
+  const step =
+    now => {
+
+      const progress =
+        Math.min(
+          1,
+          (now - startTime) / duration
+        );
+
+      audio.volume =
+        startVolume
+        +
+        (
+          targetVolume
+          -
+          startVolume
+        )
+        *
+        progress;
+
+      if (progress < 1) {
+
+        requestAnimationFrame(
+          step
+        );
+
+      } else if (
+        targetVolume === 0
+      ) {
+
+        audio.pause();
+      }
+    };
+
+  requestAnimationFrame(
+    step
+  );
+}
+
+function switchBgm(name) {
+
+  if (!bgmUnlocked) {
+    return;
+  }
+
+  const nextBgm =
+    name === "game"
+      ? gameBgm
+      : lobbyBgm;
+
+  if (
+    currentBgm
+    ===
+    nextBgm
+  ) {
+
+    if (nextBgm.paused) {
+      nextBgm.play().catch(() => {});
+    }
+
+    return;
+  }
+
+  const previousBgm =
+    currentBgm;
+
+  currentBgm =
+    nextBgm;
+
+  if (previousBgm) {
+    fadeAudio(
+      previousBgm,
+      0,
+      550
+    );
+  }
+
+  nextBgm.volume = 0;
+
+  nextBgm
+    .play()
+    .then(
+      () => {
+
+        fadeAudio(
+          nextBgm,
+          name === "game"
+            ? 0.22
+            : 0.26,
+          800
+        );
+      }
+    )
+    .catch(
+      error => {
+
+        console.debug(
+          "BGM blocked:",
+          error
+        );
+      }
+    );
+}
+
+function unlockBgm() {
+
+  if (bgmUnlocked) {
+    return;
+  }
+
+  bgmUnlocked = true;
+
+  const lobbyVisible =
+    screens.lobby
+    &&
+    !screens.lobby.classList.contains(
+      "hidden"
+    );
+
+  switchBgm(
+    lobbyVisible
+      ? "lobby"
+      : "game"
+  );
+}
+
+document.addEventListener(
+  "pointerdown",
+  unlockBgm,
+  {
+    once: true,
+    capture: true
+  }
+);
+
+document.addEventListener(
+  "keydown",
+  unlockBgm,
+  {
+    once: true,
+    capture: true
+  }
+);
+
+
 function showScreen(name) {
 
   Object.values(screens).forEach(
@@ -184,6 +371,25 @@ function showScreen(name) {
 
     screens[name].classList.remove(
       "hidden"
+    );
+  }
+
+  if (
+    name === "setup"
+    ||
+    name === "battle"
+    ||
+    name === "gameOver"
+  ) {
+
+    switchBgm(
+      "game"
+    );
+
+  } else {
+
+    switchBgm(
+      "lobby"
     );
   }
 }
