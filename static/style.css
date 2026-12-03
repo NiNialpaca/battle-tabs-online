@@ -1766,3 +1766,319 @@ body.dragging-ship * {
     padding: 13px 14px;
   }
 }
+
+
+/* =========================================================
+   Desktop game workspace polish
+   ========================================================= */
+
+/* Lobby uses its own full-screen composition. All other screens share
+   a centered game workspace instead of stretching edge to edge. */
+.topbar {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto;
+  padding: 16px 0 8px;
+}
+
+.topbar h1 {
+  margin: 0;
+  font-size: clamp(24px, 2.5vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+
+.topbar p {
+  margin: 5px 0 0;
+  font-size: 13px;
+}
+
+main {
+  width: 100%;
+}
+
+#setupScreen,
+#battleScreen,
+#gameOverScreen,
+#waitingScreen {
+  width: min(1240px, calc(100% - 40px));
+  margin: 0 auto 32px;
+}
+
+#setupScreen {
+  padding: 22px 24px 26px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 22px;
+  background: rgba(10, 28, 46, .44);
+  box-shadow: 0 18px 48px rgba(0,0,0,.16);
+}
+
+#setupScreen > .room-strip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 30px;
+  padding: 6px 10px;
+  margin-bottom: 8px;
+  border: 1px solid rgba(255,255,255,.09);
+  border-radius: 999px;
+  background: rgba(255,255,255,.035);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+#setupScreen > h2 {
+  margin: 0 0 14px;
+  font-size: clamp(28px, 3vw, 42px);
+}
+
+#setupScreen > .muted {
+  margin: 10px 0 14px;
+  font-size: 13px;
+}
+
+.lineup-picker {
+  margin: 0 0 14px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-radius: 16px;
+  background: rgba(255,255,255,.025);
+}
+
+.lineup-picker h3 {
+  margin: 0 0 4px;
+  font-size: 15px;
+}
+
+.lineup-picker > .muted {
+  margin: 0 0 10px;
+  font-size: 12px;
+}
+
+.lineup-options {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.lineup-option {
+  min-height: 72px;
+  padding: 12px 14px;
+  gap: 5px;
+  border-radius: 12px;
+}
+
+.lineup-option strong {
+  font-size: 14px;
+}
+
+.lineup-option span {
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+#lineupStatus {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+/* Main deployment area: board + fleet sit as one centered composition. */
+.setup-layout {
+  width: min(1040px, 100%);
+  margin: 0 auto;
+  grid-template-columns: minmax(460px, 560px) minmax(300px, 350px);
+  justify-content: center;
+  gap: clamp(24px, 3vw, 42px);
+  align-items: start;
+}
+
+.setup-layout > div:first-child {
+  min-width: 0;
+}
+
+.setup-layout .board-title {
+  margin: 0 0 9px 4px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+#setupBoard {
+  width: min(100%, 520px);
+  margin: 0 auto;
+}
+
+/* Keep decorations close to the board instead of pushing the fleet away. */
+body[data-lineup] #setupBoard::before {
+  right: calc(100% + 8px);
+}
+
+body[data-lineup] #setupBoard::after {
+  left: calc(100% + 8px);
+}
+
+.fleet-panel {
+  width: 100%;
+  min-width: 0;
+  padding-top: 0;
+}
+
+.fleet-panel > h3 {
+  margin: 0 0 9px;
+  font-size: 17px;
+}
+
+#shipList {
+  display: grid;
+  gap: 8px;
+}
+
+.ship-card {
+  min-height: 86px;
+  padding: 10px;
+  border-radius: 12px;
+}
+
+.ship-card-main {
+  gap: 9px;
+}
+
+.ship-card-art {
+  flex: 0 0 126px;
+  gap: 2px;
+}
+
+.ship-card-logo {
+  width: 36px;
+  height: 36px;
+  flex-basis: 36px;
+}
+
+.ship-card-sprite {
+  width: 88px;
+  height: 46px;
+  flex-basis: 88px;
+}
+
+.ship-card-copy {
+  gap: 3px;
+}
+
+.ship-card strong {
+  font-size: 14px;
+}
+
+.ship-card span {
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.fleet-panel > button {
+  min-height: 42px;
+  margin-top: 9px;
+}
+
+#rotateBtn {
+  padding: 9px 12px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 10px;
+  background: rgba(255,255,255,.055);
+  color: var(--text);
+  cursor: pointer;
+}
+
+#confirmSetupBtn {
+  margin-left: 6px;
+}
+
+#setupStatus {
+  margin: 9px 0 0;
+  font-size: 12px;
+}
+
+/* Battle screen follows the same centered visual language. */
+#battleScreen {
+  padding-bottom: 30px;
+}
+
+.battle-header {
+  border-radius: 18px;
+  padding: 16px 18px;
+}
+
+.battle-layout {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(240px, 280px);
+  gap: 18px;
+  align-items: start;
+}
+
+.battle-layout > .panel,
+#skillPanel {
+  min-width: 0;
+}
+
+.battle-layout .board {
+  width: min(100%, 430px);
+}
+
+#skillPanel {
+  position: sticky;
+  top: 16px;
+}
+
+/* The topbar should never compete with the lobby CG. */
+body:has(#lobbyScreen:not(.hidden)) .topbar {
+  display: none;
+}
+
+@media (max-width: 1050px) {
+  .setup-layout {
+    grid-template-columns: minmax(420px, 1fr) minmax(280px, 330px);
+    gap: 22px;
+  }
+
+  .battle-layout {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  #skillPanel {
+    grid-column: 1 / -1;
+    position: static;
+  }
+}
+
+@media (max-width: 820px) {
+  .topbar,
+  #setupScreen,
+  #battleScreen,
+  #gameOverScreen,
+  #waitingScreen {
+    width: min(94vw, 720px);
+  }
+
+  #setupScreen {
+    padding: 18px;
+  }
+
+  .lineup-options {
+    grid-template-columns: 1fr;
+  }
+
+  .setup-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #setupBoard {
+    width: min(100%, 520px);
+  }
+
+  .fleet-panel {
+    width: min(100%, 520px);
+    margin: 0 auto;
+  }
+
+  .battle-layout {
+    grid-template-columns: 1fr;
+  }
+
+  #skillPanel {
+    grid-column: auto;
+  }
+}
