@@ -2355,3 +2355,130 @@ body[data-lineup="chiikawa"] #battleScreen {
       linear-gradient(180deg, #12304c, #07182a) !important;
   }
 }
+
+
+/* =========================================================
+   Floating Settings / BGM controls
+   ========================================================= */
+
+.settings-fab {
+  position: fixed;
+  top: 18px;
+  right: 18px;
+  z-index: 1000002;
+  min-height: 42px;
+  padding: 0 14px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 999px;
+  background: rgba(5, 15, 26, .56);
+  color: #fff7e8;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.settings-fab:hover {
+  background: rgba(13, 35, 55, .72);
+}
+
+.settings-panel {
+  position: fixed;
+  top: 70px;
+  right: 18px;
+  z-index: 1000003;
+  width: min(310px, calc(100vw - 36px));
+  padding: 16px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 16px;
+  background: rgba(5, 15, 26, .88);
+  color: #fff;
+  box-shadow: 0 18px 48px rgba(0,0,0,.34);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.settings-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+
+.settings-panel-head strong {
+  font-size: 17px;
+}
+
+.settings-panel-head button {
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 8px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.settings-volume-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 9px;
+  font-size: 13px;
+  font-weight: 800;
+}
+
+#bgmVolumeSlider {
+  width: 100%;
+  accent-color: #e8b85e;
+  cursor: pointer;
+}
+
+.settings-mute-btn {
+  width: 100%;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.15);
+  border-radius: 10px;
+  background: rgba(255,255,255,.07);
+  color: #fff;
+  font-weight: 850;
+  cursor: pointer;
+}
+
+.audio-unlock-prompt {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 1000004;
+  padding: 11px 15px;
+  border: 1px solid rgba(255,221,155,.34);
+  border-radius: 999px;
+  background: rgba(25, 20, 12, .82);
+  color: #ffe3a4;
+  font-weight: 900;
+  cursor: pointer;
+  box-shadow: 0 12px 34px rgba(0,0,0,.28);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+@media (max-width: 620px) {
+  .settings-fab {
+    top: 12px;
+    right: 12px;
+  }
+
+  .settings-panel {
+    top: 62px;
+    right: 12px;
+  }
+
+  .audio-unlock-prompt {
+    right: 12px;
+    bottom: 12px;
+  }
+}
