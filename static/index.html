@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=battle-layout-2" />
+  <link rel="stylesheet" href="/static/style.css?v=sunk-toast-1" />
 </head>
 <body>
 <button id="settingsBtn" class="settings-fab" type="button" aria-label="開啟設定">⚙ Settings</button>
@@ -39,6 +39,14 @@
 <button id="audioUnlockPrompt" class="audio-unlock-prompt hidden" type="button">
   🔊 點一下開啟音效
 </button>
+
+<div id="sunkModal" class="sunk-toast hidden" role="status" aria-live="assertive">
+  <div class="sunk-toast-copy">
+    <strong id="sunkModalTitle">戰艦被擊沉！</strong>
+    <span id="sunkModalText"></span>
+  </div>
+  <button id="closeSunkModalBtn" type="button" aria-label="關閉擊沉通知">×</button>
+</div>
 
 <div class="app-shell">
   <header class="topbar">
@@ -203,6 +211,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=character-bgm-fix-1"></script>
+<script src="/static/game.js?v=sunk-toast-1"></script>
 </body>
 </html>
