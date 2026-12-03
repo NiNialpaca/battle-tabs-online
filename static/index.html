@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=setup-cg-1" />
+  <link rel="stylesheet" href="/static/style.css?v=battle-cg-1" />
 </head>
 <body>
 <div class="app-shell">
@@ -124,6 +124,10 @@
     </section>
 
     <section id="battleScreen" class="hidden">
+      <video class="battle-bg-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/static/videos/setup-bg.mp4" type="video/mp4" />
+      </video>
+      <div class="battle-bg-glow" aria-hidden="true"></div>
       <div class="battle-header panel">
         <div>
           <span class="badge">房間 <span id="battleRoomCode"></span></span>
