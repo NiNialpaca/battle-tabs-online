@@ -3895,6 +3895,12 @@ function showResultOverlay(
     return;
   }
 
+  settingsPanel?.classList.add(
+    "hidden"
+  );
+
+  hideSunkModal();
+
   const overlay =
     document.createElement(
       "div"
