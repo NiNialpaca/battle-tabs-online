@@ -4010,6 +4010,19 @@ function showResultOverlay(
     overlay
   );
 
+  video.addEventListener(
+    "error",
+    () => {
+      overlay.classList.add(
+        "result-overlay--video-fallback"
+      );
+      video.classList.add(
+        "hidden"
+      );
+    },
+    { once: true }
+  );
+
   video.play().catch(
     error => {
       console.debug(
