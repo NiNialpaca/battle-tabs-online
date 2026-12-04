@@ -3891,142 +3891,94 @@ function showResultOverlay(
       "finalGameResult"
     );
 
-
   if (existing) {
     return;
   }
-
 
   const overlay =
     document.createElement(
       "div"
     );
 
-
   overlay.id =
     "finalGameResult";
 
+  overlay.className =
+    youWon
+      ? "result-overlay result-overlay--win"
+      : "result-overlay result-overlay--lose";
 
-  overlay.style.position =
-    "fixed";
+  const video =
+    document.createElement(
+      "video"
+    );
 
-  overlay.style.inset =
-    "0";
+  video.className =
+    "result-video";
 
-  overlay.style.zIndex =
-    "999999";
+  video.src =
+    youWon
+      ? "/static/videos/win.mp4"
+      : "/static/videos/lose.mp4";
 
-  overlay.style.background =
-    "rgba(2, 6, 12, 0.97)";
+  video.autoplay = true;
+  video.loop = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  video.muted = true;
 
-  overlay.style.display =
-    "flex";
+  const shade =
+    document.createElement(
+      "div"
+    );
 
-  overlay.style.flexDirection =
-    "column";
+  shade.className =
+    "result-shade";
 
-  overlay.style.alignItems =
-    "center";
+  const content =
+    document.createElement(
+      "div"
+    );
 
-  overlay.style.justifyContent =
-    "center";
-
-  overlay.style.textAlign =
-    "center";
-
+  content.className =
+    "result-content";
 
   const title =
     document.createElement(
       "div"
     );
 
+  title.className =
+    "result-title";
 
   title.textContent =
     youWon
-      ?
-      "WIN"
-      :
-      "LOSE";
-
-
-  title.style.fontSize =
-    "clamp(90px, 20vw, 220px)";
-
-  title.style.fontWeight =
-    "900";
-
-  title.style.letterSpacing =
-    "12px";
-
-  title.style.color =
-    youWon
-      ?
-      "#80e0ff"
-      :
-      "#ff6b6b";
-
+      ? "WIN"
+      : "LOSE";
 
   const message =
     document.createElement(
       "div"
     );
 
+  message.className =
+    "result-message";
 
   message.textContent =
     youWon
-      ?
-      "你擊沉了敵方全部戰艦"
-      :
-      "你的艦隊已全數被擊沉";
-
-
-  message.style.fontSize =
-    "clamp(18px, 3vw, 28px)";
-
-  message.style.marginTop =
-    "30px";
-
-  message.style.color =
-    "#ffffff";
-
+      ? "你擊沉了敵方全部戰艦"
+      : "你的艦隊已全數被擊沉";
 
   const button =
     document.createElement(
       "button"
     );
 
+  button.className =
+    "result-back-btn";
 
   button.textContent =
     "回到大廳";
-
-
-  button.style.marginTop =
-    "42px";
-
-  button.style.padding =
-    "14px 34px";
-
-  button.style.fontSize =
-    "18px";
-
-  button.style.fontWeight =
-    "800";
-
-  button.style.border =
-    "none";
-
-  button.style.borderRadius =
-    "12px";
-
-  button.style.cursor =
-    "pointer";
-
-  button.style.background =
-    "#51b5ff";
-
-  button.style.color =
-    "#07101d";
-
 
   button.onclick =
     () => {
@@ -4034,28 +3986,32 @@ function showResultOverlay(
       intentionalClose =
         true;
 
-
       location.reload();
     };
 
-
-  overlay.appendChild(
-    title
-  );
-
-
-  overlay.appendChild(
-    message
-  );
-
-
-  overlay.appendChild(
+  content.append(
+    title,
+    message,
     button
   );
 
+  overlay.append(
+    video,
+    shade,
+    content
+  );
 
   document.body.appendChild(
     overlay
+  );
+
+  video.play().catch(
+    error => {
+      console.debug(
+        "Result video autoplay blocked:",
+        error
+      );
+    }
   );
 }
 
