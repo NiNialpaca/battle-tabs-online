@@ -3926,7 +3926,7 @@ function showResultOverlay(
   video.playsInline = true;
   video.preload = "auto";
   video.muted = false;
-  video.volume = 1;
+  video.volume = getSfxVolume(1);
 
   // 結算時關掉遊戲 BGM，讓 WIN / LOSE 影片自己的聲音播放。
   lobbyBgm.volume = 0;
@@ -4024,7 +4024,7 @@ function showResultOverlay(
 
       const unlockResultAudio = () => {
         video.muted = false;
-        video.volume = 1;
+        video.volume = getSfxVolume(1);
         video.play().catch(() => {});
         overlay.removeEventListener("pointerdown", unlockResultAudio);
       };
