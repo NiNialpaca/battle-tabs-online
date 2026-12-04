@@ -2822,3 +2822,78 @@ body[data-lineup="chiikawa"] #battleScreen {
 body.game-result-open {
   overflow: hidden;
 }
+
+
+/* =========================================================
+   Mobile lobby: preserve full cinematic composition
+   ========================================================= */
+
+@media (max-width: 620px) {
+  .lobby-cinematic {
+    min-height: 100svh;
+    padding:
+      max(12px, env(safe-area-inset-top))
+      12px
+      max(14px, env(safe-area-inset-bottom));
+    align-items: flex-end;
+    justify-content: center;
+    background:
+      linear-gradient(
+        180deg,
+        #0b2238 0%,
+        #071523 58%,
+        #030a12 100%
+      );
+  }
+
+  .lobby-video {
+    width: 100vw;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    top: 0;
+    bottom: auto;
+    object-fit: contain;
+    object-position: top center;
+    background: #0b2238;
+  }
+
+  .lobby-hero {
+    width: min(100%, 520px);
+    margin: 0;
+    padding-top: min(58vh, 520px);
+    z-index: 3;
+  }
+
+  .game-menu-card {
+    width: 100%;
+    max-height: 42svh;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: 16px;
+    background: rgba(3, 11, 19, .48);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+
+  .menu-choice {
+    padding: 12px 14px;
+    min-height: 70px;
+  }
+
+  .settings-fab {
+    top: max(12px, env(safe-area-inset-top));
+    right: 12px;
+  }
+}
+
+/* Extra-tall phones: give the full 16:9 CG more breathing room. */
+@media (max-width: 620px) and (min-height: 760px) {
+  .lobby-hero {
+    padding-top: min(54vh, 500px);
+  }
+
+  .game-menu-card {
+    max-height: 40svh;
+  }
+}
