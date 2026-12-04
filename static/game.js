@@ -3943,6 +3943,8 @@ function showResultOverlay(
   ).forEach(
     backgroundVideo => {
       backgroundVideo.pause();
+      backgroundVideo.removeAttribute("src");
+      backgroundVideo.load();
     }
   );
 
@@ -4041,31 +4043,46 @@ function showResultOverlay(
     { once: true }
   );
 
-  video.play().catch(
-    error => {
-      console.debug(
-        "Result video autoplay with sound blocked:",
-        error
-      );
+  video.currentTime = 0;
+  video.load();
 
-      // 某些瀏覽器仍可能限制自動有聲播放；
-      // 先顯示影片，使用者第一次點擊結算畫面時再立刻開聲。
-      video.muted = true;
-      video.play().catch(() => {});
+  const startResultVideo = () => {
+    video.play().catch(
+      error => {
+        console.debug(
+          "Result video autoplay with sound blocked:",
+          error
+        );
 
-      const unlockResultAudio = () => {
-        video.muted = false;
-        video.volume = getSfxVolume(1);
+        // 某些瀏覽器仍可能限制自動有聲播放；
+        // 先顯示影片，使用者第一次點擊結算畫面時再立刻開聲。
+        video.muted = true;
         video.play().catch(() => {});
-        overlay.removeEventListener("pointerdown", unlockResultAudio);
-      };
 
-      overlay.addEventListener(
-        "pointerdown",
-        unlockResultAudio
-      );
-    }
-  );
+        const unlockResultAudio = () => {
+          video.muted = false;
+          video.volume = getSfxVolume(1);
+          video.play().catch(() => {});
+          overlay.removeEventListener("pointerdown", unlockResultAudio);
+        };
+
+        overlay.addEventListener(
+          "pointerdown",
+          unlockResultAudio
+        );
+      }
+    );
+  };
+
+  if (video.readyState >= 3) {
+    startResultVideo();
+  } else {
+    video.addEventListener(
+      "canplay",
+      startResultVideo,
+      { once: true }
+    );
+  }
 }
 
 
