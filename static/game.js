@@ -3925,7 +3925,12 @@ function showResultOverlay(
   video.loop = true;
   video.playsInline = true;
   video.preload = "auto";
-  video.muted = true;
+  video.muted = false;
+  video.volume = 1;
+
+  // 結算時關掉遊戲 BGM，讓 WIN / LOSE 影片自己的聲音播放。
+  lobbyBgm.volume = 0;
+  gameBgm.volume = 0;
 
   const shade =
     document.createElement(
@@ -4008,8 +4013,25 @@ function showResultOverlay(
   video.play().catch(
     error => {
       console.debug(
-        "Result video autoplay blocked:",
+        "Result video autoplay with sound blocked:",
         error
+      );
+
+      // 某些瀏覽器仍可能限制自動有聲播放；
+      // 先顯示影片，使用者第一次點擊結算畫面時再立刻開聲。
+      video.muted = true;
+      video.play().catch(() => {});
+
+      const unlockResultAudio = () => {
+        video.muted = false;
+        video.volume = 1;
+        video.play().catch(() => {});
+        overlay.removeEventListener("pointerdown", unlockResultAudio);
+      };
+
+      overlay.addEventListener(
+        "pointerdown",
+        unlockResultAudio
       );
     }
   );
