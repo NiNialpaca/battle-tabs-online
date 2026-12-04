@@ -11,6 +11,22 @@ app = FastAPI()
 
 BASE = Path(__file__).parent
 
+
+@app.middleware("http")
+async def disable_frontend_code_cache(request, call_next):
+    response = await call_next(request)
+
+    if request.url.path in {
+        "/",
+        "/static/game.js",
+        "/static/style.css",
+    }:
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+
+    return response
+
 app.mount(
     "/static",
     StaticFiles(directory=BASE / "static"),
