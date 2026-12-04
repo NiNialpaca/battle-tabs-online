@@ -4010,6 +4010,10 @@ function showResultOverlay(
     overlay
   );
 
+  document.body.classList.add(
+    "game-result-open"
+  );
+
   video.addEventListener(
     "error",
     () => {
