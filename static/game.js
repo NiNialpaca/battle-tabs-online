@@ -3932,6 +3932,14 @@ function showResultOverlay(
   lobbyBgm.volume = 0;
   gameBgm.volume = 0;
 
+  document.querySelectorAll(
+    ".battle-bg-video, .setup-bg-video"
+  ).forEach(
+    backgroundVideo => {
+      backgroundVideo.pause();
+    }
+  );
+
   const shade =
     document.createElement(
       "div"
