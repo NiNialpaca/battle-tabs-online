@@ -2052,17 +2052,28 @@ function renderShipSprites(
       }
 
       if (CREW_ART[lineup]) {
+        const crewWidth = Math.min(horizontalSpan, cellSize * 2.55);
+        const crewLeft = (horizontalSpan - crewWidth) / 2;
+        visual.dataset.crewLineup = lineup;
         const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");
         const crewHead = makeCrewArt("crew-board-head", lineup, ship.id, "portraits");
-        crewHead.style.width = `${cellSize * 1.12}px`;
-        crewHead.style.height = `${cellSize * 1.08}px`;
-        crewHead.style.left = `${cellSize * 0.16}px`;
-        crewHead.style.bottom = `${cellSize * 0.42}px`;
+        const crewRail = makeCrewArt("crew-board-ship crew-board-rail", lineup, ship.id, "ships");
+        [crewShip, crewRail].forEach(part => {
+          part.style.width = `${crewWidth}px`;
+          part.style.left = `${crewLeft}px`;
+        });
+        crewHead.style.width = `${cellSize * 1.22}px`;
+        crewHead.style.height = `${cellSize * 1.24}px`;
+        crewHead.style.left = `${crewLeft + crewWidth * 0.08}px`;
+        crewHead.style.bottom = `${cellSize * 0.28}px`;
         crewHead.style.transform = `rotate(${-angle}deg)`;
         crewHead.setAttribute("aria-hidden", "true");
         crewHead.removeAttribute("role");
         crewHead.removeAttribute("aria-label");
-        visual.append(crewShip, crewHead);
+        crewRail.setAttribute("aria-hidden", "true");
+        crewRail.removeAttribute("role");
+        crewRail.removeAttribute("aria-label");
+        visual.append(crewShip, crewHead, crewRail);
       } else {
         visual.append(sprite, logo);
       }

@@ -2890,6 +2890,10 @@ body.game-result-open {
   transform: translateY(30%);
 }
 
+.ship-visual[data-crew-lineup="blacktide"] .crew-board-ship {
+  transform: translateY(20%);
+}
+
 .crew-board-head {
   position: absolute;
   background-size: 400% auto;
@@ -2897,6 +2901,10 @@ body.game-result-open {
   filter: drop-shadow(0 2px 3px rgba(8, 22, 43, .8));
   mask-image: linear-gradient(#000 0%, #000 67%, transparent 100%);
   transform-origin: center center;
+}
+
+.crew-board-rail {
+  clip-path: inset(61% 0 0);
 }
 
 .crew-card-portrait {
