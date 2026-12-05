@@ -128,6 +128,17 @@ function getShipDisplayName(shipId, lineup = selectedLineup) {
 }
 
 let selectedLineup = "chiikawa";
+let setupCover = null;
+let coverPlacementActive = false;
+
+const COVER_NAMES = {
+  chiikawa: "貝殼礁",
+  nailong: "化石礁",
+  tidewatch: "潮汐礁",
+  dawn: "晨港礁",
+  blacktide: "黑潮礁"
+};
+const COVER_RULE = "占用一格，擋下落在這格的攻擊。";
 
 function renderLineupPicker() {
   document.body.dataset.lineup = selectedLineup;
@@ -213,6 +224,7 @@ let selectedPlacementShipId = null;
 
 // 拖曳中的船
 let draggingShipIndex = null;
+let coverDragPointerId = null;
 
 // 抓住的是船的哪一格
 let dragOffsetRow = 0;
@@ -1372,6 +1384,7 @@ function handleMessage(msg) {
       beginSetup();
       selectedLineup = latestState.own_lineup || selectedLineup;
       setupShips = latestState.own_ships || [];
+      setupCover = latestState.own_cover || null;
       setupLocked = latestState.own_ready === true;
       renderSetup();
     }
@@ -1460,8 +1473,8 @@ function handleMessage(msg) {
     "state"
   ) {
 
-    latestState =
-      msg.state;
+    const previousBattle = latestState?.phase === "battle" ? latestState : null;
+    latestState = msg.state;
 
 
     if (
@@ -1498,7 +1511,7 @@ function handleMessage(msg) {
         "battle"
       );
 
-      renderBattle();
+      renderBattle(previousBattle);
     }
 
 
@@ -1655,6 +1668,8 @@ function beginSetup() {
 
 
   setupShips = [];
+  setupCover = null;
+  coverPlacementActive = false;
 
   setupShipIndex = 0;
 
@@ -1665,6 +1680,7 @@ function beginSetup() {
   selectedPlacementShipId = null;
 
   draggingShipIndex = null;
+  coverDragPointerId = null;
 
   dragOffsetRow = 0;
 
@@ -2245,7 +2261,7 @@ function hasSetupCollision(
 
   return testCells.some(
     cell =>
-      occupied.has(
+      cell === setupCover || occupied.has(
         cell
       )
   );
@@ -2278,6 +2294,31 @@ function renderSetup() {
     board,
     tryPlaceShip
   );
+  const coverCell = renderCover(board, setupCover, selectedLineup);
+  if (coverCell && !setupLocked) {
+    coverCell.classList.add("draggable-cover");
+    coverCell.onpointerdown = event => {
+      if (event.button !== 0 || !event.isPrimary) return;
+      event.preventDefault();
+      coverDragPointerId = event.pointerId;
+      coverCell.setPointerCapture(event.pointerId);
+      document.body.classList.add("dragging-ship");
+    };
+  }
+
+  const coverButton = document.getElementById("placeCoverBtn");
+  coverButton.disabled = setupLocked || Boolean(setupCover);
+  coverButton.dataset.obstacleTheme = selectedLineup;
+  coverButton.classList.toggle("current", coverPlacementActive);
+  coverButton.setAttribute("aria-pressed", String(coverPlacementActive));
+  document.getElementById("coverCardName").textContent = COVER_NAMES[selectedLineup];
+  document.getElementById("coverCardStatus").textContent = setupLocked
+    ? "已鎖定"
+    : coverPlacementActive
+      ? "準備放置，請點棋盤空格"
+      : setupCover
+        ? "已部署，按住棋盤上的掩體可移動"
+        : "尚未部署，點選卡片開始放置";
 
 
   // ====================================================
@@ -2345,6 +2386,11 @@ function renderSetup() {
             return;
           }
 
+
+          if (coverPlacementActive) {
+            cell.onclick = () => tryPlaceShip(row, col);
+            return;
+          }
 
           // ==================================================
           // 點一下選船
@@ -2573,6 +2619,7 @@ function renderSetup() {
         if (!placed && !setupLocked) {
           card.onclick =
             () => {
+              coverPlacementActive = false;
               selectedPlacementShipId =
                 shipType.id;
 
@@ -2630,6 +2677,8 @@ function renderSetup() {
       !==
       SHIP_TYPES.length
       ||
+      !setupCover
+      ||
       setupLocked;
   }
 }
@@ -2648,6 +2697,16 @@ function tryPlaceShip(
     return;
   }
 
+
+  if (coverPlacementActive) {
+    const position = key(row, col);
+    if (!moveSetupCover(position)) {
+      document.getElementById("coverCardStatus").textContent = "這格已有戰艦，請選擇其他空格。";
+      return;
+    }
+    renderSetup();
+    return;
+  }
 
   // 正在拖船，不要同時新增船
   if (
@@ -2714,7 +2773,7 @@ function tryPlaceShip(
   ) {
 
     alert(
-      "戰艦不能重疊"
+      "戰艦不能與其他戰艦或掩體重疊"
     );
 
     return;
@@ -2840,126 +2899,50 @@ function moveSetupShip(
 
 
 // ======================================================
-// 全域 pointerup：拖船真正放下
+// 全域 pointerup：使用放開位置決定船或掩體的落點
 // ======================================================
 
-document.addEventListener(
-  "pointerup",
-  event => {
+function moveSetupCover(position) {
+  if (setupShips.some(ship => ship.cells.includes(position))) return false;
+  setupCover = position;
+  coverPlacementActive = false;
+  return true;
+}
 
-    if (
-      setupLocked
-      ||
-      draggingShipIndex
-      ===
-      null
-    ) {
+function clearSetupDrag() {
+  draggingShipIndex = null;
+  coverDragPointerId = null;
+  document.body.classList.remove("dragging-ship");
+}
 
-      return;
+document.addEventListener("pointerup", event => {
+  const draggingCover = coverDragPointerId === event.pointerId;
+  if (setupLocked || (!draggingCover && draggingShipIndex === null)) return;
+
+  const shipIndex = draggingShipIndex;
+  clearSetupDrag();
+
+  const board = document.getElementById("setupBoard");
+  const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cell");
+  if (cell && board?.contains(cell)) {
+    const row = Number(cell.dataset.row);
+    const col = Number(cell.dataset.col);
+    if (draggingCover) {
+      moveSetupCover(key(row, col));
+    } else {
+      moveSetupShip(shipIndex, row - dragOffsetRow, col - dragOffsetCol);
     }
-
-
-    const currentDraggingIndex =
-      draggingShipIndex;
-
-
-    draggingShipIndex =
-      null;
-
-
-    document.body.classList.remove(
-      "dragging-ship"
-    );
-
-
-    const board =
-      document.getElementById(
-        "setupBoard"
-      );
-
-
-    if (!board) {
-
-      renderSetup();
-
-      return;
-    }
-
-
-    const element =
-      document.elementFromPoint(
-        event.clientX,
-        event.clientY
-      );
-
-
-    if (!element) {
-
-      renderSetup();
-
-      return;
-    }
-
-
-    const cell =
-      element.closest(
-        ".cell"
-      );
-
-
-    if (
-      !cell
-      ||
-      !board.contains(
-        cell
-      )
-    ) {
-
-      renderSetup();
-
-      return;
-    }
-
-
-    const targetRow =
-      Number(
-        cell.dataset.row
-      );
-
-
-    const targetCol =
-      Number(
-        cell.dataset.col
-      );
-
-
-    moveSetupShip(
-      currentDraggingIndex,
-      targetRow - dragOffsetRow,
-      targetCol - dragOffsetCol
-    );
-
-
-    renderSetup();
   }
-);
 
+  renderSetup();
+});
 
-// 如果滑鼠離開視窗，也結束拖曳
-window.addEventListener(
-  "blur",
-  () => {
-
-    draggingShipIndex =
-      null;
-
-
-    document.body.classList.remove(
-      "dragging-ship"
-    );
+document.addEventListener("pointercancel", event => {
+  if (coverDragPointerId === event.pointerId || draggingShipIndex !== null) {
+    clearSetupDrag();
   }
-);
-
+});
+window.addEventListener("blur", clearSetupDrag);
 
 // ======================================================
 // 旋轉船
@@ -3036,7 +3019,7 @@ function rotateSetupShip(
   ) {
 
     alert(
-      "旋轉後會撞到其他戰艦"
+      "旋轉後會撞到其他戰艦或掩體"
     );
 
     return false;
@@ -3134,6 +3117,13 @@ if (rotateBtn) {
 // 確認部署：從這一刻鎖死
 // ======================================================
 
+document.getElementById("placeCoverBtn").onclick = () => {
+  coverPlacementActive = !coverPlacementActive;
+  selectedPlacementShipId = null;
+  selectedSetupShip = null;
+  renderSetup();
+};
+
 const confirmSetupBtn =
   document.getElementById(
     "confirmSetupBtn"
@@ -3147,6 +3137,8 @@ if (confirmSetupBtn) {
 
       if (
         setupLocked
+        ||
+        !setupCover
         ||
         setupShips.length
         !==
@@ -3169,7 +3161,8 @@ if (confirmSetupBtn) {
 
             ships:
               setupShips,
-            lineup: selectedLineup
+            lineup: selectedLineup,
+            cover: setupCover
           }
         );
 
@@ -3185,19 +3178,13 @@ if (confirmSetupBtn) {
 
       setupLocked =
         true;
+      coverPlacementActive = false;
 
 
-      draggingShipIndex =
-        null;
-
+      clearSetupDrag();
 
       selectedSetupShip =
         null;
-
-
-      document.body.classList.remove(
-        "dragging-ship"
-      );
 
 
       const status =
@@ -3222,7 +3209,32 @@ if (confirmSetupBtn) {
 // 戰鬥畫面
 // ======================================================
 
-function renderBattle() {
+function renderCover(board, position, lineup, attacks = {}, previousAttacks = null) {
+  if (!board || !position) return;
+  board.dataset.obstacleTheme = lineup;
+
+  const [row, col] = position.split(",").map(Number);
+  const cell = getBoardCell(board, row, col);
+  if (!cell) return;
+
+  const destroyed = attacks[position] === "obstacle";
+  const marker = document.createElement("span");
+  marker.className = "obstacle-marker";
+  marker.setAttribute("aria-hidden", "true");
+  cell.classList.add("obstacle-cell");
+  cell.classList.toggle("obstacle-destroyed", destroyed);
+  if (destroyed && previousAttacks && previousAttacks[position] !== "obstacle") {
+    cell.classList.add("obstacle-impact-cover");
+  }
+  const name = COVER_NAMES[lineup] || COVER_NAMES.chiikawa;
+  cell.title = `${name}${destroyed ? "（已擊破）" : ""}：${COVER_RULE}`;
+  const radarReading = cell.classList.contains("radar-center") ? ` 雷達讀數 ${cell.textContent}` : "";
+  cell.setAttribute("aria-label", cell.title + radarReading);
+  cell.append(marker);
+  return cell;
+}
+
+function renderBattle(previousBattle = null) {
 
   const state =
     latestState;
@@ -3502,6 +3514,15 @@ function renderBattle() {
     );
   }
 
+
+  renderCover(
+    ownBoard, state.own_cover, state.own_lineup || selectedLineup,
+    state.own_attacks, previousBattle?.own_attacks
+  );
+  renderCover(
+    enemyBoard, state.enemy_cover, state.enemy_lineup || "chiikawa",
+    state.enemy_attacks, previousBattle?.enemy_attacks
+  );
 
   renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], state.enemy_lineup || "chiikawa");
 

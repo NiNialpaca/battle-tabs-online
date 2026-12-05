@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=distinct-crews-2" />
+  <link rel="stylesheet" href="/static/style.css?v=distinct-crews-cover-6" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -156,12 +156,32 @@
           <div class="board-title">你的戰場</div>
           <div id="setupBoard" class="board"></div>
         </div>
-        <aside class="fleet-panel">
-          <h3>艦隊</h3>
-          <div id="shipList"></div>
-          <button id="rotateBtn" type="button" aria-label="旋轉船隻 90 度">旋轉 90°</button>
-          <button id="confirmSetupBtn" class="primary-btn" disabled>完成部署</button>
-          <p id="setupStatus" class="muted"></p>
+        <aside class="setup-sidebar" aria-label="部署項目">
+          <section class="fleet-panel" aria-labelledby="fleetPanelTitle">
+            <h3 id="fleetPanelTitle">艦隊</h3>
+            <div id="shipList"></div>
+            <button id="rotateBtn" type="button" aria-label="旋轉船隻 90 度">旋轉 90°</button>
+          </section>
+          <section class="cover-panel" aria-labelledby="coverPanelTitle">
+            <h3 id="coverPanelTitle">掩體</h3>
+            <button id="placeCoverBtn" class="ship-card cover-card" type="button" aria-pressed="false"
+              aria-labelledby="coverCardName" aria-describedby="coverCardRule coverCardStatus">
+              <span class="ship-card-main">
+                <span class="ship-card-art cover-card-art" aria-hidden="true">
+                  <span class="obstacle-marker"></span>
+                </span>
+                <span class="ship-card-copy">
+                  <strong id="coverCardName">貝殼礁</strong>
+                  <span id="coverCardRule">占用一格，擋下落在這格的攻擊。</span>
+                  <span id="coverCardStatus" aria-live="polite"></span>
+                </span>
+              </span>
+            </button>
+          </section>
+          <div class="setup-actions">
+            <button id="confirmSetupBtn" class="primary-btn" disabled>完成部署</button>
+            <p id="setupStatus" class="muted"></p>
+          </div>
         </aside>
       </div>
     </section>
@@ -213,6 +233,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=distinct-crews-2"></script>
+<script src="/static/game.js?v=distinct-crews-cover-6"></script>
 </body>
 </html>
