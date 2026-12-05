@@ -1455,9 +1455,10 @@ function handleMessage(msg) {
     "game_over"
   ) {
 
-    showResultOverlay(
-      msg.you_won
-    );
+    // The following finished state contains the final attack and the outcome.
+    if (latestState?.phase !== "battle") {
+      showResultOverlay(msg.you_won);
+    }
 
 
     return;
@@ -1521,9 +1522,15 @@ function handleMessage(msg) {
       "finished"
     ) {
 
-      showResultOverlay(
-        msg.state.you_won
-      );
+      const revealResult = () => {
+        if (latestState === msg.state) showResultOverlay(msg.state.you_won);
+      };
+      const animationDuration = previousBattle ? renderBattle(previousBattle) : 0;
+      if (animationDuration) {
+        window.setTimeout(revealResult, animationDuration);
+      } else {
+        revealResult();
+      }
     }
 
 
@@ -3234,6 +3241,48 @@ function renderCover(board, position, lineup, attacks = {}, previousAttacks = nu
   return cell;
 }
 
+const ATTACK_FLIGHT_MS = 360;
+const ATTACK_IMPACT_MS = 390;
+
+function animateNewAttacks(board, attacks, previousAttacks) {
+  if (!board || !previousAttacks || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    return 0;
+  }
+
+  const newAttacks = Object.entries(attacks).filter(([position, outcome]) =>
+    !Object.hasOwn(previousAttacks, position) &&
+    (outcome === "hit" || outcome === "miss" || outcome === "obstacle")
+  );
+  let duration = 0;
+
+  newAttacks.forEach(([position, outcome], index) => {
+    const [row, col] = position.split(",").map(Number);
+    const cell = getBoardCell(board, row, col);
+    if (!cell) return;
+
+    const delay = index * 45;
+    const impact = document.createElement("span");
+    impact.className = `attack-impact attack-impact--${outcome}`;
+    impact.setAttribute("aria-hidden", "true");
+    cell.style.setProperty("--attack-delay", `${delay}ms`);
+    cell.style.setProperty("--attack-flight", `${ATTACK_FLIGHT_MS}ms`);
+    cell.style.setProperty("--attack-impact", `${ATTACK_IMPACT_MS}ms`);
+    cell.classList.add("attack-animating");
+    cell.append(impact);
+    impact.addEventListener("animationend", event => {
+      if (event.animationName === "attack-burst") {
+        impact.remove();
+        cell.classList.remove("attack-animating");
+      }
+    });
+
+    const impactDuration = outcome === "obstacle" ? 480 : ATTACK_IMPACT_MS;
+    duration = Math.max(duration, delay + ATTACK_FLIGHT_MS + impactDuration);
+  });
+
+  return duration;
+}
+
 function renderBattle(previousBattle = null) {
 
   const state =
@@ -3528,6 +3577,11 @@ function renderBattle(previousBattle = null) {
 
   renderSkills(
     state
+  );
+
+  return Math.max(
+    animateNewAttacks(ownBoard, state.own_attacks, previousBattle?.own_attacks),
+    animateNewAttacks(enemyBoard, state.enemy_attacks, previousBattle?.enemy_attacks)
   );
 }
 

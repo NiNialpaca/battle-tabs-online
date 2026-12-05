@@ -3071,3 +3071,80 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
 body.dragging-ship #setupBoard .draggable-cover {
   cursor: grabbing;
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .cell.attack-animating {
+    z-index: 10;
+  }
+
+  .attack-impact {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    --impact-core: #fff3b2;
+    --impact-edge: #ff7b33;
+    --impact-shadow: #fc421c;
+  }
+
+  .attack-impact--miss {
+    --impact-core: #e8fbff;
+    --impact-edge: #72d7ff;
+    --impact-shadow: #2ca6eb;
+  }
+
+  .attack-impact--obstacle {
+    --impact-core: #fff8d2;
+    --impact-edge: #ffba64;
+    --impact-shadow: #c98742;
+  }
+
+  .attack-impact::before,
+  .attack-impact::after {
+    content: "";
+    position: absolute;
+    pointer-events: none;
+  }
+
+  .attack-impact::before {
+    top: 45%;
+    left: 38%;
+    width: 24%;
+    height: 85%;
+    border-radius: 50%;
+    background: linear-gradient(180deg, transparent, #f1b664 62%, #fff8d3);
+    box-shadow: 0 4px 14px #ffbe74;
+    animation: attack-flight var(--attack-flight) ease-in var(--attack-delay) both;
+  }
+
+  .attack-impact::after {
+    inset: -4%;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--impact-core) 0 10%, var(--impact-edge) 19%, transparent 51%);
+    border: 3px solid var(--impact-edge);
+    box-shadow: 0 0 20px var(--impact-shadow), inset 0 0 12px var(--impact-edge);
+    animation: attack-burst var(--attack-impact) ease-out
+      calc(var(--attack-delay) + var(--attack-flight)) both;
+  }
+
+  .attack-impact--miss::after {
+    background: radial-gradient(circle, transparent 27%, var(--impact-edge) 32%, transparent 40%);
+  }
+
+  .obstacle-impact-cover .obstacle-marker {
+    animation-delay: calc(var(--attack-delay, 0ms) + var(--attack-flight, 0ms));
+    animation-fill-mode: backwards;
+  }
+}
+
+@keyframes attack-flight {
+  0% { opacity: 0; transform: translate(125%, -145%) rotate(30deg) scale(.55, 1.3); }
+  25% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, -42%) rotate(30deg) scale(.75, .5); }
+}
+
+@keyframes attack-burst {
+  0% { opacity: 0; transform: scale(.24); }
+  18% { opacity: 1; transform: scale(.92); }
+  100% { opacity: 0; transform: scale(1.8); }
+}
