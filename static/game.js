@@ -2052,7 +2052,17 @@ function renderShipSprites(
       }
 
       if (CREW_ART[lineup]) {
-        visual.appendChild(makeCrewArt("crew-board-ship", lineup, ship.id, "ships"));
+        const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");
+        const crewHead = makeCrewArt("crew-board-head", lineup, ship.id, "portraits");
+        crewHead.style.width = `${cellSize * 1.12}px`;
+        crewHead.style.height = `${cellSize * 1.08}px`;
+        crewHead.style.left = `${cellSize * 0.16}px`;
+        crewHead.style.bottom = `${cellSize * 0.42}px`;
+        crewHead.style.transform = `rotate(${-angle}deg)`;
+        crewHead.setAttribute("aria-hidden", "true");
+        crewHead.removeAttribute("role");
+        crewHead.removeAttribute("aria-label");
+        visual.append(crewShip, crewHead);
       } else {
         visual.append(sprite, logo);
       }

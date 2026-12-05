@@ -2907,9 +2907,22 @@ body.game-result-open {
 
 .crew-board-ship {
   position: absolute;
-  inset: 0;
-  background-size: 400% 150%;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  aspect-ratio: 543 / 724;
+  background-size: 400% 100%;
   background-position-y: center;
+  transform: translateY(30%);
+}
+
+.crew-board-head {
+  position: absolute;
+  background-size: 400% auto;
+  background-position-y: top;
+  filter: drop-shadow(0 2px 3px rgba(8, 22, 43, .8));
+  mask-image: linear-gradient(#000 0%, #000 67%, transparent 100%);
+  transform-origin: center center;
 }
 
 .crew-card-portrait {
