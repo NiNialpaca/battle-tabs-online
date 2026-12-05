@@ -42,7 +42,8 @@ const BOARD_SIZE = 10;
 const LINEUPS = [
   { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶龍", "奶蛙"] },
   { id: "chiikawa", name: "吉伊卡哇艦隊", characters: ["小八", "烏薩奇", "小桃", "吉一"] },
-  { id: "coming", name: "第三主題", characters: [], unavailable: true }
+  { id: "tidewatch", name: "潮汐守望隊", characters: ["阿澪", "桃羅", "堇羽", "洛藍"] },
+  { id: "dawn", name: "晨港出航隊", characters: ["小燦", "芽芽", "栗央", "白橙"] }
 ];
 
 const CHARACTER_NAMES = {
@@ -57,8 +58,42 @@ const CHARACTER_NAMES = {
     radar: "烏薩奇",
     shield: "小桃",
     missile: "吉一"
+  },
+  tidewatch: {
+    destroyer: "阿澪", radar: "桃羅", shield: "堇羽", missile: "洛藍"
+  },
+  dawn: {
+    destroyer: "小燦", radar: "芽芽", shield: "栗央", missile: "白橙"
   }
 };
+
+const CREW_ART = {
+  tidewatch: {
+    ships: "/static/images/ships/tidewatch-ships.png",
+    portraits: "/static/images/ships/tidewatch-portraits.png"
+  },
+  dawn: {
+    ships: "/static/images/ships/dawn-ships.png",
+    portraits: "/static/images/ships/dawn-portraits.png"
+  }
+};
+
+const CREW_POSITIONS = {
+  destroyer: "0%",
+  radar: "33.333%",
+  shield: "66.667%",
+  missile: "100%"
+};
+
+function makeCrewArt(className, lineup, shipId, kind) {
+  const art = document.createElement("div");
+  art.className = className;
+  art.style.backgroundImage = `url("${CREW_ART[lineup][kind]}")`;
+  art.style.backgroundPositionX = CREW_POSITIONS[shipId];
+  art.setAttribute("role", "img");
+  art.setAttribute("aria-label", getShipDisplayName(shipId, lineup));
+  return art;
+}
 
 function getShipDisplayName(shipId, lineup = selectedLineup) {
   return (
@@ -1312,10 +1347,11 @@ function handleMessage(msg) {
       ===
       "setup"
     ) {
-
-      showScreen(
-        "setup"
-      );
+      beginSetup();
+      selectedLineup = latestState.own_lineup || selectedLineup;
+      setupShips = latestState.own_ships || [];
+      setupLocked = latestState.own_ready === true;
+      renderSetup();
     }
 
 
@@ -2007,13 +2043,11 @@ function renderShipSprites(
         visual.setAttribute("aria-label", `已擊沉 ${definition.name}`);
       }
 
-      visual.appendChild(
-        sprite
-      );
-
-      visual.appendChild(
-        logo
-      );
+      if (CREW_ART[lineup]) {
+        visual.appendChild(makeCrewArt("crew-board-ship", lineup, ship.id, "ships"));
+      } else {
+        visual.append(sprite, logo);
+      }
 
       board.appendChild(
         visual
@@ -2484,6 +2518,13 @@ function renderSetup() {
             </div>
           </div>
         `;
+
+        if (CREW_ART[selectedLineup]) {
+          card.querySelector(".ship-card-art").replaceChildren(
+            makeCrewArt("crew-card-portrait", selectedLineup, shipType.id, "portraits"),
+            makeCrewArt("crew-card-ship", selectedLineup, shipType.id, "ships")
+          );
+        }
 
 
         if (!placed && !setupLocked) {
@@ -3148,6 +3189,9 @@ function renderBattle() {
     return;
   }
 
+  selectedLineup = state.own_lineup || selectedLineup;
+  document.body.dataset.lineup = selectedLineup;
+
 
   const roomDisplay =
     document.getElementById(
@@ -3488,6 +3532,10 @@ function renderSkills(state) {
           ${definition.description}
         </span>
       `;
+
+      if (CREW_ART[state.own_lineup]) {
+        card.prepend(makeCrewArt("crew-skill-portrait", state.own_lineup, ship.id, "portraits"));
+      }
 
 
       const button =

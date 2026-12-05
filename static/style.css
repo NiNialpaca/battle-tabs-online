@@ -2897,3 +2897,51 @@ body.game-result-open {
     max-height: 40svh;
   }
 }
+.crew-board-ship,
+.crew-card-ship,
+.crew-card-portrait,
+.crew-skill-portrait {
+  display: block;
+  background-repeat: no-repeat;
+}
+
+.crew-board-ship {
+  position: absolute;
+  inset: 0;
+  background-size: 400% 150%;
+  background-position-y: center;
+}
+
+.crew-card-portrait {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 52px;
+  background-size: 400% 100%;
+}
+
+.crew-card-ship {
+  flex: 1;
+  height: 52px;
+  background-size: 400% 150%;
+  background-position-y: center;
+}
+
+.crew-skill-portrait {
+  width: 80px;
+  height: 72px;
+  align-self: center;
+  background-size: 400% 100%;
+}
+
+body[data-lineup="tidewatch"] .lineup-option[aria-pressed="true"] {
+  border-color: #aaa0e7;
+}
+
+body[data-lineup="dawn"] .lineup-option[aria-pressed="true"] {
+  border-color: #f1b080;
+}
+
+@media (max-width: 700px) {
+  .crew-card-portrait { flex-basis: 40px; width: 40px; height: 44px; }
+  .crew-card-ship { height: 44px; }
+}

@@ -59,6 +59,7 @@ SHIP_DEFS = {
 
 
 BOARD_SIZE = 10
+LINEUPS = {"nailong", "chiikawa", "tidewatch", "dawn"}
 
 rooms = {}
 
@@ -104,6 +105,7 @@ def make_player(ws):
         "connected": True,
         "ready": False,
         "ships": [],
+        "lineup": "chiikawa",
         "attacks_received": {},
         "radar_numbers": {},
         "shield_active": False,
@@ -414,6 +416,10 @@ def public_state(
         "phase":
             phase,
 
+        "own_lineup": me.get("lineup", "chiikawa"),
+
+        "own_ready": me["ready"],
+
         "both_ready":
             (
                 len(
@@ -430,12 +436,19 @@ def public_state(
             )
     }
 
+    if phase == "setup" and me["ready"]:
+        state["own_ships"] = [
+            {"id": ship["id"], "cells": ship["cells"]}
+            for ship in me["ships"]
+        ]
+
     if phase in (
         "battle",
         "finished"
     ):
 
         state.update({
+            "enemy_lineup": enemy.get("lineup", "chiikawa"),
             "is_your_turn":
                 (
                     room["turn"]
@@ -1167,6 +1180,17 @@ async def websocket_endpoint(
 
             if msg_type == "submit_setup":
 
+                if room["phase"] != "setup" or player["ready"]:
+                    continue
+
+                lineup = msg.get("lineup", "chiikawa")
+                if not isinstance(lineup, str) or lineup not in LINEUPS:
+                    await ws.send_json({
+                        "type": "error",
+                        "message": "陣容不存在。"
+                    })
+                    continue
+
                 ships = msg.get(
                     "ships",
                     []
@@ -1191,6 +1215,8 @@ async def websocket_endpoint(
                 ] = hydrate_ships(
                     ships
                 )
+
+                player["lineup"] = lineup
 
                 player[
                     "ready"
