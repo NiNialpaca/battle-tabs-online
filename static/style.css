@@ -604,32 +604,6 @@ body[data-lineup="nailong"] .ship-card-logo {
   position: relative;
 }
 
-body[data-lineup] .board::before,
-body[data-lineup] .board::after {
-  content: "";
-  position: absolute;
-  width: clamp(52px, 14%, 100px);
-  height: 80%;
-  top: 8%;
-  pointer-events: none;
-  background-repeat: no-repeat;
-  background-size: contain;
-  background-position: center;
-  opacity: .70;
-  filter: brightness(1.2) drop-shadow(0 0 5px rgba(170, 185, 155, .12));
-  z-index: -1;
-}
-body[data-lineup] .board::before { right: calc(100% + 12px); transform: rotate(-8deg); }
-body[data-lineup] .board::after { left: calc(100% + 12px); transform: rotate(9deg) scaleY(-1); opacity: .70; }
-body[data-lineup="nailong"] .board::before,
-body[data-lineup="nailong"] .board::after { background-image: url('/static/images/ships/expedition-decor.svg'); }
-body[data-lineup="chiikawa"] .board::before,
-body[data-lineup="chiikawa"] .board::after { background-image: url('/static/images/ships/sailor-decor.svg'); }
-@media (max-width: 650px) {
-  body[data-lineup] .board::before,
-  body[data-lineup] .board::after { display: none; }
-}
-
 .cell {
   min-width: 0;
   min-height: 0;
