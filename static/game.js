@@ -73,16 +73,16 @@ const CHARACTER_NAMES = {
 
 const CREW_ART = {
   tidewatch: {
-    ships: "/static/images/ships/tidewatch-ships.png",
-    portraits: "/static/images/ships/tidewatch-portraits.png"
+    ships: "/static/images/ships/tidewatch-ships-v2.png",
+    portraits: "/static/images/ships/tidewatch-portraits-v2.png"
   },
   dawn: {
-    ships: "/static/images/ships/dawn-ships.png",
-    portraits: "/static/images/ships/dawn-portraits.png"
+    ships: "/static/images/ships/dawn-ships-v2.png",
+    portraits: "/static/images/ships/dawn-portraits-v2.png"
   },
   blacktide: {
-    ships: "/static/images/ships/blacktide-ships.png",
-    portraits: "/static/images/ships/blacktide-portraits.png"
+    ships: "/static/images/ships/blacktide-ships-v2.png",
+    portraits: "/static/images/ships/blacktide-portraits-v2.png"
   }
 };
 
@@ -93,11 +93,25 @@ const CREW_POSITIONS = {
   missile: "100%"
 };
 
+// The illustrated ships have different widths; crop each one at its transparent gutter.
+const CREW_SHIP_WINDOWS = {
+  tidewatch: [[0, 511], [511, 1053], [1053, 1600], [1600, 2172]],
+  dawn: [[0, 510], [510, 1038], [1038, 1586], [1586, 2172]],
+  blacktide: [[0, 508], [508, 1014], [1014, 1575], [1575, 2172]]
+};
+
 function makeCrewArt(className, lineup, shipId, kind) {
   const art = document.createElement("div");
   art.className = className;
   art.style.backgroundImage = `url("${CREW_ART[lineup][kind]}")`;
   art.style.backgroundPositionX = CREW_POSITIONS[shipId];
+  if (kind === "ships") {
+    const shipIndex = SHIP_TYPES.findIndex(ship => ship.id === shipId);
+    const [start, end] = CREW_SHIP_WINDOWS[lineup][shipIndex];
+    const cropWidth = end - start;
+    art.style.setProperty("--crew-atlas-scale", `${2172 / cropWidth * 100}%`);
+    art.style.backgroundPositionX = `${start / (2172 - cropWidth) * 100}%`;
+  }
   art.setAttribute("role", "img");
   art.setAttribute("aria-label", getShipDisplayName(shipId, lineup));
   return art;
@@ -2052,7 +2066,7 @@ function renderShipSprites(
       }
 
       if (CREW_ART[lineup]) {
-        const crewWidth = Math.min(horizontalSpan, cellSize * 2.55);
+        const crewWidth = Math.min(horizontalSpan, cellSize * (lineup === "blacktide" ? 2.3 : 2.55));
         const crewLeft = (horizontalSpan - crewWidth) / 2;
         visual.dataset.crewLineup = lineup;
         const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");

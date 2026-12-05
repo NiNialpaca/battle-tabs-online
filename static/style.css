@@ -2885,13 +2885,17 @@ body.game-result-open {
   bottom: 0;
   width: 100%;
   aspect-ratio: 543 / 724;
-  background-size: 400% 100%;
+  background-size: var(--crew-atlas-scale, 400%) 100%;
   background-position-y: center;
-  transform: translateY(30%);
+  transform: translateY(20%);
+}
+
+.ship-visual[data-crew-lineup="dawn"] .crew-board-ship {
+  transform: translateY(26%);
 }
 
 .ship-visual[data-crew-lineup="blacktide"] .crew-board-ship {
-  transform: translateY(20%);
+  transform: translateY(13%);
 }
 
 .crew-board-head {
@@ -2917,7 +2921,7 @@ body.game-result-open {
 .crew-card-ship {
   flex: 1;
   height: 52px;
-  background-size: 400% 150%;
+  background-size: var(--crew-atlas-scale, 400%) 150%;
   background-position-y: center;
 }
 
