@@ -59,6 +59,7 @@ SHIP_DEFS = {
 
 
 BOARD_SIZE = 10
+BOARD_CELLS = {f"{row},{col}" for row in range(BOARD_SIZE) for col in range(BOARD_SIZE)}
 LINEUPS = {"nailong", "chiikawa", "tidewatch", "dawn", "blacktide"}
 
 rooms = {}
@@ -106,7 +107,7 @@ def make_player(ws):
         "ready": False,
         "ships": [],
         "lineup": "chiikawa",
-        "cover": f"{random.randrange(2, 8)},{random.randrange(2, 8)}",
+        "cover": None,
         "attacks_received": {},
         "radar_numbers": {},
         "shield_active": False,
@@ -1210,7 +1211,15 @@ async def websocket_endpoint(
                     []
                 )
 
-                if not valid_setup(ships, player["cover"]):
+                cover = msg.get("cover")
+                if not isinstance(cover, str) or cover not in BOARD_CELLS:
+                    await ws.send_json({
+                        "type": "error",
+                        "message": "請選擇棋盤上的掩體位置。"
+                    })
+                    continue
+
+                if not valid_setup(ships, cover):
 
                     await ws.send_json({
                         "type":
@@ -1229,6 +1238,7 @@ async def websocket_endpoint(
                 )
 
                 player["lineup"] = lineup
+                player["cover"] = cover
 
                 player[
                     "ready"
