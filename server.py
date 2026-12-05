@@ -110,6 +110,7 @@ def make_player(ws):
         "cover": None,
         "attacks_received": {},
         "radar_numbers": {},
+        "last_radar_scan": None,
         "shield_active": False,
     }
 
@@ -498,6 +499,8 @@ def public_state(
                 enemy[
                     "attacks_received"
                 ],
+
+            "radar_scan": me["last_radar_scan"],
 
             "radar_numbers":
                 enemy[
@@ -1763,6 +1766,12 @@ async def websocket_endpoint(
                     ][
                         center_key
                     ] = count
+
+                    player["last_radar_scan"] = {
+                        "id": uuid.uuid4().hex,
+                        "row": row,
+                        "col": col,
+                    }
 
                     # 雷達中心保留原本不受護盾偏移的規則。
                     _, _, sunk_name = attack_cell(enemy, row, col, redirect=False)

@@ -3148,3 +3148,58 @@ body.dragging-ship #setupBoard .draggable-cover {
   18% { opacity: 1; transform: scale(.92); }
   100% { opacity: 0; transform: scale(1.8); }
 }
+
+.radar-reading {
+  position: relative;
+  z-index: 2;
+}
+
+.radar-sweep {
+  position: absolute;
+  z-index: 12;
+  pointer-events: none;
+  overflow: hidden;
+  box-sizing: border-box;
+  border: 2px solid #85ffd6;
+  border-radius: 5px;
+  background: repeating-linear-gradient(
+    0deg, transparent 0 6px, #a8ffe542 6px 7px
+  ), #20eba240;
+  box-shadow: 0 0 16px #4bffbc94, inset 0 0 18px #8affd16e;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .radar-sweep {
+    animation: radar-field var(--radar-sweep-duration) ease-out both;
+  }
+
+  .radar-sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 100%;
+    background: linear-gradient(90deg, transparent 45%, #42ffc37a 80%, #a0ffe1 96%, #eafff5 100%);
+    animation: radar-beam var(--radar-sweep-duration) linear both;
+  }
+
+  .radar-reading-reveal {
+    animation: radar-reading-reveal 250ms ease-out 680ms both;
+  }
+}
+
+@keyframes radar-field {
+  0% { opacity: .65; }
+  12%, 65% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes radar-beam {
+  0% { transform: translateX(-100%); }
+  67%, 100% { transform: translateX(0); }
+}
+
+@keyframes radar-reading-reveal {
+  0% { opacity: 0; transform: scale(.75); }
+  50% { opacity: 1; transform: scale(1.18); text-shadow: 0 0 9px #ffdf63; }
+  100% { opacity: 1; transform: scale(1); }
+}

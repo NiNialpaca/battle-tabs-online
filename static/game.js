@@ -3283,6 +3283,36 @@ function animateNewAttacks(board, attacks, previousAttacks) {
   return duration;
 }
 
+const RADAR_SWEEP_MS = 1450;
+
+function animateRadarScan(board, scan, previousBattle) {
+  if (!board || !scan || !previousBattle || scan.id === previousBattle.radar_scan?.id) {
+    return 0;
+  }
+
+  const first = getBoardCell(board, Math.max(0, scan.row - 1), Math.max(0, scan.col - 1));
+  const last = getBoardCell(board, Math.min(BOARD_SIZE - 1, scan.row + 1), Math.min(BOARD_SIZE - 1, scan.col + 1));
+  if (!first || !last) return 0;
+
+  const sweep = document.createElement("span");
+  sweep.className = "radar-sweep";
+  sweep.setAttribute("aria-hidden", "true");
+  sweep.style.left = `${first.offsetLeft}px`;
+  sweep.style.top = `${first.offsetTop}px`;
+  sweep.style.width = `${last.offsetLeft + last.offsetWidth - first.offsetLeft}px`;
+  sweep.style.height = `${last.offsetTop + last.offsetHeight - first.offsetTop}px`;
+  sweep.style.setProperty("--radar-sweep-duration", `${RADAR_SWEEP_MS}ms`);
+  board.append(sweep);
+  window.setTimeout(() => sweep.remove(), RADAR_SWEEP_MS);
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) return 0;
+
+  const reading = getBoardCell(board, scan.row, scan.col)?.querySelector(".radar-reading");
+  reading?.classList.add("radar-reading-reveal");
+  return RADAR_SWEEP_MS;
+}
+
 function renderBattle(previousBattle = null) {
 
   const state =
@@ -3550,10 +3580,10 @@ function renderBattle(previousBattle = null) {
           );
 
 
-          cell.textContent =
-            state.radar_numbers[
-              cellKey
-            ];
+          const reading = document.createElement("span");
+          reading.className = "radar-reading";
+          reading.textContent = state.radar_numbers[cellKey];
+          cell.append(reading);
         }
 
 
@@ -3581,7 +3611,8 @@ function renderBattle(previousBattle = null) {
 
   return Math.max(
     animateNewAttacks(ownBoard, state.own_attacks, previousBattle?.own_attacks),
-    animateNewAttacks(enemyBoard, state.enemy_attacks, previousBattle?.enemy_attacks)
+    animateNewAttacks(enemyBoard, state.enemy_attacks, previousBattle?.enemy_attacks),
+    animateRadarScan(enemyBoard, state.radar_scan, previousBattle)
   );
 }
 
