@@ -2941,6 +2941,10 @@ body[data-lineup="dawn"] .lineup-option[aria-pressed="true"] {
   border-color: #f1b080;
 }
 
+body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
+  border-color: #b97870;
+}
+
 @media (max-width: 700px) {
   .crew-card-portrait { flex-basis: 40px; width: 40px; height: 44px; }
   .crew-card-ship { height: 44px; }

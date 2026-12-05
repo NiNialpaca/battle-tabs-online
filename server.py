@@ -59,7 +59,7 @@ SHIP_DEFS = {
 
 
 BOARD_SIZE = 10
-LINEUPS = {"nailong", "chiikawa", "tidewatch", "dawn"}
+LINEUPS = {"nailong", "chiikawa", "tidewatch", "dawn", "blacktide"}
 
 rooms = {}
 
