@@ -128,6 +128,16 @@ function getShipDisplayName(shipId, lineup = selectedLineup) {
 }
 
 let selectedLineup = "chiikawa";
+let setupCover = null;
+
+const COVER_NAMES = {
+  chiikawa: "貝殼礁",
+  nailong: "化石礁",
+  tidewatch: "潮汐礁",
+  dawn: "晨港礁",
+  blacktide: "黑潮礁"
+};
+const COVER_RULE = "占用一格，擋下落在這格的攻擊。";
 
 function renderLineupPicker() {
   document.body.dataset.lineup = selectedLineup;
@@ -172,6 +182,7 @@ function renderLineupPicker() {
     };
     options.append(button);
   });
+  document.getElementById("obstacleLegend").textContent = `${COVER_NAMES[selectedLineup]}：${COVER_RULE}`;
   document.getElementById("lineupStatus").textContent = setupLocked
     ? "陣容已套用，部署期間固定使用此陣容。"
     : `目前陣容：${LINEUPS.find(item => item.id === selectedLineup).name}`;
@@ -1372,6 +1383,7 @@ function handleMessage(msg) {
       beginSetup();
       selectedLineup = latestState.own_lineup || selectedLineup;
       setupShips = latestState.own_ships || [];
+      setupCover = latestState.own_cover || null;
       setupLocked = latestState.own_ready === true;
       renderSetup();
     }
@@ -1460,8 +1472,8 @@ function handleMessage(msg) {
     "state"
   ) {
 
-    latestState =
-      msg.state;
+    const previousBattle = latestState?.phase === "battle" ? latestState : null;
+    latestState = msg.state;
 
 
     if (
@@ -1469,6 +1481,11 @@ function handleMessage(msg) {
       ===
       "setup"
     ) {
+
+      if (msg.state.own_cover && !setupCover) {
+        setupCover = msg.state.own_cover;
+        renderSetup();
+      }
 
       const status =
         document.getElementById(
@@ -1498,7 +1515,7 @@ function handleMessage(msg) {
         "battle"
       );
 
-      renderBattle();
+      renderBattle(previousBattle);
     }
 
 
@@ -1655,6 +1672,7 @@ function beginSetup() {
 
 
   setupShips = [];
+  setupCover = null;
 
   setupShipIndex = 0;
 
@@ -2245,7 +2263,7 @@ function hasSetupCollision(
 
   return testCells.some(
     cell =>
-      occupied.has(
+      cell === setupCover || occupied.has(
         cell
       )
   );
@@ -2278,6 +2296,7 @@ function renderSetup() {
     board,
     tryPlaceShip
   );
+  renderCover(board, setupCover, selectedLineup);
 
 
   // ====================================================
@@ -2714,7 +2733,7 @@ function tryPlaceShip(
   ) {
 
     alert(
-      "戰艦不能重疊"
+      "戰艦不能與其他戰艦或掩體重疊"
     );
 
     return;
@@ -3036,7 +3055,7 @@ function rotateSetupShip(
   ) {
 
     alert(
-      "旋轉後會撞到其他戰艦"
+      "旋轉後會撞到其他戰艦或掩體"
     );
 
     return false;
@@ -3222,7 +3241,31 @@ if (confirmSetupBtn) {
 // 戰鬥畫面
 // ======================================================
 
-function renderBattle() {
+function renderCover(board, position, lineup, attacks = {}, previousAttacks = null) {
+  if (!board || !position) return;
+  board.dataset.obstacleTheme = lineup;
+
+  const [row, col] = position.split(",").map(Number);
+  const cell = getBoardCell(board, row, col);
+  if (!cell) return;
+
+  const destroyed = attacks[position] === "obstacle";
+  const marker = document.createElement("span");
+  marker.className = "obstacle-marker";
+  marker.setAttribute("aria-hidden", "true");
+  cell.classList.add("obstacle-cell");
+  cell.classList.toggle("obstacle-destroyed", destroyed);
+  if (destroyed && previousAttacks && previousAttacks[position] !== "obstacle") {
+    cell.classList.add("obstacle-impact-cover");
+  }
+  const name = COVER_NAMES[lineup] || COVER_NAMES.chiikawa;
+  cell.title = `${name}${destroyed ? "（已擊破）" : ""}：${COVER_RULE}`;
+  const radarReading = cell.classList.contains("radar-center") ? ` 雷達讀數 ${cell.textContent}` : "";
+  cell.setAttribute("aria-label", cell.title + radarReading);
+  cell.append(marker);
+}
+
+function renderBattle(previousBattle = null) {
 
   const state =
     latestState;
@@ -3502,6 +3545,15 @@ function renderBattle() {
     );
   }
 
+
+  renderCover(
+    ownBoard, state.own_cover, state.own_lineup || selectedLineup,
+    state.own_attacks, previousBattle?.own_attacks
+  );
+  renderCover(
+    enemyBoard, state.enemy_cover, state.enemy_lineup || "chiikawa",
+    state.enemy_attacks, previousBattle?.enemy_attacks
+  );
 
   renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], state.enemy_lineup || "chiikawa");
 
