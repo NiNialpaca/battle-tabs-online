@@ -2965,8 +2965,8 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
 }
 
 [data-obstacle-theme="nailong"] {
-  --reef-light: #f5d3a2;
-  --reef-dark: #876043;
+  --reef-light: #fff2b0;
+  --reef-dark: #d89b51;
 }
 
 [data-obstacle-theme="tidewatch"] {
