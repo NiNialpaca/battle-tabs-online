@@ -2259,9 +2259,9 @@ function applySetupFormation(formation) {
   if (setupLocked || setupShips.length !== 0) return;
 
   const anchors = {
-    scattered: [[0, 0], [2, 6], [5, 1], [7, 6]],
-    corners: [[0, 0], [0, 7], [7, 0], [6, 6]],
-    clustered: [[2, 2], [2, 5], [5, 2], [5, 5]]
+    scattered: [[0, 0, 0], [1, 7, 90], [5, 1, 0], [6, 7, 90]],
+    corners: [[0, 0, 0], [0, 9, 90], [7, 0, 90], [6, 6, 0]],
+    clustered: [[2, 2, 0], [2, 5, 90], [5, 2, 90], [5, 5, 0]]
   };
   const chosen = formation === "random"
     ? SHIP_TYPES.map(() => [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)])
@@ -2272,17 +2272,15 @@ function applySetupFormation(formation) {
     const shipType = SHIP_TYPES[index];
     let placement = null;
     const candidates = formation === "random"
-      ? Array.from({ length: 100 }, (_, cell) => [Math.floor(cell / 10), cell % 10]).sort(() => Math.random() - 0.5)
+      ? Array.from({ length: 100 }, (_, cell) => [Math.floor(cell / 10), cell % 10, Math.random() < 0.5 ? 0 : 90]).sort(() => Math.random() - 0.5)
       : [chosen[index]];
 
-    for (const [row, col] of candidates) {
-      for (const angle of [0, 90]) {
-        const cells = buildShipCells(shipType.size, row, col, angle);
-        const occupied = new Set(placements.flatMap(item => item.cells));
-        if (cells && cells.every(cell => !occupied.has(cell))) {
-          placement = { id: shipType.id, cells };
-          break;
-        }
+    for (const [row, col, angle] of candidates) {
+      const cells = buildShipCells(shipType.size, row, col, angle);
+      const occupied = new Set(placements.flatMap(item => item.cells));
+      if (cells && cells.every(cell => !occupied.has(cell))) {
+        placement = { id: shipType.id, cells };
+        break;
       }
       if (placement) break;
     }
