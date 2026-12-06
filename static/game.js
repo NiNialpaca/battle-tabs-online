@@ -81,7 +81,7 @@ const CREW_ART = {
     portraits: "/static/images/ships/dawn-portraits-v3.png"
   },
   blacktide: {
-    ships: "/static/images/ships/blacktide-ships-v2.png",
+    ships: "/static/images/ships/blacktide-ships-v3.png",
     portraits: "/static/images/ships/blacktide-portraits-v4.png"
   }
 };
@@ -97,7 +97,7 @@ const CREW_POSITIONS = {
 const CREW_SHIP_WINDOWS = {
   tidewatch: [[0, 511], [511, 1053], [1053, 1600], [1600, 2172]],
   dawn: [[0, 510], [510, 1038], [1038, 1586], [1586, 2172]],
-  blacktide: [[0, 508], [508, 1014], [1014, 1575], [1575, 2172]]
+  blacktide: [[0, 508], [508, 1062], [1062, 1607], [1607, 2172]]
 };
 
 function makeCrewArt(className, lineup, shipId, kind) {
