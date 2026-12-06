@@ -82,7 +82,7 @@ const CREW_ART = {
   },
   blacktide: {
     ships: "/static/images/ships/blacktide-ships-v2.png",
-    portraits: "/static/images/ships/blacktide-portraits-v3.png"
+    portraits: "/static/images/ships/blacktide-portraits-v4.png"
   }
 };
 
