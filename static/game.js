@@ -74,11 +74,11 @@ const CHARACTER_NAMES = {
 const CREW_ART = {
   tidewatch: {
     ships: "/static/images/ships/tidewatch-ships-v2.png",
-    portraits: "/static/images/ships/tidewatch-portraits-v2.png"
+    portraits: "/static/images/ships/tidewatch-portraits-v3.png"
   },
   dawn: {
     ships: "/static/images/ships/dawn-ships-v2.png",
-    portraits: "/static/images/ships/dawn-portraits-v2.png"
+    portraits: "/static/images/ships/dawn-portraits-v3.png"
   },
   blacktide: {
     ships: "/static/images/ships/blacktide-ships-v2.png",
@@ -2066,7 +2066,8 @@ function renderShipSprites(
       }
 
       if (CREW_ART[lineup]) {
-        const crewWidth = Math.min(horizontalSpan, cellSize * (lineup === "blacktide" ? 2.3 : 2.55));
+        const crewWidth = Math.min(horizontalSpan, cellSize * ({ 2: 1.9, 3: 2.6, 4: 3.3 }[definition.size] || definition.size));
+        const crewHeight = Math.min(crewWidth, cellSize * (lineup === "blacktide" ? 2.3 : 2.55)) * 724 / 543;
         const crewLeft = (horizontalSpan - crewWidth) / 2;
         visual.dataset.crewLineup = lineup;
         const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");
@@ -2074,6 +2075,7 @@ function renderShipSprites(
         const crewRail = makeCrewArt("crew-board-ship crew-board-rail", lineup, ship.id, "ships");
         [crewShip, crewRail].forEach(part => {
           part.style.width = `${crewWidth}px`;
+          part.style.height = `${crewHeight}px`;
           part.style.left = `${crewLeft}px`;
         });
         crewHead.style.width = `${cellSize * 1.22}px`;
