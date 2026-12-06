@@ -44,7 +44,7 @@ const LINEUPS = [
   { id: "chiikawa", name: "吉伊卡哇艦隊", characters: ["小八", "烏薩奇", "小桃", "吉一"] },
   { id: "tidewatch", name: "潮汐守望隊", characters: ["阿澪", "桃羅", "堇羽", "洛藍"] },
   { id: "dawn", name: "晨港出航隊", characters: ["小燦", "芽芽", "栗央", "白橙"] },
-  { id: "blacktide", name: "黑潮尋寶團", characters: ["緋羅", "青圖", "鐵葵", "銀鈴"] }
+  { id: "blacktide", name: "黑潮掠奪團", characters: ["緋羅", "青圖", "鐵葵", "銀鈴"] }
 ];
 
 const CHARACTER_NAMES = {
