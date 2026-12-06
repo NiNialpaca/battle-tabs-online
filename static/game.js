@@ -2303,6 +2303,20 @@ function applySetupFormation(formation) {
 
 function renderSetup() {
   renderLineupPicker();
+  const clearSetupBtn = document.getElementById("clearSetupBtn");
+  if (clearSetupBtn) {
+    clearSetupBtn.disabled = setupLocked || setupShips.length === 0;
+    clearSetupBtn.onclick = () => {
+      if (setupLocked) return;
+      setupShips = [];
+      selectedSetupShip = null;
+      selectedPlacementShipId = null;
+      setupShipIndex = 0;
+      direction = 0;
+      updateDirectionButtons();
+      renderSetup();
+    };
+  }
   document.querySelectorAll("[data-formation]").forEach(button => {
     button.disabled = setupLocked || setupShips.length > 0;
     button.title = setupShips.length > 0 ? "清空目前部署後即可套用陣型" : "一鍵套用此陣型";
