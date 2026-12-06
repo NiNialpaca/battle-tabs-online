@@ -2080,8 +2080,9 @@ function renderShipSprites(
         });
         crewHead.style.width = `${cellSize * 1.22}px`;
         crewHead.style.height = `${cellSize * 1.24}px`;
-        crewHead.style.left = `${crewLeft + crewWidth * 0.08}px`;
-        crewHead.style.bottom = `${cellSize * 0.28}px`;
+        const raisedPirate = lineup === "blacktide" && ship.id === "missile";
+        crewHead.style.left = `${crewLeft + crewWidth * (raisedPirate ? 0.2 : 0.08)}px`;
+        crewHead.style.bottom = `${cellSize * (raisedPirate ? 0.65 : 0.28)}px`;
         crewHead.style.transform = `rotate(${-angle}deg)`;
         crewHead.setAttribute("aria-hidden", "true");
         crewHead.removeAttribute("role");
