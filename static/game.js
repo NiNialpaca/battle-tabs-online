@@ -2068,7 +2068,7 @@ function renderShipSprites(
       if (CREW_ART[lineup]) {
         const crewWidth = Math.min(horizontalSpan, cellSize * ({ 2: 1.9, 3: 2.6, 4: 3.3 }[definition.size] || definition.size));
         // Keep the wide ship atlas inside its own row so neighboring ships never cover each other.
-        const crewHeight = Math.min(cellSize * 1.08, crewWidth * 0.46);
+        const crewHeight = crewWidth * 724 / 543;
         const crewLeft = (horizontalSpan - crewWidth) / 2;
         visual.dataset.crewLineup = lineup;
         const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");
