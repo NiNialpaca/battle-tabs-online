@@ -2254,6 +2254,48 @@ function hasSetupCollision(
   );
 }
 
+function applySetupFormation(formation) {
+  if (setupLocked || setupShips.length !== 0) return;
+
+  const anchors = {
+    scattered: [[0, 0], [2, 6], [5, 1], [7, 6]],
+    corners: [[0, 0], [0, 7], [7, 0], [6, 6]],
+    clustered: [[2, 2], [2, 5], [5, 2], [5, 5]]
+  };
+  const chosen = formation === "random"
+    ? SHIP_TYPES.map(() => [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)])
+    : anchors[formation];
+  const placements = [];
+
+  for (let index = 0; index < SHIP_TYPES.length; index += 1) {
+    const shipType = SHIP_TYPES[index];
+    let placement = null;
+    const candidates = formation === "random"
+      ? Array.from({ length: 100 }, (_, cell) => [Math.floor(cell / 10), cell % 10]).sort(() => Math.random() - 0.5)
+      : [chosen[index]];
+
+    for (const [row, col] of candidates) {
+      for (const angle of [0, 90]) {
+        const cells = buildShipCells(shipType.size, row, col, angle);
+        const occupied = new Set(placements.flatMap(item => item.cells));
+        if (cells && cells.every(cell => !occupied.has(cell))) {
+          placement = { id: shipType.id, cells };
+          break;
+        }
+      }
+      if (placement) break;
+    }
+    if (!placement) return;
+    placements.push(placement);
+  }
+
+  setupShips = placements;
+  selectedSetupShip = null;
+  selectedPlacementShipId = null;
+  setupShipIndex = placements.length;
+  renderSetup();
+}
+
 
 // ======================================================
 // 部署畫面
@@ -2261,6 +2303,11 @@ function hasSetupCollision(
 
 function renderSetup() {
   renderLineupPicker();
+  document.querySelectorAll("[data-formation]").forEach(button => {
+    button.disabled = setupLocked || setupShips.length > 0;
+    button.title = setupShips.length > 0 ? "清空目前部署後即可套用陣型" : "一鍵套用此陣型";
+    button.onclick = () => applySetupFormation(button.dataset.formation);
+  });
 
   const board =
     document.getElementById(

@@ -164,6 +164,16 @@
         <div id="lineupOptions" class="lineup-options"></div>
         <p id="lineupStatus" aria-live="polite"></p>
       </div>
+      <div class="formation-picker" aria-label="選擇預設陣型">
+        <h3>快速部署陣型</h3>
+        <p class="muted">一鍵安排四艘船，套用後仍可拖曳或旋轉微調。</p>
+        <div class="formation-options">
+          <button type="button" data-formation="scattered">分散型</button>
+          <button type="button" data-formation="corners">四角型</button>
+          <button type="button" data-formation="clustered">集中型</button>
+          <button type="button" data-formation="random">隨機部署</button>
+        </div>
+      </div>
       <p class="muted">先從艦隊清單選擇船隻，再點擊棋盤放置。</p>
       <div class="setup-layout">
         <div>
@@ -227,6 +237,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=character-names-1"></script>
+<script src="/static/game.js?v=formations-1"></script>
 </body>
 </html>
