@@ -2948,3 +2948,18 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
   .crew-card-portrait { flex-basis: 40px; width: 40px; height: 44px; }
   .crew-card-ship { height: 44px; }
 }
+
+/* Portrait lobby: full-screen mobile artwork and compact overlay controls. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .lobby-cinematic { min-height: 0; height: 100dvh; padding: 12px 12px calc(56px + env(safe-area-inset-bottom)); align-items: flex-end; justify-content: center; }
+  .lobby-video { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .lobby-hero { width: min(100%, 360px); margin: 0; padding: 0; }
+  .game-menu-card { max-height: 42dvh; padding: 8px; background: rgba(3, 11, 19, .32); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .lobby-menu-pane { gap: 6px; }
+  .menu-choice { min-height: 48px; padding: 7px 12px; }
+  .menu-choice-title { font-size: 15px; }
+  .menu-choice-sub { font-size: 11px; margin-top: 2px; }
+  body:has(#lobbyScreen:not(.hidden)) .settings-fab { width: 42px; padding: 0; font-size: 0; }
+  body:has(#lobbyScreen:not(.hidden)) .settings-fab::before { content: '⚙'; font-size: 22px; }
+  body:has(#lobbyScreen:not(.hidden)) .audio-unlock-prompt { bottom: calc(8px + env(safe-area-inset-bottom)); right: 12px; font-size: 12px; padding: 8px 12px; }
+}

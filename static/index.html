@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=distinct-crews-2" />
+  <link rel="stylesheet" href="/static/style.css?v=portrait-lobby-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -61,8 +61,22 @@
   <main>
     <section id="lobbyScreen" class="lobby-panel lobby-cinematic">
       <video class="lobby-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/static/videos/lobby-mobile.mp4" type="video/mp4" media="(max-width: 620px) and (orientation: portrait)" />
         <source src="/static/videos/lobby-bg.mp4" type="video/mp4" />
       </video>
+      <script>
+        (() => {
+          const video = document.querySelector("#lobbyScreen .lobby-video");
+          const portrait = matchMedia("(max-width: 620px) and (orientation: portrait)");
+          const selectVideo = () => {
+            const src = portrait.matches ? "/static/videos/lobby-mobile.mp4" : "/static/videos/lobby-bg.mp4";
+            if (video.getAttribute("src") !== src) { video.src = src; video.play().catch(() => {}); }
+          };
+          selectVideo();
+          if (portrait.addEventListener) portrait.addEventListener("change", selectVideo);
+          else portrait.addListener(selectVideo);
+        })();
+      </script>
       <div class="lobby-video-shade" aria-hidden="true"></div>
 
       <div class="lobby-hero">
