@@ -2084,14 +2084,15 @@ function renderShipSprites(
         const raisedPirate = lineup === "blacktide" && ship.id === "missile";
         crewHead.style.left = `${crewLeft + crewWidth * (raisedPirate ? 0.2 : 0.08)}px`;
         crewHead.style.bottom = `${cellSize * (raisedPirate ? 0.65 : 0.28)}px`;
-        crewHead.style.transform = `rotate(${-angle}deg)`;
+        // Let the portrait rotate with its ship; keep it above the hull and rail.
+        crewHead.style.zIndex = "2";
         crewHead.setAttribute("aria-hidden", "true");
         crewHead.removeAttribute("role");
         crewHead.removeAttribute("aria-label");
         crewRail.setAttribute("aria-hidden", "true");
         crewRail.removeAttribute("role");
         crewRail.removeAttribute("aria-label");
-        visual.append(crewShip, crewHead, crewRail);
+        visual.append(crewShip, crewRail, crewHead);
       } else {
         visual.append(sprite, logo);
       }

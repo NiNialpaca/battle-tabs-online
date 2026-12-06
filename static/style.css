@@ -2909,6 +2909,7 @@ body.game-result-open {
 
 .crew-board-rail {
   clip-path: inset(61% 0 0);
+  z-index: 1;
 }
 
 .crew-card-portrait {
