@@ -2066,9 +2066,9 @@ function renderShipSprites(
       }
 
       if (CREW_ART[lineup]) {
-        // Match the occupied ship length and allow only a small amount of art overflow.
+        // Scale the full ship sprite uniformly; hull length follows its occupied cells.
         const crewWidth = Math.min(horizontalSpan, cellSize * definition.size);
-        const crewHeight = cellSize * 1.32;
+        const crewHeight = crewWidth * 724 / 543;
         const crewLeft = (horizontalSpan - crewWidth) / 2;
         visual.dataset.crewLineup = lineup;
         const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");
