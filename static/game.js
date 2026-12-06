@@ -1455,9 +1455,10 @@ function handleMessage(msg) {
     "game_over"
   ) {
 
-    showResultOverlay(
-      msg.you_won
-    );
+    // The following finished state contains the final attack and the outcome.
+    if (latestState?.phase !== "battle") {
+      showResultOverlay(msg.you_won);
+    }
 
 
     return;
@@ -1521,9 +1522,15 @@ function handleMessage(msg) {
       "finished"
     ) {
 
-      showResultOverlay(
-        msg.state.you_won
-      );
+      const revealResult = () => {
+        if (latestState === msg.state) showResultOverlay(msg.state.you_won);
+      };
+      const animationDuration = previousBattle ? renderBattle(previousBattle) : 0;
+      if (animationDuration) {
+        window.setTimeout(revealResult, animationDuration);
+      } else {
+        revealResult();
+      }
     }
 
 
@@ -3234,6 +3241,115 @@ function renderCover(board, position, lineup, attacks = {}, previousAttacks = nu
   return cell;
 }
 
+// The impact in fire.mp3 starts about two seconds after launch.
+const ATTACK_FLIGHT_MS = 2000;
+const ATTACK_IMPACT_MS = 650;
+const ATTACK_SHOT_INTERVAL_MS = 120;
+let battleEffectsPlaying = false;
+
+function getNewAttacks(attacks, previousAttacks) {
+  if (!previousAttacks) return [];
+
+  return Object.entries(attacks).filter(([position, outcome]) =>
+    !Object.hasOwn(previousAttacks, position) &&
+    (outcome === "hit" || outcome === "miss" || outcome === "obstacle")
+  );
+}
+
+function animateNewAttacks(board, newAttacks, playLaunch = false) {
+  if (!board) return 0;
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let duration = 0;
+
+  newAttacks.forEach(([position, outcome], index) => {
+    const delay = index * ATTACK_SHOT_INTERVAL_MS;
+    if (reducedMotion) {
+      if (playLaunch) window.setTimeout(() => playFireSound(index), delay);
+      else window.setTimeout(() => playImpactSound(outcome), delay + ATTACK_FLIGHT_MS);
+      return;
+    }
+
+    const [row, col] = position.split(",").map(Number);
+    const cell = getBoardCell(board, row, col);
+    if (!cell) return;
+
+    const pendingClass = outcome === "obstacle" ? (playLaunch ? "obstacle-cell" : null) : outcome;
+    if (pendingClass) cell.classList.remove(pendingClass);
+
+    const impactDuration = outcome === "obstacle" ? 480 : ATTACK_IMPACT_MS;
+    const impact = document.createElement("span");
+    impact.className = `attack-impact attack-impact--${outcome}`;
+    impact.setAttribute("aria-hidden", "true");
+    const projectile = document.createElement("span");
+    projectile.className = "attack-projectile";
+    impact.append(projectile);
+    let illustration = null;
+    if (outcome !== "obstacle") {
+      illustration = document.createElement("canvas");
+      illustration.className = "attack-illustration";
+      illustration.width = 540;
+      illustration.height = 380;
+      impact.classList.add("attack-impact--illustrated");
+      impact.append(illustration);
+    }
+    impact.addEventListener("animationstart", event => {
+      if (event.animationName === "attack-flight" && playLaunch) {
+        playFireSound(index);
+      } else if (event.animationName === "attack-burst") {
+        if (pendingClass) cell.classList.add(pendingClass);
+        if (!playLaunch) playImpactSound(outcome);
+        if (illustration) playAttackIllustration(illustration, outcome, impactDuration);
+      }
+    });
+    cell.style.setProperty("--attack-delay", `${delay}ms`);
+    cell.style.setProperty("--attack-flight", `${ATTACK_FLIGHT_MS}ms`);
+    cell.style.setProperty("--attack-impact", `${impactDuration}ms`);
+    cell.classList.add("attack-animating");
+    cell.append(impact);
+    impact.addEventListener("animationend", event => {
+      if (event.animationName === "attack-burst") {
+        impact.remove();
+        cell.classList.remove("attack-animating");
+      }
+    });
+
+    duration = Math.max(duration, delay + ATTACK_FLIGHT_MS + impactDuration);
+  });
+
+  return duration;
+}
+
+const RADAR_SWEEP_MS = 1450;
+
+function animateRadarScan(board, scan, previousBattle) {
+  if (!board || !scan || !previousBattle || scan.id === previousBattle.radar_scan?.id) {
+    return 0;
+  }
+
+  const first = getBoardCell(board, Math.max(0, scan.row - 1), Math.max(0, scan.col - 1));
+  const last = getBoardCell(board, Math.min(BOARD_SIZE - 1, scan.row + 1), Math.min(BOARD_SIZE - 1, scan.col + 1));
+  if (!first || !last) return 0;
+
+  const sweep = document.createElement("span");
+  sweep.className = "radar-sweep";
+  sweep.setAttribute("aria-hidden", "true");
+  sweep.style.left = `${first.offsetLeft}px`;
+  sweep.style.top = `${first.offsetTop}px`;
+  sweep.style.width = `${last.offsetLeft + last.offsetWidth - first.offsetLeft}px`;
+  sweep.style.height = `${last.offsetTop + last.offsetHeight - first.offsetTop}px`;
+  sweep.style.setProperty("--radar-sweep-duration", `${RADAR_SWEEP_MS}ms`);
+  board.append(sweep);
+  window.setTimeout(() => sweep.remove(), RADAR_SWEEP_MS);
+
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reducedMotion) return 0;
+
+  const reading = getBoardCell(board, scan.row, scan.col)?.querySelector(".radar-reading");
+  reading?.classList.add("radar-reading-reveal");
+  return RADAR_SWEEP_MS;
+}
+
 function renderBattle(previousBattle = null) {
 
   const state =
@@ -3501,10 +3617,10 @@ function renderBattle(previousBattle = null) {
           );
 
 
-          cell.textContent =
-            state.radar_numbers[
-              cellKey
-            ];
+          const reading = document.createElement("span");
+          reading.className = "radar-reading";
+          reading.textContent = state.radar_numbers[cellKey];
+          cell.append(reading);
         }
 
 
@@ -3526,9 +3642,26 @@ function renderBattle(previousBattle = null) {
 
   renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], state.enemy_lineup || "chiikawa");
 
-  renderSkills(
-    state
+  const incomingAttacks = getNewAttacks(state.own_attacks, previousBattle?.own_attacks);
+  const outgoingAttacks = getNewAttacks(state.enemy_attacks, previousBattle?.enemy_attacks);
+  const duration = Math.max(
+    animateNewAttacks(ownBoard, incomingAttacks),
+    animateNewAttacks(enemyBoard, outgoingAttacks, true),
+    animateRadarScan(enemyBoard, state.radar_scan, previousBattle)
   );
+  battleEffectsPlaying = Boolean(state.is_your_turn && duration);
+  if (battleEffectsPlaying) {
+    const targets = enemyBoard?.querySelectorAll(".cell") ?? [];
+    targets.forEach(cell => { cell.disabled = true; });
+    window.setTimeout(() => {
+      if (latestState !== state) return;
+      battleEffectsPlaying = false;
+      targets.forEach(cell => { cell.disabled = false; });
+      renderSkills(state);
+    }, duration);
+  }
+  renderSkills(state);
+  return duration;
 }
 
 
@@ -3615,6 +3748,8 @@ function renderSkills(state) {
       const disabled =
         (
           !state.is_your_turn
+          ||
+          battleEffectsPlaying
           ||
           ship.sunk
           ||
@@ -3734,34 +3869,37 @@ function renderSkills(state) {
 
 
 // ======================================================
-// 發射音效
+// 攻擊音效
 // ======================================================
 
-const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
+const fireAudio = new Audio("/static/audio/fire.mp3");
+fireAudio.preload = "auto";
+const impactAudio = {
+  hit: new Audio("/static/audio/impact-hit.wav"),
+  miss: new Audio("/static/audio/impact-splash.wav"),
+  obstacle: new Audio("/static/audio/impact-cover.wav")
+};
+Object.values(impactAudio).forEach(audio => { audio.preload = "auto"; });
 
-function playFireSound(volume = 0.72) {
-  const audio = new Audio(FIRE_AUDIO_SRC);
-  audio.preload = "auto";
-  audio.volume = getSfxVolume(volume);
+function playAttackSound(source, baseVolume) {
+  const volume = getSfxVolume(baseVolume);
+  if (volume === 0) return;
+
+  const audio = source.cloneNode();
+  audio.volume = volume;
   audio.currentTime = 0;
 
   audio.play().catch(error => {
-    console.debug("fire sound blocked:", error);
+    console.debug("attack sound blocked:", error);
   });
 }
 
-function playFireBurst(count = 1, interval = 140) {
-  for (let i = 0; i < count; i++) {
-    setTimeout(() => {
-      const volume =
-        Math.min(
-          0.58 + i * 0.085,
-          0.95
-        );
+function playFireSound(index) {
+  playAttackSound(fireAudio, Math.min(0.58 + index * 0.085, 0.95));
+}
 
-      playFireSound(volume);
-    }, i * interval);
-  }
+function playImpactSound(outcome) {
+  playAttackSound(impactAudio[outcome], outcome === "miss" ? 0.64 : 0.72);
 }
 
 
@@ -3778,6 +3916,8 @@ function onEnemyClick(
     !latestState
     ||
     !latestState.is_your_turn
+    ||
+    battleEffectsPlaying
   ) {
 
     return;
@@ -3823,56 +3963,26 @@ function onEnemyClick(
       );
 
 
-    if (sent) {
-
-      if (
-        skillToUse === "destroyer"
-        ||
-        skillToUse === "missile"
-      ) {
-
-        playFireBurst(
-          5,
-          skillToUse === "missile"
-            ? 120
-            : 150
-        );
-
-      } else if (
-        skillToUse === "radar"
-      ) {
-
-        playFireBurst(1);
-      }
-
-      selectedSkill =
-        null;
-    }
-
+    if (sent) selectedSkill = null;
 
     return;
   }
 
 
   // 普攻
-  const sent =
-    send(
-      "attack",
-      {
-        room_code:
-          roomCode,
+  send(
+    "attack",
+    {
+      room_code:
+        roomCode,
 
-        player_id:
-          playerId,
+      player_id:
+        playerId,
 
-        row,
-        col
-      }
-    );
-
-  if (sent) {
-    playFireBurst(1);
-  }
+      row,
+      col
+    }
+  );
 }
 
 
