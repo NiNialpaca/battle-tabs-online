@@ -42,9 +42,9 @@ const BOARD_SIZE = 10;
 const LINEUPS = [
   { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶龍", "奶蛙"] },
   { id: "chiikawa", name: "吉伊卡哇艦隊", characters: ["小八", "烏薩奇", "小桃", "吉一"] },
-  { id: "tidewatch", name: "潮汐守望隊", characters: ["阿澪", "桃羅", "堇羽", "洛藍"] },
-  { id: "dawn", name: "晨港出航隊", characters: ["小燦", "芽芽", "栗央", "白橙"] },
-  { id: "blacktide", name: "黑潮掠奪團", characters: ["緋羅", "青圖", "鐵葵", "銀鈴"] }
+  { id: "tidewatch", name: "潮汐守望隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
+  { id: "dawn", name: "晨港出航隊", characters: ["顧凌舟", "蘇青禾", "沈朝雨", "白雲程"] },
+  { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
 ];
 
 const CHARACTER_NAMES = {
@@ -61,13 +61,13 @@ const CHARACTER_NAMES = {
     missile: "吉一"
   },
   tidewatch: {
-    destroyer: "阿澪", radar: "桃羅", shield: "堇羽", missile: "洛藍"
+    destroyer: "零音-01", radar: "雷序-02", shield: "光羽-03", missile: "星隼-04"
   },
   dawn: {
-    destroyer: "小燦", radar: "芽芽", shield: "栗央", missile: "白橙"
+    destroyer: "顧凌舟", radar: "蘇青禾", shield: "沈朝雨", missile: "白雲程"
   },
   blacktide: {
-    destroyer: "緋羅", radar: "青圖", shield: "鐵葵", missile: "銀鈴"
+    destroyer: "Scarlett", radar: "Atlas", shield: "Drake", missile: "Mira"
   }
 };
 
