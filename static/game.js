@@ -2066,7 +2066,7 @@ function renderShipSprites(
       }
 
       if (CREW_ART[lineup]) {
-        const crewWidth = Math.min(horizontalSpan, cellSize * ({ 2: 1.9, 3: 2.6, 4: 3.3 }[definition.size] || definition.size));
+        const crewWidth = Math.min(horizontalSpan, cellSize * ({ 2: 1.45, 3: 2.05, 4: 2.65 }[definition.size] || definition.size));
         // Keep the wide ship atlas inside its own row so neighboring ships never cover each other.
         const crewHeight = crewWidth * 724 / 543;
         const crewLeft = (horizontalSpan - crewWidth) / 2;
@@ -2079,11 +2079,11 @@ function renderShipSprites(
           part.style.height = `${crewHeight}px`;
           part.style.left = `${crewLeft}px`;
         });
-        crewHead.style.width = `${cellSize * 1.22}px`;
-        crewHead.style.height = `${cellSize * 1.24}px`;
+        crewHead.style.width = `${cellSize * 0.9}px`;
+        crewHead.style.height = `${cellSize * 0.92}px`;
         const raisedPirate = lineup === "blacktide" && ship.id === "missile";
-        crewHead.style.left = `${crewLeft + crewWidth * (raisedPirate ? 0.2 : 0.08)}px`;
-        crewHead.style.bottom = `${cellSize * (raisedPirate ? 0.65 : 0.28)}px`;
+        crewHead.style.left = `${crewLeft + crewWidth * (raisedPirate ? 0.22 : 0.08)}px`;
+        crewHead.style.bottom = `${cellSize * (raisedPirate ? 0.34 : 0.12)}px`;
         // Let the portrait rotate with its ship; keep it above the hull and rail.
         crewHead.style.zIndex = "2";
         crewHead.setAttribute("aria-hidden", "true");
