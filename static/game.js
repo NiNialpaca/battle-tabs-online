@@ -1154,7 +1154,18 @@ if (roomCodeInput && joinRoomBtn) {
 
   roomCodeInput.addEventListener(
     "input",
-    syncJoinButton
+    () => {
+      syncJoinButton();
+
+      const status =
+        document.getElementById(
+          "lobbyStatus"
+        );
+
+      if (status) {
+        status.textContent = "";
+      }
+    }
   );
 
   roomCodeInput.addEventListener(
