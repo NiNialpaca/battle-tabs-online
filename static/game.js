@@ -610,12 +610,26 @@ function renderBgmSettings() {
 }
 
 if (settingsBtn) {
+  settingsBtn.setAttribute(
+    "aria-expanded",
+    "false"
+  );
+
   settingsBtn.onclick =
     event => {
       event.stopPropagation();
 
       settingsPanel?.classList.toggle(
         "hidden"
+      );
+
+      settingsBtn.setAttribute(
+        "aria-expanded",
+        String(
+          !settingsPanel?.classList.contains(
+            "hidden"
+          )
+        )
       );
     };
 }
