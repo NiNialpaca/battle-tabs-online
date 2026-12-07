@@ -81,22 +81,22 @@ const CREW_ART = {
 
 const CREW_COMPOSITE_SHIPS = {
   tidewatch: {
-    destroyer: { src: "/static/images/ships/crew-units/tidewatch-destroyer.png", width: 421, height: 214 },
-    radar: { src: "/static/images/ships/crew-units/tidewatch-radar.png", width: 477, height: 225 },
-    shield: { src: "/static/images/ships/crew-units/tidewatch-shield.png", width: 488, height: 220 },
-    missile: { src: "/static/images/ships/crew-units/tidewatch-missile.png", width: 628, height: 230 }
+    destroyer: { src: "/static/images/ships/crew-units/tidewatch-destroyer.png?v=crew-units-2", width: 421, height: 214 },
+    radar: { src: "/static/images/ships/crew-units/tidewatch-radar.png?v=crew-units-2", width: 477, height: 225 },
+    shield: { src: "/static/images/ships/crew-units/tidewatch-shield.png?v=crew-units-2", width: 488, height: 220 },
+    missile: { src: "/static/images/ships/crew-units/tidewatch-missile.png?v=crew-units-2", width: 628, height: 230 }
   },
   dawn: {
-    destroyer: { src: "/static/images/ships/crew-units/dawn-destroyer.png", width: 426, height: 230 },
-    radar: { src: "/static/images/ships/crew-units/dawn-radar.png", width: 473, height: 225 },
-    shield: { src: "/static/images/ships/crew-units/dawn-shield.png", width: 492, height: 224 },
-    missile: { src: "/static/images/ships/crew-units/dawn-missile.png", width: 629, height: 236 }
+    destroyer: { src: "/static/images/ships/crew-units/dawn-destroyer.png?v=crew-units-2", width: 426, height: 230 },
+    radar: { src: "/static/images/ships/crew-units/dawn-radar.png?v=crew-units-2", width: 473, height: 225 },
+    shield: { src: "/static/images/ships/crew-units/dawn-shield.png?v=crew-units-2", width: 492, height: 224 },
+    missile: { src: "/static/images/ships/crew-units/dawn-missile.png?v=crew-units-2", width: 629, height: 236 }
   },
   blacktide: {
-    destroyer: { src: "/static/images/ships/crew-units/blacktide-destroyer.png", width: 436, height: 247 },
-    radar: { src: "/static/images/ships/crew-units/blacktide-radar.png", width: 514, height: 234 },
-    shield: { src: "/static/images/ships/crew-units/blacktide-shield.png", width: 554, height: 245 },
-    missile: { src: "/static/images/ships/crew-units/blacktide-missile.png", width: 639, height: 245 }
+    destroyer: { src: "/static/images/ships/crew-units/blacktide-destroyer.png?v=crew-units-2", width: 436, height: 247 },
+    radar: { src: "/static/images/ships/crew-units/blacktide-radar.png?v=crew-units-2", width: 514, height: 234 },
+    shield: { src: "/static/images/ships/crew-units/blacktide-shield.png?v=crew-units-2", width: 554, height: 245 },
+    missile: { src: "/static/images/ships/crew-units/blacktide-missile.png?v=crew-units-2", width: 639, height: 245 }
   }
 };
 
@@ -144,13 +144,21 @@ function getNailongAsset(shipId, kind) {
 
 function makeCrewCompositeArt(className, lineup, shipId) {
   const art = document.createElement("div");
-  const sprite = CREW_COMPOSITE_SHIPS[lineup][shipId];
+  const sprite = CREW_COMPOSITE_SHIPS[lineup]?.[shipId];
+
   art.className = className;
+
+  if (!sprite) {
+    return art;
+  }
+
   art.style.backgroundImage = `url("${sprite.src}")`;
   art.style.backgroundPosition = "center";
+  art.style.backgroundRepeat = "no-repeat";
   art.style.backgroundSize = "contain";
   art.setAttribute("role", "img");
   art.setAttribute("aria-label", getShipDisplayName(shipId, lineup));
+
   return art;
 }
 
@@ -2209,37 +2217,6 @@ function renderShipSprites(
         crewShip.style.bottom = `${(cellSize - crewHeight) / 2}px`;
         crewShip.style.transform = "none";
         visual.append(crewShip);
-      } else if (CREW_ART[lineup]) {
-        // Scale the full ship sprite uniformly; hull length follows its occupied cells.
-        const crewWidth = Math.min(horizontalSpan, cellSize * definition.size);
-        const shipIndex = SHIP_TYPES.findIndex(item => item.id === ship.id);
-        const [cropStart, cropEnd] = CREW_SHIP_WINDOWS[lineup][shipIndex];
-        const crewHeight = crewWidth * 724 / (cropEnd - cropStart);
-        const crewLeft = (horizontalSpan - crewWidth) / 2;
-        visual.dataset.crewLineup = lineup;
-        const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");
-        const crewHead = makeCrewArt("crew-board-head", lineup, ship.id, "portraits");
-        const crewRail = makeCrewArt("crew-board-ship crew-board-rail", lineup, ship.id, "ships");
-        [crewShip, crewRail].forEach(part => {
-          part.style.width = `${crewWidth}px`;
-          part.style.height = `${crewHeight}px`;
-          part.style.left = `${crewLeft}px`;
-          part.style.transform = "none";
-        });
-        crewHead.style.width = `${cellSize * 0.9}px`;
-        crewHead.style.height = `${cellSize * 0.92}px`;
-        const raisedPirate = lineup === "blacktide" && ship.id === "missile";
-        crewHead.style.left = `${crewLeft + crewWidth * (raisedPirate ? 0.22 : 0.08)}px`;
-        crewHead.style.bottom = `${cellSize * (raisedPirate ? 0.34 : 0.12)}px`;
-        // Let the portrait rotate with its ship; keep it above the hull and rail.
-        crewHead.style.zIndex = "2";
-        crewHead.setAttribute("aria-hidden", "true");
-        crewHead.removeAttribute("role");
-        crewHead.removeAttribute("aria-label");
-        crewRail.setAttribute("aria-hidden", "true");
-        crewRail.removeAttribute("role");
-        crewRail.removeAttribute("aria-label");
-        visual.append(crewShip, crewRail, crewHead);
       } else {
         visual.append(sprite, logo);
       }
@@ -2776,11 +2753,6 @@ function renderSetup() {
         if (CREW_COMPOSITE_SHIPS[selectedLineup]?.[shipType.id]) {
           card.querySelector(".ship-card-art").replaceChildren(
             makeCrewCompositeArt("crew-card-ship", selectedLineup, shipType.id)
-          );
-        } else if (CREW_ART[selectedLineup]) {
-          card.querySelector(".ship-card-art").replaceChildren(
-            makeCrewArt("crew-card-portrait", selectedLineup, shipType.id, "portraits"),
-            makeCrewArt("crew-card-ship", selectedLineup, shipType.id, "ships")
           );
         }
 
