@@ -59,15 +59,15 @@ const CHARACTER_NAMES = {
 
 const CREW_ART = {
   tidewatch: {
-    ships: "/static/images/ships/tidewatch-ships-v3.png",
+    ships: "/static/images/ships/tidewatch-ships-v4.png",
     portraits: "/static/images/ships/tidewatch-portraits-v4.png"
   },
   dawn: {
-    ships: "/static/images/ships/dawn-ships-v3.png",
+    ships: "/static/images/ships/dawn-ships-v4.png",
     portraits: "/static/images/ships/dawn-portraits-v3.png"
   },
   blacktide: {
-    ships: "/static/images/ships/blacktide-ships-v4.png",
+    ships: "/static/images/ships/blacktide-ships-v5.png",
     portraits: "/static/images/ships/blacktide-portraits-v4.png"
   }
 };
@@ -81,9 +81,9 @@ const CREW_POSITIONS = {
 
 // The illustrated ships have different widths; crop each one at its transparent gutter.
 const CREW_SHIP_WINDOWS = {
-  tidewatch: [[0, 511], [511, 1053], [1053, 1600], [1600, 2172]],
-  dawn: [[0, 510], [510, 1038], [1038, 1586], [1586, 2172]],
-  blacktide: [[0, 508], [508, 1062], [1062, 1607], [1607, 2172]]
+  tidewatch: [[0, 445], [445, 978], [978, 1500], [1500, 2172]],
+  dawn: [[0, 340], [340, 920], [920, 1430], [1430, 2172]],
+  blacktide: [[0, 335], [335, 830], [830, 1420], [1420, 2172]]
 };
 
 function makeCrewArt(className, lineup, shipId, kind) {
@@ -2048,7 +2048,9 @@ function renderShipSprites(
       if (CREW_ART[lineup]) {
         // Scale the full ship sprite uniformly; hull length follows its occupied cells.
         const crewWidth = Math.min(horizontalSpan, cellSize * definition.size);
-        const crewHeight = crewWidth * 724 / 543;
+        const shipIndex = SHIP_TYPES.findIndex(item => item.id === ship.id);
+        const [cropStart, cropEnd] = CREW_SHIP_WINDOWS[lineup][shipIndex];
+        const crewHeight = crewWidth * 724 / (cropEnd - cropStart);
         const crewLeft = (horizontalSpan - crewWidth) / 2;
         visual.dataset.crewLineup = lineup;
         const crewShip = makeCrewArt("crew-board-ship", lineup, ship.id, "ships");
@@ -2058,6 +2060,7 @@ function renderShipSprites(
           part.style.width = `${crewWidth}px`;
           part.style.height = `${crewHeight}px`;
           part.style.left = `${crewLeft}px`;
+          part.style.transform = "none";
         });
         crewHead.style.width = `${cellSize * 0.9}px`;
         crewHead.style.height = `${cellSize * 0.92}px`;
