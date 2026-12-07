@@ -79,6 +79,27 @@ const CREW_ART = {
   }
 };
 
+const CREW_COMPOSITE_SHIPS = {
+  tidewatch: {
+    destroyer: { src: "/static/images/ships/crew-units/tidewatch-destroyer.png", width: 421, height: 214 },
+    radar: { src: "/static/images/ships/crew-units/tidewatch-radar.png", width: 477, height: 225 },
+    shield: { src: "/static/images/ships/crew-units/tidewatch-shield.png", width: 488, height: 220 },
+    missile: { src: "/static/images/ships/crew-units/tidewatch-missile.png", width: 628, height: 230 }
+  },
+  dawn: {
+    destroyer: { src: "/static/images/ships/crew-units/dawn-destroyer.png", width: 426, height: 230 },
+    radar: { src: "/static/images/ships/crew-units/dawn-radar.png", width: 473, height: 225 },
+    shield: { src: "/static/images/ships/crew-units/dawn-shield.png", width: 492, height: 224 },
+    missile: { src: "/static/images/ships/crew-units/dawn-missile.png", width: 629, height: 236 }
+  },
+  blacktide: {
+    destroyer: { src: "/static/images/ships/crew-units/blacktide-destroyer.png", width: 436, height: 247 },
+    radar: { src: "/static/images/ships/crew-units/blacktide-radar.png", width: 514, height: 234 },
+    shield: { src: "/static/images/ships/crew-units/blacktide-shield.png", width: 554, height: 245 },
+    missile: { src: "/static/images/ships/crew-units/blacktide-missile.png", width: 639, height: 245 }
+  }
+};
+
 const CREW_POSITIONS = {
   destroyer: "0%",
   radar: "33.333%",
@@ -119,6 +140,18 @@ function getNailongAsset(shipId, kind) {
   return kind === "logo"
     ? `/static/images/ships/${assetId}-logo.png`
     : `/static/images/ships/${assetId}.png?v=egg-expedition-2`;
+}
+
+function makeCrewCompositeArt(className, lineup, shipId) {
+  const art = document.createElement("div");
+  const sprite = CREW_COMPOSITE_SHIPS[lineup][shipId];
+  art.className = className;
+  art.style.backgroundImage = `url("${sprite.src}")`;
+  art.style.backgroundPosition = "center";
+  art.style.backgroundSize = "contain";
+  art.setAttribute("role", "img");
+  art.setAttribute("aria-label", getShipDisplayName(shipId, lineup));
+  return art;
 }
 
 function getShipDisplayName(shipId, lineup = selectedLineup) {
@@ -2163,7 +2196,20 @@ function renderShipSprites(
         visual.setAttribute("aria-label", `已擊沉 ${definition.name}`);
       }
 
-      if (CREW_ART[lineup]) {
+      if (CREW_COMPOSITE_SHIPS[lineup]?.[ship.id]) {
+        const crewWidth = Math.min(horizontalSpan, cellSize * definition.size);
+        const combinedShip = CREW_COMPOSITE_SHIPS[lineup][ship.id];
+        const crewHeight = crewWidth * combinedShip.height / combinedShip.width;
+        const crewLeft = (horizontalSpan - crewWidth) / 2;
+        const crewShip = makeCrewCompositeArt("crew-board-ship", lineup, ship.id);
+        visual.dataset.crewLineup = lineup;
+        crewShip.style.width = `${crewWidth}px`;
+        crewShip.style.height = `${crewHeight}px`;
+        crewShip.style.left = `${crewLeft}px`;
+        crewShip.style.bottom = `${(cellSize - crewHeight) / 2}px`;
+        crewShip.style.transform = "none";
+        visual.append(crewShip);
+      } else if (CREW_ART[lineup]) {
         // Scale the full ship sprite uniformly; hull length follows its occupied cells.
         const crewWidth = Math.min(horizontalSpan, cellSize * definition.size);
         const shipIndex = SHIP_TYPES.findIndex(item => item.id === ship.id);
@@ -2727,7 +2773,11 @@ function renderSetup() {
           </div>
         `;
 
-        if (CREW_ART[selectedLineup]) {
+        if (CREW_COMPOSITE_SHIPS[selectedLineup]?.[shipType.id]) {
+          card.querySelector(".ship-card-art").replaceChildren(
+            makeCrewCompositeArt("crew-card-ship", selectedLineup, shipType.id)
+          );
+        } else if (CREW_ART[selectedLineup]) {
           card.querySelector(".ship-card-art").replaceChildren(
             makeCrewArt("crew-card-portrait", selectedLineup, shipType.id, "portraits"),
             makeCrewArt("crew-card-ship", selectedLineup, shipType.id, "ships")
@@ -3741,7 +3791,9 @@ function renderSkills(state) {
         </span>
       `;
 
-      if (CREW_ART[state.own_lineup]) {
+      if (CREW_COMPOSITE_SHIPS[state.own_lineup]?.[ship.id]) {
+        card.prepend(makeCrewCompositeArt("crew-skill-portrait", state.own_lineup, ship.id));
+      } else if (CREW_ART[state.own_lineup]) {
         card.prepend(makeCrewArt("crew-skill-portrait", state.own_lineup, ship.id, "portraits"));
       }
 
