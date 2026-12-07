@@ -40,26 +40,12 @@ const SHIP_TYPES = [
 const BOARD_SIZE = 10;
 
 const LINEUPS = [
-  { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶龍", "奶蛙"] },
-  { id: "chiikawa", name: "吉伊卡哇艦隊", characters: ["小八", "烏薩奇", "小桃", "吉一"] },
   { id: "tidewatch", name: "潮汐守望隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
   { id: "dawn", name: "晨港出航隊", characters: ["顧凌舟", "蘇青禾", "沈朝雨", "白雲程"] },
   { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
 ];
 
 const CHARACTER_NAMES = {
-  nailong: {
-    destroyer: "奶蛋",
-    radar: "奶蛇",
-    shield: "奶龍",
-    missile: "奶蛙"
-  },
-  chiikawa: {
-    destroyer: "小八",
-    radar: "烏薩奇",
-    shield: "小桃",
-    missile: "吉一"
-  },
   tidewatch: {
     destroyer: "零音-01", radar: "雷序-02", shield: "光羽-03", missile: "星隼-04"
   },
@@ -127,7 +113,11 @@ function getShipDisplayName(shipId, lineup = selectedLineup) {
   );
 }
 
-let selectedLineup = "chiikawa";
+function normalizeLineup(lineup) {
+  return LINEUPS.some(item => item.id === lineup) ? lineup : "tidewatch";
+}
+
+let selectedLineup = "tidewatch";
 
 function renderLineupPicker() {
   document.body.dataset.lineup = selectedLineup;
@@ -159,14 +149,9 @@ function renderLineupPicker() {
       selectedLineup = lineup.id;
       selectedSetupShip = null;
       selectedPlacementShipId = null;
-      SHIP_TYPES.forEach((ship, index) => {
-        const assetId = { destroyer: "radar", radar: "destroyer" }[ship.id] || ship.id;
-        ship.sprite = lineup.id === "nailong"
-          ? `/static/images/ships/${assetId}.png?v=egg-expedition-2`
-          : "/static/images/ships/character-ship-sprites.png";
-        ship.logo = lineup.id === "nailong"
-          ? `/static/images/ships/${assetId}-logo.png`
-          : "/static/images/ships/character-line-logos.png";
+      SHIP_TYPES.forEach(ship => {
+        ship.sprite = "/static/images/ships/character-ship-sprites.png";
+        ship.logo = "/static/images/ships/character-line-logos.png";
       });
       renderSetup();
     };
@@ -1370,7 +1355,7 @@ function handleMessage(msg) {
       "setup"
     ) {
       beginSetup();
-      selectedLineup = latestState.own_lineup || selectedLineup;
+      selectedLineup = normalizeLineup(latestState.own_lineup || selectedLineup);
       setupShips = latestState.own_ships || [];
       setupLocked = latestState.own_ready === true;
       renderSetup();
@@ -1863,12 +1848,9 @@ function renderShipSprites(
       }
 
 
-      const assetId = lineup === "nailong"
-        ? ({ destroyer: "radar", radar: "destroyer" }[ship.id] || ship.id)
-        : ship.id;
       definition = { ...definition,
-        sprite: lineup === "nailong" ? `/static/images/ships/${assetId}.png?v=egg-expedition-2` : "/static/images/ships/character-ship-sprites.png",
-        logo: lineup === "nailong" ? `/static/images/ships/${assetId}-logo.png` : "/static/images/ships/character-line-logos.png"
+        sprite: "/static/images/ships/character-ship-sprites.png",
+        logo: "/static/images/ships/character-line-logos.png"
       };
       const cells =
         ship.cells.map(
@@ -2049,16 +2031,14 @@ function renderShipSprites(
         `${cellSize * 0.78}px`;
 
       const quadrant = { destroyer: "0 0", radar: "100% 0", shield: "0 100%", missile: "100% 100%" }[ship.id];
-      sprite.style.backgroundSize = lineup === "nailong" ? "100% 100%" : ship.id === "missile" ? "188% 200%" : "200% 200%";
-      sprite.style.backgroundPosition = lineup === "nailong" ? "center" : quadrant;
-      sprite.style.transform = lineup === "nailong"
-        ? ship.id === "destroyer" ? "scaleX(-1)" : ship.id === "radar" ? "scale(1.15)" : "none"
-        : ship.id === "destroyer" ? "scale(1.45)" : "none";
-      sprite.style.bottom = lineup === "nailong" && ship.id === "missile" ? "-12%" : "0";
-      sprite.style.clipPath = lineup === "chiikawa" && ship.id === "shield" ? "inset(0 5% 0 0)" : "none";
-      logo.style.backgroundSize = lineup === "nailong" ? "100% 100%" : "200% 200%";
-      logo.style.backgroundPosition = lineup === "nailong" ? "center" : quadrant;
-      logo.style.left = (lineup === "nailong" ? ["destroyer", "shield"] : ["radar", "missile"]).includes(ship.id) ? "12%" : "88%";
+      sprite.style.backgroundSize = ship.id === "missile" ? "188% 200%" : "200% 200%";
+      sprite.style.backgroundPosition = quadrant;
+      sprite.style.transform = ship.id === "destroyer" ? "scale(1.45)" : "none";
+      sprite.style.bottom = "0";
+      sprite.style.clipPath = "none";
+      logo.style.backgroundSize = "200% 200%";
+      logo.style.backgroundPosition = quadrant;
+      logo.style.left = ["radar", "missile"].includes(ship.id) ? "12%" : "88%";
       if (ship.sunk && board.id === "enemyBoard") {
         visual.classList.add("sunk-ship-revealed");
         visual.style.opacity = "0.85";
@@ -3296,7 +3276,7 @@ function renderBattle() {
     return;
   }
 
-  selectedLineup = state.own_lineup || selectedLineup;
+  selectedLineup = normalizeLineup(state.own_lineup || selectedLineup);
   document.body.dataset.lineup = selectedLineup;
 
 
@@ -3567,7 +3547,7 @@ function renderBattle() {
   }
 
 
-  renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], state.enemy_lineup || "chiikawa");
+  renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], normalizeLineup(state.enemy_lineup));
 
   renderSkills(
     state
