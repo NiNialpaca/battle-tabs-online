@@ -731,6 +731,32 @@ document.addEventListener(
   }
 );
 
+document.addEventListener(
+  "keydown",
+  event => {
+    if (
+      event.key === "Escape"
+      &&
+      settingsPanel
+      &&
+      !settingsPanel.classList.contains(
+        "hidden"
+      )
+    ) {
+      settingsPanel.classList.add(
+        "hidden"
+      );
+
+      settingsBtn?.setAttribute(
+        "aria-expanded",
+        "false"
+      );
+
+      settingsBtn?.focus();
+    }
+  }
+);
+
 renderBgmSettings();
 
 const sfxVolumeSlider =
