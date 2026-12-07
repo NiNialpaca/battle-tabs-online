@@ -40,12 +40,19 @@ const SHIP_TYPES = [
 const BOARD_SIZE = 10;
 
 const LINEUPS = [
+  { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶龍", "奶蛙"] },
   { id: "tidewatch", name: "星際遠征隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
   { id: "dawn", name: "晨港出航隊", characters: ["顧凌舟", "蘇青禾", "沈朝雨", "白雲程"] },
   { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
 ];
 
 const CHARACTER_NAMES = {
+  nailong: {
+    destroyer: "奶蛋",
+    radar: "奶蛇",
+    shield: "奶龍",
+    missile: "奶蛙"
+  },
   tidewatch: {
     destroyer: "零音-01", radar: "雷序-02", shield: "光羽-03", missile: "星隼-04"
   },
@@ -103,6 +110,17 @@ function makeCrewArt(className, lineup, shipId, kind) {
   return art;
 }
 
+function getNailongAsset(shipId, kind) {
+  const assetId = {
+    destroyer: "radar",
+    radar: "destroyer"
+  }[shipId] || shipId;
+
+  return kind === "logo"
+    ? `/static/images/ships/${assetId}-logo.png`
+    : `/static/images/ships/${assetId}.png?v=egg-expedition-2`;
+}
+
 function getShipDisplayName(shipId, lineup = selectedLineup) {
   return (
     CHARACTER_NAMES[lineup]?.[shipId]
@@ -150,8 +168,13 @@ function renderLineupPicker() {
       selectedSetupShip = null;
       selectedPlacementShipId = null;
       SHIP_TYPES.forEach(ship => {
-        ship.sprite = "/static/images/ships/character-ship-sprites.png";
-        ship.logo = "/static/images/ships/character-line-logos.png";
+        ship.sprite = lineup.id === "nailong"
+          ? getNailongAsset(ship.id, "sprite")
+          : "/static/images/ships/character-ship-sprites.png";
+
+        ship.logo = lineup.id === "nailong"
+          ? getNailongAsset(ship.id, "logo")
+          : "/static/images/ships/character-line-logos.png";
       });
       renderSetup();
     };
@@ -1938,9 +1961,14 @@ function renderShipSprites(
       }
 
 
-      definition = { ...definition,
-        sprite: "/static/images/ships/character-ship-sprites.png",
-        logo: "/static/images/ships/character-line-logos.png"
+      definition = {
+        ...definition,
+        sprite: lineup === "nailong"
+          ? getNailongAsset(ship.id, "sprite")
+          : "/static/images/ships/character-ship-sprites.png",
+        logo: lineup === "nailong"
+          ? getNailongAsset(ship.id, "logo")
+          : "/static/images/ships/character-line-logos.png"
       };
       const cells =
         ship.cells.map(
