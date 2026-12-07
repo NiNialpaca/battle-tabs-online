@@ -3019,3 +3019,19 @@ input:focus-visible,
 #joinRoomBtn:not(:disabled) {
   box-shadow: 0 0 0 1px rgba(255,255,255,.04);
 }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .waiting-room-card,
+  .your-turn-highlight,
+  .sunk-toast {
+    animation: none !important;
+    transition: none !important;
+  }
+}
