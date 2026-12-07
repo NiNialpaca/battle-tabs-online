@@ -3035,3 +3035,13 @@ input:focus-visible,
     transition: none !important;
   }
 }
+
+
+.nailong-board-ship {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  background-repeat: no-repeat;
+  background-position: center;
+  background-size: contain;
+}
