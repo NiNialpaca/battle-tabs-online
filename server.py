@@ -60,7 +60,7 @@ SHIP_DEFS = {
 
 BOARD_SIZE = 10
 BOARD_CELLS = {f"{row},{col}" for row in range(BOARD_SIZE) for col in range(BOARD_SIZE)}
-LINEUPS = {"nailong", "chiikawa", "tidewatch", "dawn", "blacktide"}
+LINEUPS = {"tidewatch", "dawn", "blacktide"}
 
 rooms = {}
 
@@ -106,7 +106,7 @@ def make_player(ws):
         "connected": True,
         "ready": False,
         "ships": [],
-        "lineup": "chiikawa",
+        "lineup": "tidewatch",
         "cover": None,
         "attacks_received": {},
         "radar_numbers": {},
@@ -418,7 +418,7 @@ def public_state(
         "phase":
             phase,
 
-        "own_lineup": me.get("lineup", "chiikawa"),
+        "own_lineup": me.get("lineup", "tidewatch"),
 
         "own_ready": me["ready"],
         "own_cover": me["cover"],
@@ -451,7 +451,7 @@ def public_state(
     ):
 
         state.update({
-            "enemy_lineup": enemy.get("lineup", "chiikawa"),
+            "enemy_lineup": enemy.get("lineup", "tidewatch"),
             "enemy_cover": (
                 enemy["cover"]
                 if enemy["attacks_received"].get(enemy["cover"]) == "obstacle"
@@ -1198,7 +1198,7 @@ async def websocket_endpoint(
                 if room["phase"] != "setup" or player["ready"]:
                     continue
 
-                lineup = msg.get("lineup", "chiikawa")
+                lineup = msg.get("lineup", "tidewatch")
                 if not isinstance(lineup, str) or lineup not in LINEUPS:
                     await ws.send_json({
                         "type": "error",

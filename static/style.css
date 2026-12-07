@@ -2919,6 +2919,7 @@ body.game-result-open {
 
 .crew-board-rail {
   clip-path: inset(61% 0 0);
+  z-index: 1;
 }
 
 .crew-card-portrait {
@@ -3070,4 +3071,90 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
 
 body.dragging-ship #setupBoard .draggable-cover {
   cursor: grabbing;
+}
+
+/* Portrait lobby: full-screen mobile artwork and compact overlay controls. */
+@media (max-width: 620px) and (orientation: portrait) {
+  .lobby-cinematic { min-height: 0; height: 100dvh; padding: 12px 12px calc(56px + env(safe-area-inset-bottom)); align-items: flex-end; justify-content: center; }
+  .lobby-video { inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+  .lobby-hero { width: min(100%, 360px); margin: 0; padding: 0; }
+  .game-menu-card { max-height: 42dvh; padding: 8px; background: rgba(3, 11, 19, .32); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .lobby-menu-pane { gap: 6px; }
+  .menu-choice { min-height: 48px; padding: 7px 12px; }
+  .menu-choice-title { font-size: 15px; }
+  .menu-choice-sub { font-size: 11px; margin-top: 2px; }
+  body:has(#lobbyScreen:not(.hidden)) .settings-fab { width: 42px; padding: 0; font-size: 0; }
+  body:has(#lobbyScreen:not(.hidden)) .settings-fab::before { content: '⚙'; font-size: 22px; }
+  body:has(#lobbyScreen:not(.hidden)) .audio-unlock-prompt { bottom: calc(8px + env(safe-area-inset-bottom)); right: 12px; font-size: 12px; padding: 8px 12px; }
+}
+
+.formation-picker { margin: 12px 0 16px; padding: 14px 16px; border: 1px solid rgba(180, 211, 245, .2); border-radius: 16px; background: rgba(13, 31, 57, .72); }
+.formation-picker h3 { margin: 0 0 4px; }
+.formation-picker p { margin: 0 0 10px; }
+.formation-options { display: flex; flex-wrap: wrap; gap: 8px; }
+.formation-options button { border: 1px solid rgba(174, 208, 243, .3); border-radius: 10px; padding: 8px 14px; color: #edf5ff; background: rgba(66, 103, 145, .55); cursor: pointer; }
+.formation-options button:hover:not(:disabled) { background: rgba(91, 139, 192, .8); }
+.formation-options button:disabled { opacity: .5; cursor: not-allowed; }
+
+
+/* Mobile touch targets */
+@media (max-width: 620px) {
+  button,
+  .menu-choice,
+  .settings-fab,
+  .copy-code-btn {
+    min-height: 44px;
+  }
+}
+
+
+/* Keyboard focus visibility */
+button:focus-visible,
+input:focus-visible,
+.menu-choice:focus-visible {
+  outline: 3px solid rgba(255, 216, 128, .95);
+  outline-offset: 3px;
+}
+
+
+@keyframes waiting-room-breathe {
+  0%, 100% {
+    box-shadow: 0 18px 48px rgba(0, 0, 0, .24);
+  }
+  50% {
+    box-shadow:
+      0 18px 48px rgba(0, 0, 0, .24),
+      0 0 28px rgba(81, 181, 255, .12);
+  }
+}
+
+.waiting-room-card:not(.hidden) {
+  animation: waiting-room-breathe 2.8s ease-in-out infinite;
+}
+
+
+#joinRoomBtn:disabled {
+  opacity: .38;
+  filter: saturate(.45);
+  cursor: not-allowed;
+}
+
+#joinRoomBtn:not(:disabled) {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.04);
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+  }
+
+  .waiting-room-card,
+  .your-turn-highlight,
+  .sunk-toast {
+    animation: none !important;
+    transition: none !important;
+  }
 }
