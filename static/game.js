@@ -131,6 +131,13 @@ function makeCrewArt(className, lineup, shipId, kind) {
   return art;
 }
 
+const NAILONG_SHIP_DIMENSIONS = {
+  destroyer: { width: 1536, height: 1024 },
+  radar: { width: 1536, height: 1024 },
+  shield: { width: 1536, height: 1024 },
+  missile: { width: 1536, height: 1024 }
+};
+
 function getNailongAsset(shipId, kind) {
   const assetId = {
     destroyer: "radar",
@@ -2217,6 +2224,21 @@ function renderShipSprites(
         crewShip.style.bottom = `${(cellSize - crewHeight) / 2}px`;
         crewShip.style.transform = "none";
         visual.append(crewShip);
+      } else if (lineup === "nailong") {
+        const nailongShip = document.createElement("div");
+        nailongShip.className = "nailong-board-ship";
+        nailongShip.style.backgroundImage = `url("${getNailongAsset(ship.id, "sprite")}")`;
+        nailongShip.style.backgroundRepeat = "no-repeat";
+        nailongShip.style.backgroundPosition = "center";
+        nailongShip.style.backgroundSize = "contain";
+        nailongShip.style.width = `${horizontalSpan}px`;
+        nailongShip.style.height = `${Math.max(cellSize, horizontalSpan * 0.42)}px`;
+        nailongShip.style.left = "0";
+        nailongShip.style.bottom = `${(cellSize - Math.max(cellSize, horizontalSpan * 0.42)) / 2}px`;
+        nailongShip.style.pointerEvents = "none";
+        nailongShip.setAttribute("role", "img");
+        nailongShip.setAttribute("aria-label", getShipDisplayName(ship.id, lineup));
+        visual.append(nailongShip);
       } else {
         visual.append(sprite, logo);
       }
@@ -2754,6 +2776,16 @@ function renderSetup() {
           card.querySelector(".ship-card-art").replaceChildren(
             makeCrewCompositeArt("crew-card-ship", selectedLineup, shipType.id)
           );
+        } else if (selectedLineup === "nailong") {
+          const art = document.createElement("div");
+          art.className = "crew-card-ship";
+          art.style.backgroundImage = `url("${getNailongAsset(shipType.id, "sprite")}")`;
+          art.style.backgroundRepeat = "no-repeat";
+          art.style.backgroundPosition = "center";
+          art.style.backgroundSize = "contain";
+          art.setAttribute("role", "img");
+          art.setAttribute("aria-label", getShipDisplayName(shipType.id, selectedLineup));
+          card.querySelector(".ship-card-art").replaceChildren(art);
         }
 
 
