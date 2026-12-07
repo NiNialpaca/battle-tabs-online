@@ -1135,6 +1135,32 @@ const joinRoomBtn =
   );
 
 
+const roomCodeInput =
+  document.getElementById(
+    "roomCodeInput"
+  );
+
+if (roomCodeInput && joinRoomBtn) {
+  const syncJoinButton = () => {
+    roomCodeInput.value =
+      roomCodeInput.value
+        .replace(/[^a-z0-9]/gi, "")
+        .toUpperCase()
+        .slice(0, 4);
+
+    joinRoomBtn.disabled =
+      roomCodeInput.value.length !== 4;
+  };
+
+  roomCodeInput.addEventListener(
+    "input",
+    syncJoinButton
+  );
+
+  syncJoinButton();
+}
+
+
 if (joinRoomBtn) {
 
   joinRoomBtn.onclick =
