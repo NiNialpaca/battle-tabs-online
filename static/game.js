@@ -1157,6 +1157,19 @@ if (roomCodeInput && joinRoomBtn) {
     syncJoinButton
   );
 
+  roomCodeInput.addEventListener(
+    "keydown",
+    event => {
+      if (
+        event.key === "Enter"
+        &&
+        roomCodeInput.value.length === 4
+      ) {
+        joinRoomBtn.click();
+      }
+    }
+  );
+
   syncJoinButton();
 }
 
