@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=guided-missile-2" />
+  <link rel="stylesheet" href="/static/style.css?v=animation-main-sync-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -61,8 +61,22 @@
   <main>
     <section id="lobbyScreen" class="lobby-panel lobby-cinematic">
       <video class="lobby-video" autoplay muted loop playsinline preload="auto" aria-hidden="true">
+        <source src="/static/videos/lobby-mobile.mp4" type="video/mp4" media="(max-width: 620px) and (orientation: portrait)" />
         <source src="/static/videos/lobby-bg.mp4" type="video/mp4" />
       </video>
+      <script>
+        (() => {
+          const video = document.querySelector("#lobbyScreen .lobby-video");
+          const portrait = matchMedia("(max-width: 620px) and (orientation: portrait)");
+          const selectVideo = () => {
+            const src = portrait.matches ? "/static/videos/lobby-mobile.mp4" : "/static/videos/lobby-bg.mp4";
+            if (video.getAttribute("src") !== src) { video.src = src; video.play().catch(() => {}); }
+          };
+          selectVideo();
+          if (portrait.addEventListener) portrait.addEventListener("change", selectVideo);
+          else portrait.addListener(selectVideo);
+        })();
+      </script>
       <div class="lobby-video-shade" aria-hidden="true"></div>
 
       <div class="lobby-hero">
@@ -101,7 +115,7 @@
               <p>輸入對方分享給你的 4 碼代碼。</p>
             </div>
             <div class="join-row">
-              <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼房號" autocomplete="off" />
+              <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼房號" autocomplete="off" inputmode="text" autocapitalize="characters" spellcheck="false" />
               <button id="joinRoomBtn" class="ghost-btn" type="button">加入房間</button>
             </div>
             <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
@@ -150,6 +164,16 @@
         <div id="lineupOptions" class="lineup-options"></div>
         <p id="lineupStatus" aria-live="polite"></p>
       </div>
+      <div class="formation-picker" aria-label="選擇預設陣型">
+        <h3>快速部署陣型</h3>
+        <p class="muted">一鍵安排四艘船，套用後仍可拖曳或旋轉微調。</p>
+        <div class="formation-options">
+          <button type="button" data-formation="scattered">分散型</button>
+          <button type="button" data-formation="corners">四角型</button>
+          <button type="button" data-formation="clustered">集中型</button>
+          <button type="button" data-formation="random">隨機部署</button>
+        </div>
+      </div>
       <p class="muted">先從艦隊清單選擇船隻，再點擊棋盤放置。</p>
       <div class="setup-layout">
         <div>
@@ -159,6 +183,7 @@
         <aside class="setup-sidebar" aria-label="部署項目">
           <section class="fleet-panel" aria-labelledby="fleetPanelTitle">
             <h3 id="fleetPanelTitle">艦隊</h3>
+            <button id="clearSetupBtn" type="button" class="ghost-btn">清空部署</button>
             <div id="shipList"></div>
             <button id="rotateBtn" type="button" aria-label="旋轉船隻 90 度">旋轉 90°</button>
           </section>
@@ -234,6 +259,6 @@
   </main>
 </div>
 <script src="/static/attack-effects.js?v=1"></script>
-<script src="/static/game.js?v=guided-missile-2"></script>
+<script src="/static/game.js?v=animation-main-sync-1"></script>
 </body>
 </html>
