@@ -40,7 +40,7 @@ const SHIP_TYPES = [
 const BOARD_SIZE = 10;
 
 const LINEUPS = [
-  { id: "tidewatch", name: "潮汐守望隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
+  { id: "tidewatch", name: "星際遠征隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
   { id: "dawn", name: "晨港出航隊", characters: ["顧凌舟", "蘇青禾", "沈朝雨", "白雲程"] },
   { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
 ];
@@ -59,15 +59,15 @@ const CHARACTER_NAMES = {
 
 const CREW_ART = {
   tidewatch: {
-    ships: "/static/images/ships/tidewatch-ships-v2.png",
+    ships: "/static/images/ships/tidewatch-ships-v3.png",
     portraits: "/static/images/ships/tidewatch-portraits-v4.png"
   },
   dawn: {
-    ships: "/static/images/ships/dawn-ships-v2.png",
+    ships: "/static/images/ships/dawn-ships-v3.png",
     portraits: "/static/images/ships/dawn-portraits-v3.png"
   },
   blacktide: {
-    ships: "/static/images/ships/blacktide-ships-v3.png",
+    ships: "/static/images/ships/blacktide-ships-v4.png",
     portraits: "/static/images/ships/blacktide-portraits-v4.png"
   }
 };
