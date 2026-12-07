@@ -40,7 +40,7 @@ const SHIP_TYPES = [
 const BOARD_SIZE = 10;
 
 const LINEUPS = [
-  { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶龍", "奶蛙"] },
+  { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶雞", "奶蛙"] },
   { id: "tidewatch", name: "星際遠征隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
   { id: "dawn", name: "晨港出航隊", characters: ["顧凌舟", "蘇青禾", "沈朝雨", "白雲程"] },
   { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
@@ -50,7 +50,7 @@ const CHARACTER_NAMES = {
   nailong: {
     destroyer: "奶蛋",
     radar: "奶蛇",
-    shield: "奶龍",
+    shield: "奶雞",
     missile: "奶蛙"
   },
   tidewatch: {
