@@ -2983,3 +2983,12 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
     min-height: 44px;
   }
 }
+
+
+/* Keyboard focus visibility */
+button:focus-visible,
+input:focus-visible,
+.menu-choice:focus-visible {
+  outline: 3px solid rgba(255, 216, 128, .95);
+  outline-offset: 3px;
+}
