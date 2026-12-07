@@ -74,7 +74,7 @@ const CHARACTER_NAMES = {
 const CREW_ART = {
   tidewatch: {
     ships: "/static/images/ships/tidewatch-ships-v2.png",
-    portraits: "/static/images/ships/tidewatch-portraits-v3.png"
+    portraits: "/static/images/ships/tidewatch-portraits-v4.png"
   },
   dawn: {
     ships: "/static/images/ships/dawn-ships-v2.png",
