@@ -3008,3 +3008,14 @@ input:focus-visible,
 .waiting-room-card:not(.hidden) {
   animation: waiting-room-breathe 2.8s ease-in-out infinite;
 }
+
+
+#joinRoomBtn:disabled {
+  opacity: .38;
+  filter: saturate(.45);
+  cursor: not-allowed;
+}
+
+#joinRoomBtn:not(:disabled) {
+  box-shadow: 0 0 0 1px rgba(255,255,255,.04);
+}
