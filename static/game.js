@@ -193,54 +193,80 @@ function normalizeLineup(lineup) {
 }
 
 let selectedLineup = "tidewatch";
+let lineupConfirmed = false;
+let lineupSubmitting = false;
+let opponentLineupConfirmed = false;
+
+const confirmLineupBtn = document.getElementById("confirmLineupBtn");
 
 function renderLineupPicker() {
-  document.body.dataset.lineup = selectedLineup;
-  let options = document.getElementById("lineupOptions");
-  if (!options) {
-    const screen = document.getElementById("setupScreen");
-    if (screen) {
-      const picker = document.createElement("div");
-      picker.className = "lineup-picker";
-      picker.innerHTML = '<h3>選擇你的陣容</h3><div id="lineupOptions" class="lineup-options"></div><p id="lineupStatus" aria-live="polite"></p>';
-      screen.querySelector(".setup-layout")?.before(picker);
-      options = document.getElementById("lineupOptions");
+  const options = document.getElementById("lineupOptions");
+  if (!options.childElementCount) {
+    for (const lineup of LINEUPS) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "lineup-option";
+      button.dataset.fleet = lineup.id;
+
+      const ship = document.createElement("img");
+      ship.className = "lineup-card-ship";
+      ship.src = lineup.id === "nailong"
+        ? getNailongAsset("shield", "sprite")
+        : CREW_COMPOSITE_SHIPS[lineup.id].destroyer.src;
+      ship.alt = "";
+
+      const title = document.createElement("strong");
+      title.textContent = lineup.name;
+      const detail = document.createElement("span");
+      detail.textContent = lineup.characters.join(" ／ ");
+      const copy = document.createElement("span");
+      copy.className = "lineup-card-copy";
+      copy.append(title, detail);
+      button.append(ship, copy);
+      button.onclick = () => {
+        selectedLineup = lineup.id;
+        renderLineupPicker();
+      };
+      options.append(button);
     }
   }
-  if (!options) return;
-  options.replaceChildren();
-  LINEUPS.forEach(lineup => {
-    const button = document.createElement("button");
-    button.type = "button";
-    button.className = "lineup-option";
-    button.setAttribute("aria-pressed", String(lineup.id === selectedLineup));
-    button.disabled = lineup.unavailable || setupLocked;
-    const title = document.createElement("strong");
-    title.textContent = lineup.name;
-    const detail = document.createElement("span");
-    detail.textContent = lineup.unavailable ? "即將推出" : lineup.characters.join(" ／ ");
-    button.append(title, detail);
-    button.onclick = () => {
-      selectedLineup = lineup.id;
-      selectedSetupShip = null;
-      selectedPlacementShipId = null;
-      SHIP_TYPES.forEach(ship => {
-        ship.sprite = lineup.id === "nailong"
-          ? getNailongAsset(ship.id, "sprite")
-          : "/static/images/ships/character-ship-sprites.png";
 
-        ship.logo = lineup.id === "nailong"
-          ? getNailongAsset(ship.id, "logo")
-          : "/static/images/ships/character-line-logos.png";
-      });
-      renderSetup();
-    };
-    options.append(button);
-  });
-  document.getElementById("lineupStatus").textContent = setupLocked
-    ? "陣容已套用，部署期間固定使用此陣容。"
-    : `目前陣容：${LINEUPS.find(item => item.id === selectedLineup).name}`;
+  const locked = lineupConfirmed || lineupSubmitting;
+  for (const button of options.children) {
+    button.setAttribute("aria-pressed", String(button.dataset.fleet === selectedLineup));
+    button.disabled = locked;
+  }
+  confirmLineupBtn.disabled = locked;
+  confirmLineupBtn.textContent = lineupConfirmed ? "已確認艦隊" : "確認艦隊";
+  document.getElementById("lineupStatus").textContent = lineupSubmitting
+    ? "正在確認艦隊…"
+    : lineupConfirmed
+      ? "已確認，等待對手選擇艦隊。"
+      : opponentLineupConfirmed
+        ? "對手已確認艦隊。"
+        : "選好後，按下確認艦隊。";
 }
+
+function showLineupSelection(state = null) {
+  const entering = currentScreenName !== "lineup";
+  if (entering || state?.own_lineup_confirmed) {
+    selectedLineup = normalizeLineup(state?.own_lineup);
+  }
+  lineupConfirmed = state?.own_lineup_confirmed === true;
+  opponentLineupConfirmed = state?.opponent_lineup_confirmed === true;
+  if (entering || lineupConfirmed) lineupSubmitting = false;
+  document.getElementById("lineupRoomCode").textContent = roomCode;
+  document.getElementById("lineupPlayerLabel").textContent = `玩家 ${playerIndex + 1}`;
+  if (entering) showScreen("lineup");
+  renderLineupPicker();
+}
+
+confirmLineupBtn.onclick = () => {
+  if (lineupConfirmed || lineupSubmitting) return;
+  if (!send("confirm_lineup", { room_code: roomCode, player_id: playerId, lineup: selectedLineup })) return;
+  lineupSubmitting = true;
+  renderLineupPicker();
+};
 
 
 // ======================================================
@@ -303,6 +329,9 @@ const screens = {
 
   waiting:
     document.getElementById("waitingScreen"),
+
+  lineup:
+    document.getElementById("lineupScreen"),
 
   setup:
     document.getElementById("setupScreen"),
@@ -393,6 +422,8 @@ function getBgmVolume(baseVolume) {
 
 function targetBgmForScreen(name) {
   return (
+    name === "lineup"
+    ||
     name === "setup"
     ||
     name === "battle"
@@ -508,6 +539,8 @@ async function unlockBgm() {
 
   gameBgm.volume =
     (
+      currentScreenName === "lineup"
+      ||
       currentScreenName === "setup"
       ||
       currentScreenName === "battle"
@@ -1454,7 +1487,7 @@ function handleMessage(msg) {
       msg.player_index;
 
 
-    beginSetup(msg.own_reefs);
+    showLineupSelection();
 
     return;
   }
@@ -1469,7 +1502,7 @@ function handleMessage(msg) {
     "opponent_joined"
   ) {
 
-    beginSetup(msg.own_reefs);
+    showLineupSelection();
 
     return;
   }
@@ -1524,11 +1557,10 @@ function handleMessage(msg) {
       ===
       "setup"
     ) {
-      beginSetup(latestState.own_reefs);
-      selectedLineup = normalizeLineup(latestState.own_lineup || selectedLineup);
-      setupShips = latestState.own_ships || [];
-      setupLocked = latestState.own_ready === true;
-      renderSetup();
+      if (currentScreenName !== "setup" || latestState.own_ready) beginSetup(latestState);
+    } else if (latestState.phase === "lineup") {
+      lineupSubmitting = false;
+      showLineupSelection(latestState);
     }
 
 
@@ -1618,6 +1650,11 @@ function handleMessage(msg) {
     latestState =
       msg.state;
 
+    if (latestState.phase === "lineup") {
+      showLineupSelection(latestState);
+      return;
+    }
+
 
     if (
       msg.state.phase
@@ -1625,6 +1662,7 @@ function handleMessage(msg) {
       "setup"
     ) {
 
+      if (currentScreenName !== "setup") beginSetup(latestState);
       const status =
         document.getElementById(
           "setupStatus"
@@ -1681,6 +1719,13 @@ function handleMessage(msg) {
     msg.type ===
     "error"
   ) {
+
+    if (currentScreenName === "lineup" && lineupSubmitting) {
+      lineupSubmitting = false;
+      renderLineupPicker();
+      document.getElementById("lineupStatus").textContent = msg.message;
+      return;
+    }
 
     alert(
       msg.message
@@ -1776,9 +1821,12 @@ if (copyRoomCodeBtn) {
 // 開始部署
 // ======================================================
 
-function beginSetup(reefs = []) {
-  setupReefs = reefs;
-  setupReefCells = new Set(reefs.flatMap(reef => reef.cells));
+function beginSetup(state) {
+  setupReefs = state.own_reefs;
+  setupReefCells = new Set(setupReefs.flatMap(reef => reef.cells));
+  selectedLineup = normalizeLineup(state.own_lineup);
+  document.body.dataset.lineup = selectedLineup;
+  document.getElementById("setupLineupName").textContent = LINEUPS.find(lineup => lineup.id === selectedLineup).name;
 
   showScreen(
     "setup"
@@ -1811,11 +1859,11 @@ function beginSetup(reefs = []) {
   }
 
 
-  setupShips = [];
+  setupShips = state.own_ships || [];
 
-  setupShipIndex = 0;
+  setupShipIndex = setupShips.length;
 
-  setupLocked = false;
+  setupLocked = state.own_ready === true;
 
   selectedSetupShip = null;
 
@@ -2470,7 +2518,6 @@ function applySetupFormation(formation) {
 // ======================================================
 
 function renderSetup() {
-  renderLineupPicker();
   const clearSetupBtn = document.getElementById("clearSetupBtn");
   if (clearSetupBtn) {
     clearSetupBtn.disabled = setupLocked || setupShips.length === 0;
@@ -3410,8 +3457,7 @@ if (confirmSetupBtn) {
               playerId,
 
             ships:
-              setupShips,
-            lineup: selectedLineup
+              setupShips
           }
         );
 

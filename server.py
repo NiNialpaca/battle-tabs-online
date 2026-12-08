@@ -148,6 +148,7 @@ def make_player(ws, *, avoid_reef_cells=None):
         "ready": False,
         "ships": [],
         "lineup": "tidewatch",
+        "lineup_confirmed": False,
         "attacks_received": {},
         "radar_numbers": {},
         "shield_active": False,
@@ -451,7 +452,6 @@ def public_state(
     phase = room["phase"]
 
     state = {
-        "own_reefs": me["reefs"],
         "phase":
             phase,
 
@@ -474,6 +474,13 @@ def public_state(
                 )
             )
     }
+
+    if phase == "lineup":
+        state["own_lineup_confirmed"] = me["lineup_confirmed"]
+        state["opponent_lineup_confirmed"] = room["players"][1 - viewer_index]["lineup_confirmed"]
+
+    if phase in ("setup", "battle", "finished"):
+        state["own_reefs"] = me["reefs"]
 
     if phase == "setup" and me["ready"]:
         state["own_ships"] = [
@@ -1117,7 +1124,7 @@ async def websocket_endpoint(
 
                 room[
                     "phase"
-                ] = "setup"
+                ] = "lineup"
 
                 current_room = code
 
@@ -1130,8 +1137,6 @@ async def websocket_endpoint(
                 await ws.send_json({
                     "type":
                         "joined_room",
-
-                    "own_reefs": player["reefs"],
 
                     "room_code":
                         code,
@@ -1159,7 +1164,6 @@ async def websocket_endpoint(
                         ].send_json({
                             "type":
                                 "opponent_joined",
-                            "own_reefs": player1["reefs"],
                         })
 
                     except Exception:
@@ -1224,17 +1228,27 @@ async def websocket_endpoint(
             # 部署
             # =================================================
 
+            if msg_type == "confirm_lineup":
+                if room["phase"] != "lineup" or player["lineup_confirmed"]:
+                    continue
+
+                lineup = msg.get("lineup")
+                if not isinstance(lineup, str) or lineup not in LINEUPS:
+                    await ws.send_json({"type": "error", "message": "陣容不存在。"})
+                    continue
+
+                player["lineup"] = lineup
+                player["lineup_confirmed"] = True
+                if all(p["lineup_confirmed"] for p in room["players"]):
+                    room["phase"] = "setup"
+
+                await broadcast_state(room)
+                continue
+
+
             if msg_type == "submit_setup":
 
                 if room["phase"] != "setup" or player["ready"]:
-                    continue
-
-                lineup = msg.get("lineup", "tidewatch")
-                if not isinstance(lineup, str) or lineup not in LINEUPS:
-                    await ws.send_json({
-                        "type": "error",
-                        "message": "陣容不存在。"
-                    })
                     continue
 
                 ships = msg.get(
@@ -1259,8 +1273,6 @@ async def websocket_endpoint(
                 ] = hydrate_ships(
                     ships
                 )
-
-                player["lineup"] = lineup
 
                 player[
                     "ready"

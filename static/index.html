@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=rotating-reefs-1" />
+  <link rel="stylesheet" href="/static/style.css?v=lineup-screen-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -127,7 +127,7 @@
               <h2>遊戲說明</h2>
             </div>
             <div class="how-to-list">
-              <p><strong>① 部署：</strong>選擇陣容，拖曳並旋轉四艘船。</p>
+              <p><strong>① 選艦隊與部署：</strong>雙方確認艦隊後，拖曳並旋轉四艘船。</p>
               <p><strong>② 開火：</strong>輪到你時點擊敵方海域進行攻擊。</p>
               <p><strong>③ 技能：</strong>Destroyer、Radar、Shield、Missile 各有特殊能力。</p>
               <p><strong>④ 勝利：</strong>先擊沉對手全部戰艦的人獲勝。</p>
@@ -143,12 +143,25 @@
     <section id="waitingScreen" class="panel hidden center-panel waiting-room-card">
       <span class="menu-eyebrow">WAITING ROOM</span>
       <h2>等待對手加入</h2>
-      <p class="muted">把這個房號傳給朋友，對方加入後會自動進入部署。</p>
+      <p class="muted">把這個房號傳給朋友，對方加入後，雙方就可以選擇艦隊。</p>
       <div class="waiting-code-row">
         <div id="roomCodeDisplay" class="room-code">----</div>
         <button id="copyRoomCodeBtn" class="copy-code-btn" type="button">複製房號</button>
       </div>
       <p id="copyRoomCodeStatus" class="copy-status" aria-live="polite"></p>
+    </section>
+
+    <section id="lineupScreen" class="panel hidden" aria-labelledby="lineupHeading">
+      <div class="lineup-room">房間 <span id="lineupRoomCode"></span> ｜ <span id="lineupPlayerLabel"></span></div>
+      <header class="lineup-heading">
+        <h2 id="lineupHeading">選擇艦隊</h2>
+        <p class="muted">雙方都確認艦隊後，即可進入部署。</p>
+      </header>
+      <div id="lineupOptions" class="lineup-options" aria-label="可選艦隊"></div>
+      <div class="lineup-footer">
+        <p id="lineupStatus" aria-live="polite"></p>
+        <button id="confirmLineupBtn" class="primary-btn" type="button">確認艦隊</button>
+      </div>
     </section>
 
     <section id="setupScreen" class="panel hidden">
@@ -158,12 +171,6 @@
       <div class="setup-bg-glow" aria-hidden="true"></div>
       <div class="room-strip">房間 <span id="roomCodeTop"></span> ｜ <span id="playerLabel"></span></div>
       <h2>部署艦隊</h2>
-      <div class="lineup-picker" aria-label="選擇主題陣容">
-        <h3>選擇你的陣容</h3>
-        <p class="muted">每組包含四艘船，佔用 2／3／3／4 格。開始擺船前可自由切換。</p>
-        <div id="lineupOptions" class="lineup-options"></div>
-        <p id="lineupStatus" aria-live="polite"></p>
-      </div>
       <div class="formation-picker" aria-label="選擇預設陣型">
         <h3>快速部署陣型</h3>
         <p class="muted">一鍵安排四艘船，套用後仍可拖曳或旋轉微調。</p>
@@ -181,7 +188,7 @@
           <div id="setupBoard" class="board"></div>
         </div>
         <aside class="fleet-panel">
-          <h3>艦隊</h3>
+          <h3 id="setupLineupName">艦隊</h3>
           <button id="clearSetupBtn" type="button" class="ghost-btn">清空部署</button>
           <div id="shipList"></div>
           <button id="rotateBtn" type="button" aria-label="旋轉船隻 90 度">旋轉 90°</button>
@@ -238,6 +245,6 @@
     </section>
   </main>
 </div>
-<script src="/static/game.js?v=rotating-reefs-1"></script>
+<script src="/static/game.js?v=lineup-screen-1"></script>
 </body>
 </html>
