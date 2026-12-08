@@ -2611,6 +2611,51 @@ body[data-lineup="chiikawa"] #battleScreen {
 
 #battleScreen .battle-board-panel {
   min-width: 0;
+  position: relative;
+}
+
+.attack-effect {
+  position: absolute;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.attack-projectile {
+  position: absolute;
+  top: -80%;
+  left: 32%;
+  width: 36%;
+  height: 130%;
+  transform-origin: 50% 100%;
+  animation: attack-flight var(--attack-flight) linear var(--attack-delay) both;
+}
+
+.attack-projectile::before {
+  content: "";
+  position: absolute;
+  inset: -24% 19% 42%;
+  border-radius: 55% 55% 38% 38% / 79% 79% 21% 21%;
+  background: linear-gradient(180deg, transparent, #b6daea52 32%, #e9f6ffd9 65%, #ffbd52 88%, #fff9df);
+  filter: drop-shadow(0 0 3px #daf5ff);
+}
+
+.attack-projectile::after {
+  content: "";
+  position: absolute;
+  inset: 43% 0 0;
+  clip-path: polygon(0 0, 28% 12%, 72% 12%, 100% 0, 76% 31%, 72% 68%, 64% 84%, 50% 100%, 36% 84%, 28% 68%, 24% 31%);
+  background:
+    linear-gradient(180deg, #5a9fb5 0 17%, transparent 18% 51%, #ee7558 52% 62%, transparent 63%),
+    linear-gradient(90deg, #8ca9b6, #fff 46%, #e3f4f9 64%, #89acbd);
+}
+
+@keyframes attack-flight {
+  0% { opacity: 0; transform: translate(380%, -61%) rotate(82deg) scale(.86); }
+  15% { opacity: 1; }
+  38% { transform: translate(235%, -54%) rotate(80deg) scale(.94); }
+  68% { transform: translate(110%, -36%) rotate(56deg) scale(1); }
+  88% { opacity: 1; }
+  100% { opacity: 0; transform: translate(0, 0) rotate(34deg) scale(1); }
 }
 
 #battleScreen .battle-board-panel .board {

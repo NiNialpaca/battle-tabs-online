@@ -1647,6 +1647,7 @@ function handleMessage(msg) {
     "state"
   ) {
 
+    const previousState = latestState;
     latestState =
       msg.state;
 
@@ -1692,6 +1693,7 @@ function handleMessage(msg) {
       );
 
       renderBattle();
+      animateNewAttacks(previousState, latestState);
     }
 
 
@@ -1701,9 +1703,19 @@ function handleMessage(msg) {
       "finished"
     ) {
 
-      showResultOverlay(
-        msg.state.you_won
-      );
+      if (previousState?.phase === "battle") {
+        renderBattle();
+        animateNewAttacks(previousState, latestState);
+      }
+      const finishedState = latestState;
+      const delay = battleEffectsUntil - performance.now();
+      if (delay > 0) {
+        window.setTimeout(() => {
+          if (latestState === finishedState) showResultOverlay(finishedState.you_won);
+        }, delay);
+      } else {
+        showResultOverlay(finishedState.you_won);
+      }
     }
 
 
@@ -4056,6 +4068,11 @@ function renderSkills(state) {
 // ======================================================
 
 const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
+// The impact in fire.mp3 starts about two seconds after launch.
+const ATTACK_FLIGHT_MS = 2000;
+const ATTACK_STAGGER_MS = 120;
+const attackMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+let battleEffectsUntil = 0;
 
 function playFireSound(volume = 0.72) {
   const audio = new Audio(FIRE_AUDIO_SRC);
@@ -4068,17 +4085,51 @@ function playFireSound(volume = 0.72) {
   });
 }
 
-function playFireBurst(count = 1, interval = 140) {
-  for (let i = 0; i < count; i++) {
-    setTimeout(() => {
-      const volume =
-        Math.min(
-          0.58 + i * 0.085,
-          0.95
-        );
+function animateNewAttacks(previousState, state) {
+  if (previousState?.phase !== "battle") return;
 
-      playFireSound(volume);
-    }, i * interval);
+  // Only animate newly resolved shots, including targets redirected by shields.
+  for (const [boardId, field, outgoing] of [
+    ["enemyBoard", "enemy_attacks", true],
+    ["ownBoard", "own_attacks", false]
+  ]) {
+    const newTargets = Object.keys(state[field]).filter(cell => !previousState[field][cell]);
+    if (!newTargets.length) continue;
+
+    const board = document.getElementById(boardId);
+    const panel = board.parentElement;
+    const bounds = panel.getBoundingClientRect();
+    newTargets.forEach((target, index) => {
+      const delay = index * ATTACK_STAGGER_MS;
+      const playLaunch = () => playFireSound(Math.min(0.58 + index * 0.085, 0.95));
+      if (attackMotion.matches) {
+        if (outgoing) window.setTimeout(playLaunch, delay);
+        return;
+      }
+
+      const [row, col] = target.split(",");
+      const cell = board.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+      if (!cell) return;
+
+      const rect = cell.getBoundingClientRect();
+      const effect = document.createElement("span");
+      effect.className = "attack-effect";
+      effect.setAttribute("aria-hidden", "true");
+      effect.style.left = `${rect.left - bounds.left - panel.clientLeft}px`;
+      effect.style.top = `${rect.top - bounds.top - panel.clientTop}px`;
+      effect.style.width = `${rect.width}px`;
+      effect.style.height = `${rect.height}px`;
+      effect.style.setProperty("--attack-flight", `${ATTACK_FLIGHT_MS}ms`);
+      effect.style.setProperty("--attack-delay", `${delay}ms`);
+
+      const missile = document.createElement("span");
+      missile.className = "attack-projectile";
+      if (outgoing) missile.addEventListener("animationstart", playLaunch, { once: true });
+      effect.append(missile);
+      panel.append(effect);
+      window.setTimeout(() => effect.remove(), delay + ATTACK_FLIGHT_MS);
+      battleEffectsUntil = Math.max(battleEffectsUntil, performance.now() + delay + ATTACK_FLIGHT_MS);
+    });
   }
 }
 
@@ -4141,31 +4192,7 @@ function onEnemyClick(
       );
 
 
-    if (sent) {
-
-      if (
-        skillToUse === "destroyer"
-        ||
-        skillToUse === "missile"
-      ) {
-
-        playFireBurst(
-          5,
-          skillToUse === "missile"
-            ? 120
-            : 150
-        );
-
-      } else if (
-        skillToUse === "radar"
-      ) {
-
-        playFireBurst(1);
-      }
-
-      selectedSkill =
-        null;
-    }
+    if (sent) selectedSkill = null;
 
 
     return;
@@ -4173,8 +4200,7 @@ function onEnemyClick(
 
 
   // 普攻
-  const sent =
-    send(
+  send(
       "attack",
       {
         room_code:
@@ -4188,9 +4214,6 @@ function onEnemyClick(
       }
     );
 
-  if (sent) {
-    playFireBurst(1);
-  }
 }
 
 
