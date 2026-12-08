@@ -1454,7 +1454,7 @@ function handleMessage(msg) {
       msg.player_index;
 
 
-    beginSetup(msg.reefs);
+    beginSetup(msg.own_reefs);
 
     return;
   }
@@ -1469,7 +1469,7 @@ function handleMessage(msg) {
     "opponent_joined"
   ) {
 
-    beginSetup(msg.reefs);
+    beginSetup(msg.own_reefs);
 
     return;
   }
@@ -1524,7 +1524,7 @@ function handleMessage(msg) {
       ===
       "setup"
     ) {
-      beginSetup(latestState.reefs);
+      beginSetup(latestState.own_reefs);
       selectedLineup = normalizeLineup(latestState.own_lineup || selectedLineup);
       setupShips = latestState.own_ships || [];
       setupLocked = latestState.own_ready === true;
@@ -3783,8 +3783,8 @@ function renderBattle() {
   }
 
 
-  renderReefs(ownBoard, state.reefs, state.own_attacks);
-  renderReefs(enemyBoard, state.reefs, state.enemy_attacks);
+  renderReefs(ownBoard, state.own_reefs, state.own_attacks);
+  renderReefs(enemyBoard, state.enemy_reefs, state.enemy_attacks);
 
   renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], normalizeLineup(state.enemy_lineup));
 
