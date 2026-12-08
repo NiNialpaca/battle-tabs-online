@@ -4071,6 +4071,7 @@ const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
 // The impact in fire.mp3 starts about two seconds after launch.
 const ATTACK_FLIGHT_MS = 2000;
 const ATTACK_STAGGER_MS = 120;
+const WATER_SPLASH_MS = 650;
 const attackMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let battleEffectsUntil = 0;
 
@@ -4125,10 +4126,22 @@ function animateNewAttacks(previousState, state) {
       const missile = document.createElement("span");
       missile.className = "attack-projectile";
       if (outgoing) missile.addEventListener("animationstart", playLaunch, { once: true });
+      const landsInWater = state[field][target] === "miss";
+      const effectDuration = delay + ATTACK_FLIGHT_MS + (landsInWater ? WATER_SPLASH_MS : 0);
+      if (landsInWater) {
+        missile.addEventListener("animationend", () => {
+          const splash = document.createElement("canvas");
+          splash.className = "attack-water-splash";
+          splash.width = 540;
+          splash.height = 380;
+          effect.append(splash);
+          playWaterSplash(splash, WATER_SPLASH_MS, () => effect.remove());
+        }, { once: true });
+      }
       effect.append(missile);
       panel.append(effect);
-      window.setTimeout(() => effect.remove(), delay + ATTACK_FLIGHT_MS);
-      battleEffectsUntil = Math.max(battleEffectsUntil, performance.now() + delay + ATTACK_FLIGHT_MS);
+      window.setTimeout(() => effect.remove(), effectDuration + 100);
+      battleEffectsUntil = Math.max(battleEffectsUntil, performance.now() + effectDuration);
     });
   }
 }
