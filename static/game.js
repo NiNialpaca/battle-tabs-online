@@ -2529,21 +2529,34 @@ function applySetupFormation(formation) {
 // 部署畫面
 // ======================================================
 
+const clearSetupBtn = document.getElementById("clearSetupBtn");
+const clearSetupDialog = document.getElementById("clearSetupDialog");
+
+clearSetupBtn?.addEventListener("click", () => {
+  if (clearSetupBtn.disabled) return;
+  clearSetupDialog.returnValue = "";
+  clearSetupDialog.showModal();
+});
+
+clearSetupDialog?.addEventListener("close", () => {
+  if (clearSetupDialog.returnValue !== "clear" || setupLocked || !setupShips.length) return;
+
+  setupShips = [];
+  selectedSetupShip = null;
+  selectedPlacementShipId = null;
+  setupShipIndex = 0;
+  draggingShipIndex = null;
+  dragOffsetRow = 0;
+  dragOffsetCol = 0;
+  direction = 0;
+  document.body.classList.remove("dragging-ship");
+  updateDirectionButtons();
+  renderSetup();
+  document.querySelector("#setupBoard .cell")?.focus({ preventScroll: true });
+});
+
 function renderSetup() {
-  const clearSetupBtn = document.getElementById("clearSetupBtn");
-  if (clearSetupBtn) {
-    clearSetupBtn.disabled = setupLocked || setupShips.length === 0;
-    clearSetupBtn.onclick = () => {
-      if (setupLocked) return;
-      setupShips = [];
-      selectedSetupShip = null;
-      selectedPlacementShipId = null;
-      setupShipIndex = 0;
-      direction = 0;
-      updateDirectionButtons();
-      renderSetup();
-    };
-  }
+  if (clearSetupBtn) clearSetupBtn.disabled = setupLocked || setupShips.length === 0;
   document.querySelectorAll("[data-formation]").forEach(button => {
     button.disabled = setupLocked || setupShips.length > 0;
     button.title = setupShips.length > 0 ? "清空目前部署後即可套用陣型" : "一鍵套用此陣型";

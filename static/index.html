@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=clear-setup-button-1" />
+  <link rel="stylesheet" href="/static/style.css?v=clear-setup-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -186,7 +186,7 @@
         <div>
           <div class="setup-board-header">
             <div class="board-title">你的戰場</div>
-            <button id="clearSetupBtn" class="clear-setup-btn" type="button" disabled>清空部署</button>
+            <button id="clearSetupBtn" class="clear-setup-btn" type="button" aria-haspopup="dialog" disabled>清空部署</button>
           </div>
           <div id="setupBoard" class="board"></div>
         </div>
@@ -198,6 +198,16 @@
           <p id="setupStatus" class="muted"></p>
         </aside>
       </div>
+      <dialog id="clearSetupDialog" class="clear-setup-dialog" aria-labelledby="clearSetupHeading" aria-describedby="clearSetupDescription">
+        <form method="dialog">
+          <h3 id="clearSetupHeading">要清空部署嗎？</h3>
+          <p id="clearSetupDescription">已放置的船隻會全部收回，礁岩會留在原位。</p>
+          <div class="clear-setup-dialog-actions">
+            <button class="secondary-btn" value="cancel" autofocus>返回部署</button>
+            <button class="clear-setup-btn clear-setup-btn--confirm" value="clear">確認清空</button>
+          </div>
+        </form>
+      </dialog>
     </section>
 
     <section id="battleScreen" class="hidden">
@@ -248,6 +258,6 @@
   </main>
 </div>
 <script src="/static/attack-impact.js?v=ship-impact-1"></script>
-<script src="/static/game.js?v=ship-impact-1"></script>
+<script src="/static/game.js?v=clear-setup-1"></script>
 </body>
 </html>

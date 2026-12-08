@@ -1908,6 +1908,49 @@ main {
   background: #472a3a;
 }
 
+.clear-setup-dialog {
+  box-sizing: border-box;
+  width: min(400px, calc(100% - 32px));
+  padding: 24px;
+  border: 1px solid #8fb4d36b;
+  border-radius: 18px;
+  background: #10243a;
+  color: #eef7ff;
+  box-shadow: 0 20px 64px #030a15aa;
+}
+
+.clear-setup-dialog::backdrop {
+  background: #030d1abb;
+}
+
+.clear-setup-dialog h3 {
+  margin: 0 0 8px;
+}
+
+.clear-setup-dialog p {
+  margin: 0;
+  color: #c1d4e7;
+  line-height: 1.6;
+}
+
+.clear-setup-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 20px;
+}
+
+.clear-setup-btn--confirm {
+  background: #ffb29e;
+  color: #361822;
+  font-weight: 700;
+}
+
+.clear-setup-btn--confirm:hover:not(:disabled) {
+  background: #ffc4b5;
+}
+
 /* Keep decorations close to the board instead of pushing the fleet away. */
 body[data-lineup] #setupBoard::before {
   right: calc(100% + 8px);
