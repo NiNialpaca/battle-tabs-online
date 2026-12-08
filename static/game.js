@@ -4072,6 +4072,7 @@ const FIRE_AUDIO_SRC = "/static/audio/fire.mp3";
 const ATTACK_FLIGHT_MS = 2000;
 const ATTACK_STAGGER_MS = 120;
 const WATER_SPLASH_MS = 650;
+const SHIP_HIT_MS = 850;
 const attackMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 let battleEffectsUntil = 0;
 
@@ -4126,16 +4127,18 @@ function animateNewAttacks(previousState, state) {
       const missile = document.createElement("span");
       missile.className = "attack-projectile";
       if (outgoing) missile.addEventListener("animationstart", playLaunch, { once: true });
-      const landsInWater = state[field][target] === "miss";
-      const effectDuration = delay + ATTACK_FLIGHT_MS + (landsInWater ? WATER_SPLASH_MS : 0);
-      if (landsInWater) {
+      const outcome = state[field][target];
+      const impactDuration = { hit: SHIP_HIT_MS, miss: WATER_SPLASH_MS }[outcome] ?? 0;
+      const effectDuration = delay + ATTACK_FLIGHT_MS + impactDuration;
+      if (impactDuration) {
         missile.addEventListener("animationend", () => {
-          const splash = document.createElement("canvas");
-          splash.className = "attack-water-splash";
-          splash.width = 540;
-          splash.height = 380;
-          effect.append(splash);
-          playWaterSplash(splash, WATER_SPLASH_MS, () => effect.remove());
+          const impact = document.createElement("canvas");
+          impact.className = "attack-impact";
+          impact.dataset.outcome = outcome;
+          impact.width = 540;
+          impact.height = 380;
+          effect.append(impact);
+          playAttackImpact(impact, outcome, impactDuration, () => effect.remove());
         }, { once: true });
       }
       effect.append(missile);

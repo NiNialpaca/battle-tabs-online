@@ -2658,7 +2658,7 @@ body[data-lineup="chiikawa"] #battleScreen {
   100% { opacity: 0; transform: translate(0, 0) rotate(34deg) scale(1); }
 }
 
-.attack-water-splash {
+.attack-impact {
   position: absolute;
   top: 50%;
   left: 50%;

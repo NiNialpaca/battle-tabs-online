@@ -1,4 +1,4 @@
-const playWaterSplash = (() => {
+const playAttackImpact = (() => {
   const burstPoints = Array.from({ length: 24 }, (_, i) => ({
     angle: i * Math.PI * 2 / 24 + (i % 3 - 1) * .08,
     speed: 96 + i * 47 % 128,
@@ -48,6 +48,37 @@ const playWaterSplash = (() => {
     ctx.globalAlpha = 1;
   }
 
+  function flameColumn(ctx, t) {
+    const { x, y } = origin;
+    const height = 150 * Math.sin(Math.PI * t ** .53);
+    const base = 10 + 27 * Math.sin(t * Math.PI);
+    const flame = ctx.createLinearGradient(x, y, x, y - Math.max(1, height));
+    flame.addColorStop(0, "#fff2ae");
+    flame.addColorStop(.25, "#ffb833");
+    flame.addColorStop(.67, "#ff631f");
+    flame.addColorStop(1, "#ff361800");
+    ctx.globalAlpha = clamp(1 - t * .9);
+    ctx.fillStyle = flame;
+    ctx.beginPath();
+    ctx.moveTo(x - base, y + 8);
+    ctx.bezierCurveTo(x - base * 1.05, y - height * .31, x - base * .26, y - height * .55, x - base * .16, y - height);
+    ctx.quadraticCurveTo(x + base * .39, y - height * .67, x + base * .29, y - height * .46);
+    ctx.quadraticCurveTo(x + base * .91, y - height * .48, x + base, y + 8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalAlpha = 1;
+
+    for (let i = 0; i < 4; i++) {
+      glow(ctx, x + (i - 1.5) * 12 + t * 23, y - 55 - t * 112 - i * 14, 12 + i * 5 + t * 26,
+        "#8f5537", "#614241", clamp((t - .24) * 2) * (1 - t) * .77);
+    }
+    glow(ctx, x, y + 6, 35 + 49 * t, "#fff7cb", "#ff972e", clamp(1 - 2.1 * t));
+    ctx.globalAlpha = (1 - t) * .76;
+    ring(ctx, x, y + 12, 14 + t * 99, "#ff9851", 4, .36);
+    ctx.globalAlpha = 1;
+    sparks(ctx, t, "#ffab4d", 12, -35);
+  }
+
   function splash(ctx, t) {
     const { x, y } = origin;
     for (const delay of [0, .15, .28]) {
@@ -77,13 +108,14 @@ const playWaterSplash = (() => {
     sparks(ctx, t, "#9ff4ff", 15, 120);
   }
 
-  return (canvas, duration, onComplete) => {
+  return (canvas, outcome, duration, onComplete) => {
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       onComplete();
       return;
     }
 
+    const paint = outcome === "hit" ? flameColumn : splash;
     let start;
     requestAnimationFrame(function draw(now) {
       if (!canvas.isConnected) return;
@@ -94,7 +126,7 @@ const playWaterSplash = (() => {
         onComplete();
         return;
       }
-      splash(ctx, progress);
+      paint(ctx, progress);
       requestAnimationFrame(draw);
     });
   };
