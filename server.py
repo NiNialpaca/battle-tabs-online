@@ -103,11 +103,20 @@ def make_code():
             return code
 
 
+def rotate_reef_offsets(offsets, rotation):
+    for _ in range(rotation // 90):
+        last_row = max(row for row, _ in offsets)
+        offsets = tuple((col, last_row - row) for row, col in offsets)
+    return offsets
+
+
 def make_reefs(avoid_reef_cells=None):
     reefs = []
     occupied = set()
 
     for index, (reef_id, offsets) in enumerate(REEF_SHAPES):
+        rotation = random.choice((0, 90, 180, 270))
+        offsets = rotate_reef_offsets(offsets, rotation)
         max_row = max(dr for dr, _ in offsets)
         max_col = max(dc for _, dc in offsets)
         candidates = []
@@ -121,7 +130,7 @@ def make_reefs(avoid_reef_cells=None):
                 candidates.append((row, col, cells))
 
         row, col, cells = random.choice(candidates)
-        reefs.append({"id": reef_id, "row": row, "col": col, "cells": cells})
+        reefs.append({"id": reef_id, "row": row, "col": col, "rotation": rotation, "cells": cells})
         occupied.update(cells)
 
     return reefs, occupied

@@ -3471,11 +3471,18 @@ function renderReefs(board, reefs = [], attacks = {}) {
     const art = REEF_ART[reef.id];
     if (!art) continue;
 
+    const rotation = reef.rotation ?? 0;
+    const sideways = rotation === 90 || rotation === 270;
+    const [rows, cols] = sideways ? [art.cols, art.rows] : [art.rows, art.cols];
     const overlay = document.createElement("span");
     overlay.className = `reef-art reef-art--${reef.id}`;
-    overlay.style.gridArea = `${reef.row + 1} / ${reef.col + 1} / span ${art.rows} / span ${art.cols}`;
+    overlay.classList.toggle("reef-art--sideways", sideways);
+    overlay.style.gridArea = `${reef.row + 1} / ${reef.col + 1} / span ${rows} / span ${cols}`;
     overlay.setAttribute("aria-hidden", "true");
 
+    const frame = document.createElement("span");
+    frame.className = "reef-art-frame";
+    frame.style.setProperty("--reef-rotation", `${rotation}deg`);
     const image = document.createElement("img");
     image.src = `/static/images/reefs/reef-${reef.id}.webp`;
     image.alt = "";
@@ -3484,7 +3491,8 @@ function renderReefs(board, reefs = [], attacks = {}) {
     image.style.top = `${-top / height * 100}%`;
     image.style.width = `${REEF_IMAGE_SIZE / width * 100}%`;
     image.style.height = `${REEF_IMAGE_SIZE / height * 100}%`;
-    overlay.append(image);
+    frame.append(image);
+    overlay.append(frame);
     board.append(overlay);
 
     for (const position of reef.cells) {

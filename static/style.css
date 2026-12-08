@@ -2957,6 +2957,22 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
   overflow: hidden;
   pointer-events: none;
   border-radius: 6px;
+  container-type: size;
+}
+
+.reef-art-frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  transform: translate(-50%, -50%) rotate(var(--reef-rotation));
+}
+
+.reef-art--sideways .reef-art-frame {
+  width: 100cqh;
+  height: 100cqw;
 }
 
 .reef-art img {
@@ -2965,7 +2981,7 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
   object-fit: fill;
 }
 
-.reef-art--corner-3x2 {
+.reef-art--corner-3x2 .reef-art-frame {
   clip-path: polygon(0 0, 100% 0, 100% 50%, 66.4% 50%, 66.4% 100%, 0 100%);
 }
 
