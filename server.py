@@ -61,21 +61,11 @@ SHIP_DEFS = {
 BOARD_SIZE = 10
 LINEUPS = {"nailong", "tidewatch", "dawn", "blacktide"}
 
-REEF_LAYOUT = (
-    ("square-2x2", 3, 3, ((0, 0), (0, 1), (1, 0), (1, 1))),
-    ("corner-3x2", 8, 1, ((0, 0), (0, 1), (0, 2), (1, 0), (1, 1))),
-    ("long-2x3", 7, 8, ((0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1))),
+REEF_SHAPES = (
+    ("square-2x2", ((0, 0), (0, 1), (1, 0), (1, 1))),
+    ("corner-3x2", ((0, 0), (0, 1), (0, 2), (1, 0), (1, 1))),
+    ("long-2x3", ((0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1))),
 )
-REEFS = [
-    {
-        "id": reef_id,
-        "row": row,
-        "col": col,
-        "cells": [f"{row + dr},{col + dc}" for dr, dc in offsets],
-    }
-    for reef_id, row, col, offsets in REEF_LAYOUT
-]
-REEF_CELLS = {cell for reef in REEFS for cell in reef["cells"]}
 
 rooms = {}
 
@@ -111,6 +101,27 @@ def make_code():
 
         if code not in rooms:
             return code
+
+
+def make_reefs():
+    reefs = []
+    occupied = set()
+
+    for reef_id, offsets in REEF_SHAPES:
+        max_row = max(dr for dr, _ in offsets)
+        max_col = max(dc for _, dc in offsets)
+        candidates = []
+        for row in range(BOARD_SIZE - max_row):
+            for col in range(BOARD_SIZE - max_col):
+                cells = [f"{row + dr},{col + dc}" for dr, dc in offsets]
+                if occupied.isdisjoint(cells):
+                    candidates.append((row, col, cells))
+
+        row, col, cells = random.choice(candidates)
+        reefs.append({"id": reef_id, "row": row, "col": col, "cells": cells})
+        occupied.update(cells)
+
+    return reefs, occupied
 
 
 def make_player(ws):
@@ -151,7 +162,7 @@ def get_player(room, pid):
 # 部署驗證
 # =========================================================
 
-def valid_setup(ships):
+def valid_setup(ships, reef_cells):
 
     if len(ships) != 4:
         return False
@@ -203,7 +214,7 @@ def valid_setup(ships):
             ):
                 return False
 
-            if cell != f"{row},{col}" or cell in REEF_CELLS or cell in seen:
+            if cell != f"{row},{col}" or cell in reef_cells or cell in seen:
                 return False
 
             seen.add(
@@ -429,7 +440,7 @@ def public_state(
     phase = room["phase"]
 
     state = {
-        "reefs": REEFS,
+        "reefs": room["reefs"],
         "phase":
             phase,
 
@@ -595,6 +606,7 @@ def attack_cell(
     enemy,
     row,
     col,
+    reef_cells,
     *,
     redirect=True
 ):
@@ -691,7 +703,7 @@ def attack_cell(
     # 找真正落點的船
     # =====================================================
 
-    if cell_key in REEF_CELLS:
+    if cell_key in reef_cells:
         enemy["attacks_received"][cell_key] = "reef"
         message = "礁石擋下了攻擊！"
         if shield_redirected:
@@ -912,7 +924,10 @@ async def websocket_endpoint(
                     ws
                 )
 
+                reefs, reef_cells = make_reefs()
                 rooms[code] = {
+                    "reefs": reefs,
+                    "reef_cells": reef_cells,
                     "players": [
                         player
                     ],
@@ -1108,7 +1123,7 @@ async def websocket_endpoint(
                     "type":
                         "joined_room",
 
-                    "reefs": REEFS,
+                    "reefs": room["reefs"],
 
                     "room_code":
                         code,
@@ -1140,7 +1155,7 @@ async def websocket_endpoint(
                         ].send_json({
                             "type":
                                 "opponent_joined",
-                            "reefs": REEFS,
+                            "reefs": room["reefs"],
                         })
 
                     except Exception:
@@ -1205,6 +1220,8 @@ async def websocket_endpoint(
             # 部署
             # =================================================
 
+            reef_cells = room["reef_cells"]
+
             if msg_type == "submit_setup":
 
                 if room["phase"] != "setup" or player["ready"]:
@@ -1223,9 +1240,7 @@ async def websocket_endpoint(
                     []
                 )
 
-                if not valid_setup(
-                    ships
-                ):
+                if not valid_setup(ships, reef_cells):
 
                     await ws.send_json({
                         "type":
@@ -1372,7 +1387,8 @@ async def websocket_endpoint(
                     attack_cell(
                         enemy,
                         row,
-                        col
+                        col,
+                        reef_cells
                     )
                 )
 
@@ -1653,7 +1669,7 @@ async def websocket_endpoint(
                             continue
 
 
-                        _, _, sunk_name = attack_cell(enemy, r, c)
+                        _, _, sunk_name = attack_cell(enemy, r, c, reef_cells)
 
                         if (
                             sunk_name
@@ -1770,7 +1786,7 @@ async def websocket_endpoint(
                     ] = count
 
                     # 雷達中心保留不受護盾偏移的規則。
-                    _, _, sunk_name = attack_cell(enemy, row, col, redirect=False)
+                    _, _, sunk_name = attack_cell(enemy, row, col, reef_cells, redirect=False)
 
                     ship[
                         "cooldown_remaining"
@@ -1876,7 +1892,7 @@ async def websocket_endpoint(
                             continue
 
 
-                        _, _, sunk_name = attack_cell(enemy, r, c)
+                        _, _, sunk_name = attack_cell(enemy, r, c, reef_cells)
 
                         if (
                             sunk_name

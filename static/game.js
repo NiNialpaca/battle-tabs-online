@@ -2421,29 +2421,40 @@ function applySetupFormation(formation) {
     corners: [[0, 0, 0], [0, 9, 90], [7, 0, 90], [6, 6, 0]],
     clustered: [[2, 2, 0], [2, 5, 90], [5, 2, 90], [5, 5, 0]]
   };
-  const chosen = formation === "random"
-    ? SHIP_TYPES.map(() => [Math.floor(Math.random() * 10), Math.floor(Math.random() * 10)])
-    : anchors[formation];
+  const randomFormation = formation === "random";
+  const chosen = anchors[formation];
+  if (!randomFormation && !chosen) return;
+
+  const occupied = new Set(setupReefCells);
   const placements = [];
 
-  for (let index = 0; index < SHIP_TYPES.length; index += 1) {
-    const shipType = SHIP_TYPES[index];
-    let placement = null;
-    const candidates = formation === "random"
-      ? Array.from({ length: 100 }, (_, cell) => [Math.floor(cell / 10), cell % 10, Math.random() < 0.5 ? 0 : 90]).sort(() => Math.random() - 0.5)
-      : [chosen[index]];
+  for (const [index, ship] of SHIP_TYPES.entries()) {
+    const anchor = chosen?.[index];
+    const candidates = [];
 
-    for (const [row, col, angle] of candidates) {
-      const cells = buildShipCells(shipType.size, row, col, angle);
-      const occupied = new Set(placements.flatMap(item => item.cells));
-      if (cells && cells.every(cell => !setupReefCells.has(cell) && !occupied.has(cell))) {
-        placement = { id: shipType.id, cells };
-        break;
+    for (let row = 0; row < BOARD_SIZE; row++) {
+      for (let col = 0; col < BOARD_SIZE; col++) {
+        for (const angle of [0, 90]) {
+          const cells = buildShipCells(ship.size, row, col, angle);
+          if (!cells || cells.some(cell => occupied.has(cell))) continue;
+
+          // Keep preset ships as close to their original anchors as the map allows.
+          const priority = randomFormation
+            ? Math.random()
+            : Math.abs(row - anchor[0]) + Math.abs(col - anchor[1]) + (angle === anchor[2] ? 0 : 2);
+          candidates.push({ cells, priority });
+        }
       }
-      if (placement) break;
     }
-    if (!placement) return;
-    placements.push(placement);
+
+    candidates.sort((a, b) => a.priority - b.priority);
+    const placement = candidates[0];
+    if (!placement) {
+      document.getElementById("setupStatus").textContent = "找不到可用的陣型，請手動部署。";
+      return;
+    }
+    placements.push({ id: ship.id, cells: placement.cells });
+    placement.cells.forEach(cell => occupied.add(cell));
   }
 
   setupShips = placements;
