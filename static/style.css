@@ -1879,6 +1879,35 @@ main {
   margin: 0 auto;
 }
 
+.setup-board-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: min(100%, 520px);
+  margin: 0 auto 10px;
+}
+
+.setup-layout .setup-board-header .board-title {
+  margin: 0 0 0 4px;
+}
+
+.clear-setup-btn {
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #ff9f8770;
+  border-radius: 10px;
+  background: #271d2e;
+  color: #ffd1c4;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.clear-setup-btn:hover:not(:disabled) {
+  border-color: #ff9f87;
+  background: #472a3a;
+}
+
 /* Keep decorations close to the board instead of pushing the fleet away. */
 body[data-lineup] #setupBoard::before {
   right: calc(100% + 8px);

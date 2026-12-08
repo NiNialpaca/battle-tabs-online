@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=ship-impact-1" />
+  <link rel="stylesheet" href="/static/style.css?v=clear-setup-button-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -184,12 +184,14 @@
       <p class="muted">從艦隊清單選船，點擊棋盤放置。雙方各有三塊礁岩，位置和方向在開局隨機決定。礁岩格不能放船，也會擋下攻擊。</p>
       <div class="setup-layout">
         <div>
-          <div class="board-title">你的戰場</div>
+          <div class="setup-board-header">
+            <div class="board-title">你的戰場</div>
+            <button id="clearSetupBtn" class="clear-setup-btn" type="button" disabled>清空部署</button>
+          </div>
           <div id="setupBoard" class="board"></div>
         </div>
         <aside class="fleet-panel">
           <h3 id="setupLineupName">艦隊</h3>
-          <button id="clearSetupBtn" type="button" class="ghost-btn">清空部署</button>
           <div id="shipList"></div>
           <button id="rotateBtn" type="button" aria-label="旋轉船隻 90 度">旋轉 90°</button>
           <button id="confirmSetupBtn" class="primary-btn" disabled>完成部署</button>
