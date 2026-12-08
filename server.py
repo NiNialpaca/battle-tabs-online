@@ -59,7 +59,23 @@ SHIP_DEFS = {
 
 
 BOARD_SIZE = 10
-LINEUPS = {"tidewatch", "dawn", "blacktide"}
+LINEUPS = {"nailong", "tidewatch", "dawn", "blacktide"}
+
+REEF_LAYOUT = (
+    ("square-2x2", 3, 3, ((0, 0), (0, 1), (1, 0), (1, 1))),
+    ("corner-3x2", 8, 1, ((0, 0), (0, 1), (0, 2), (1, 0), (1, 1))),
+    ("long-2x3", 7, 8, ((0, 0), (0, 1), (1, 0), (1, 1), (2, 0), (2, 1))),
+)
+REEFS = [
+    {
+        "id": reef_id,
+        "row": row,
+        "col": col,
+        "cells": [f"{row + dr},{col + dc}" for dr, dc in offsets],
+    }
+    for reef_id, row, col, offsets in REEF_LAYOUT
+]
+REEF_CELLS = {cell for reef in REEFS for cell in reef["cells"]}
 
 rooms = {}
 
@@ -187,7 +203,7 @@ def valid_setup(ships):
             ):
                 return False
 
-            if cell in seen:
+            if cell != f"{row},{col}" or cell in REEF_CELLS or cell in seen:
                 return False
 
             seen.add(
@@ -413,6 +429,7 @@ def public_state(
     phase = room["phase"]
 
     state = {
+        "reefs": REEFS,
         "phase":
             phase,
 
@@ -577,7 +594,9 @@ def decrement_cooldowns(player):
 def attack_cell(
     enemy,
     row,
-    col
+    col,
+    *,
+    redirect=True
 ):
 
     cell_key = (
@@ -606,9 +625,7 @@ def attack_cell(
     # Shield
     # =====================================================
 
-    if enemy[
-        "shield_active"
-    ]:
+    if redirect and enemy["shield_active"]:
 
         enemy[
             "shield_active"
@@ -673,6 +690,13 @@ def attack_cell(
     # =====================================================
     # 找真正落點的船
     # =====================================================
+
+    if cell_key in REEF_CELLS:
+        enemy["attacks_received"][cell_key] = "reef"
+        message = "礁石擋下了攻擊！"
+        if shield_redirected:
+            message = "攻擊被護盾偏移，" + message
+        return True, message, None
 
     target_ship = None
 
@@ -1084,6 +1108,8 @@ async def websocket_endpoint(
                     "type":
                         "joined_room",
 
+                    "reefs": REEFS,
+
                     "room_code":
                         code,
 
@@ -1113,7 +1139,8 @@ async def websocket_endpoint(
                             "ws"
                         ].send_json({
                             "type":
-                                "opponent_joined"
+                                "opponent_joined",
+                            "reefs": REEFS,
                         })
 
                     except Exception:
@@ -1602,7 +1629,8 @@ async def websocket_endpoint(
                     ] + random_targets
 
 
-                    hits = 0
+                    attack_results = enemy["attacks_received"]
+                    previous_hits = sum(result == "hit" for result in attack_results.values())
 
                     sunk_names = []
 
@@ -1625,41 +1653,7 @@ async def websocket_endpoint(
                             continue
 
 
-                        target_ship = next(
-                            (
-                                target
-                                for target
-                                in enemy[
-                                    "ships"
-                                ]
-                                if
-                                target_key
-                                in
-                                target[
-                                    "cells"
-                                ]
-                            ),
-                            None
-                        )
-
-
-                        ok, _, sunk_name = (
-                            attack_cell(
-                                enemy,
-                                r,
-                                c
-                            )
-                        )
-
-
-                        if (
-                            target_ship
-                            and
-                            ok
-                        ):
-
-                            hits += 1
-
+                        _, _, sunk_name = attack_cell(enemy, r, c)
 
                         if (
                             sunk_name
@@ -1681,6 +1675,7 @@ async def websocket_endpoint(
                     ]
 
 
+                    hits = sum(result == "hit" for result in attack_results.values()) - previous_hits
                     message = (
                         f"Destroyer 隨機轟炸完成，共命中 {hits} 格。"
                     )
@@ -1774,91 +1769,8 @@ async def websocket_endpoint(
                         center_key
                     ] = count
 
-                    sunk_name = None
-
-                    # Radar 中心格會真的被攻擊。
-                    # 若這格之前已經被攻擊過，只更新掃描數字，不重複造成傷害。
-                    if (
-                        center_key
-                        not in
-                        enemy[
-                            "attacks_received"
-                        ]
-                    ):
-
-                        target_ship = next(
-                            (
-                                target
-                                for target
-                                in enemy[
-                                    "ships"
-                                ]
-                                if
-                                center_key
-                                in
-                                target[
-                                    "cells"
-                                ]
-                            ),
-                            None
-                        )
-
-                        if target_ship:
-
-                            enemy[
-                                "attacks_received"
-                            ][
-                                center_key
-                            ] = "hit"
-
-                            if (
-                                center_key
-                                not in
-                                target_ship[
-                                    "hits"
-                                ]
-                            ):
-
-                                target_ship[
-                                    "hits"
-                                ].append(
-                                    center_key
-                                )
-
-                            was_sunk = (
-                                target_ship[
-                                    "sunk"
-                                ]
-                            )
-
-                            refresh_sunk_status(
-                                enemy
-                            )
-
-                            if (
-                                target_ship[
-                                    "sunk"
-                                ]
-                                and
-                                not was_sunk
-                            ):
-
-                                sunk_name = SHIP_DEFS[
-                                    target_ship[
-                                        "id"
-                                    ]
-                                ][
-                                    "name"
-                                ]
-
-                        else:
-
-                            # Radar 中心沒有船：視為真的打空
-                            enemy[
-                                "attacks_received"
-                            ][
-                                center_key
-                            ] = "miss"
+                    # 雷達中心保留不受護盾偏移的規則。
+                    _, _, sunk_name = attack_cell(enemy, row, col, redirect=False)
 
                     ship[
                         "cooldown_remaining"
@@ -1933,7 +1845,8 @@ async def websocket_endpoint(
                     ]
 
 
-                    hits = 0
+                    attack_results = enemy["attacks_received"]
+                    previous_hits = sum(result == "hit" for result in attack_results.values())
 
                     sunk_names = []
 
@@ -1963,41 +1876,7 @@ async def websocket_endpoint(
                             continue
 
 
-                        target_ship = next(
-                            (
-                                target
-                                for target
-                                in enemy[
-                                    "ships"
-                                ]
-                                if
-                                target_key
-                                in
-                                target[
-                                    "cells"
-                                ]
-                            ),
-                            None
-                        )
-
-
-                        ok, _, sunk_name = (
-                            attack_cell(
-                                enemy,
-                                r,
-                                c
-                            )
-                        )
-
-
-                        if (
-                            target_ship
-                            and
-                            ok
-                        ):
-
-                            hits += 1
-
+                        _, _, sunk_name = attack_cell(enemy, r, c)
 
                         if (
                             sunk_name
@@ -2019,6 +1898,7 @@ async def websocket_endpoint(
                     ]
 
 
+                    hits = sum(result == "hit" for result in attack_results.values()) - previous_hits
                     message = (
                         f"飛彈掃射完成，共命中 {hits} 格。"
                     )

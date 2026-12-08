@@ -39,6 +39,15 @@ const SHIP_TYPES = [
 
 const BOARD_SIZE = 10;
 
+const REEF_ART = {
+  "square-2x2": { name: "方礁", rows: 2, cols: 2, crop: [59, 65, 1135, 1123] },
+  "corner-3x2": { name: "缺角礁", rows: 2, cols: 3, crop: [40, 227, 1174, 793] },
+  "long-2x3": { name: "長礁", rows: 3, cols: 2, crop: [343, 79, 568, 879] }
+};
+const REEF_IMAGE_SIZE = 1254;
+let setupReefs = [];
+let setupReefCells = new Set();
+
 const LINEUPS = [
   { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶雞", "奶蛙"] },
   { id: "tidewatch", name: "星際遠征隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
@@ -1445,7 +1454,7 @@ function handleMessage(msg) {
       msg.player_index;
 
 
-    beginSetup();
+    beginSetup(msg.reefs);
 
     return;
   }
@@ -1460,7 +1469,7 @@ function handleMessage(msg) {
     "opponent_joined"
   ) {
 
-    beginSetup();
+    beginSetup(msg.reefs);
 
     return;
   }
@@ -1515,7 +1524,7 @@ function handleMessage(msg) {
       ===
       "setup"
     ) {
-      beginSetup();
+      beginSetup(latestState.reefs);
       selectedLineup = normalizeLineup(latestState.own_lineup || selectedLineup);
       setupShips = latestState.own_ships || [];
       setupLocked = latestState.own_ready === true;
@@ -1767,7 +1776,9 @@ if (copyRoomCodeBtn) {
 // 開始部署
 // ======================================================
 
-function beginSetup() {
+function beginSetup(reefs = []) {
+  setupReefs = reefs;
+  setupReefCells = new Set(reefs.flatMap(reef => reef.cells));
 
   showScreen(
     "setup"
@@ -2363,7 +2374,7 @@ function hasSetupCollision(
 ) {
 
   const occupied =
-    new Set();
+    new Set(setupReefCells);
 
 
   setupShips.forEach(
@@ -2425,7 +2436,7 @@ function applySetupFormation(formation) {
     for (const [row, col, angle] of candidates) {
       const cells = buildShipCells(shipType.size, row, col, angle);
       const occupied = new Set(placements.flatMap(item => item.cells));
-      if (cells && cells.every(cell => !occupied.has(cell))) {
+      if (cells && cells.every(cell => !setupReefCells.has(cell) && !occupied.has(cell))) {
         placement = { id: shipType.id, cells };
         break;
       }
@@ -2488,6 +2499,7 @@ function renderSetup() {
     board,
     tryPlaceShip
   );
+  renderReefs(board, setupReefs);
 
 
   // ====================================================
@@ -2933,7 +2945,7 @@ function tryPlaceShip(
   ) {
 
     alert(
-      "戰艦不能重疊"
+      "戰艦不能與其他戰艦或礁石重疊"
     );
 
     return;
@@ -3255,7 +3267,7 @@ function rotateSetupShip(
   ) {
 
     alert(
-      "旋轉後會撞到其他戰艦"
+      "旋轉後會撞到其他戰艦或礁石"
     );
 
     return false;
@@ -3440,6 +3452,44 @@ if (confirmSetupBtn) {
 // ======================================================
 // 戰鬥畫面
 // ======================================================
+
+function renderReefs(board, reefs = [], attacks = {}) {
+  if (!board) return;
+
+  for (const reef of reefs) {
+    const art = REEF_ART[reef.id];
+    if (!art) continue;
+
+    const overlay = document.createElement("span");
+    overlay.className = `reef-art reef-art--${reef.id}`;
+    overlay.style.gridArea = `${reef.row + 1} / ${reef.col + 1} / span ${art.rows} / span ${art.cols}`;
+    overlay.setAttribute("aria-hidden", "true");
+
+    const image = document.createElement("img");
+    image.src = `/static/images/reefs/reef-${reef.id}.webp`;
+    image.alt = "";
+    const [left, top, width, height] = art.crop;
+    image.style.left = `${-left / width * 100}%`;
+    image.style.top = `${-top / height * 100}%`;
+    image.style.width = `${REEF_IMAGE_SIZE / width * 100}%`;
+    image.style.height = `${REEF_IMAGE_SIZE / height * 100}%`;
+    overlay.append(image);
+    board.append(overlay);
+
+    for (const position of reef.cells) {
+      const [row, col] = position.split(",").map(Number);
+      const cell = getBoardCell(board, row, col);
+      if (!cell) continue;
+
+      const blocked = attacks[position] === "reef";
+      cell.classList.add("reef-cell");
+      cell.classList.toggle("reef-blocked", blocked);
+      const reading = cell.classList.contains("radar-center") ? `，雷達讀數 ${cell.textContent}` : "";
+      cell.title = `${art.name}${blocked ? "（已擋下攻擊）" : ""}${reading}`;
+      cell.setAttribute("aria-label", cell.title);
+    }
+  }
+}
 
 function renderBattle() {
 
@@ -3721,6 +3771,9 @@ function renderBattle() {
     );
   }
 
+
+  renderReefs(ownBoard, state.reefs, state.own_attacks);
+  renderReefs(enemyBoard, state.reefs, state.enemy_attacks);
 
   renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], normalizeLineup(state.enemy_lineup));
 

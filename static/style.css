@@ -2950,6 +2950,45 @@ body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
   .crew-card-ship { height: 44px; }
 }
 
+.reef-art {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  overflow: hidden;
+  pointer-events: none;
+  border-radius: 6px;
+}
+
+.reef-art img {
+  position: absolute;
+  max-width: none;
+  object-fit: fill;
+}
+
+.reef-art--corner-3x2 {
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 66.4% 50%, 66.4% 100%, 0 100%);
+}
+
+.cell.reef-blocked,
+.cell.reef-cell.radar-center {
+  z-index: 4;
+  background: transparent !important;
+}
+
+.cell.reef-blocked::after {
+  content: "";
+  position: absolute;
+  inset: 18%;
+  border: 2px solid #ffe1a0;
+  border-radius: 50%;
+  box-shadow: 0 0 5px #32251db3, inset 0 0 6px #32251db3;
+  pointer-events: none;
+}
+
+.cell.reef-cell.radar-center::after {
+  display: none;
+}
+
 /* Portrait lobby: full-screen mobile artwork and compact overlay controls. */
 @media (max-width: 620px) and (orientation: portrait) {
   .lobby-cinematic { min-height: 0; height: 100dvh; padding: 12px 12px calc(56px + env(safe-area-inset-bottom)); align-items: flex-end; justify-content: center; }
