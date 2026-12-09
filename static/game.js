@@ -154,14 +154,9 @@ const NAILONG_SHIP_DIMENSIONS = {
 };
 
 function getNailongAsset(shipId, kind) {
-  const assetId = {
-    destroyer: "radar",
-    radar: "destroyer"
-  }[shipId] || shipId;
-
   return kind === "logo"
-    ? `/static/images/ships/${assetId}-logo.png`
-    : `/static/images/ships/${assetId}.png?v=egg-expedition-2`;
+    ? `/static/images/ships/${shipId}-logo.png`
+    : `/static/images/ships/${shipId}.png?v=egg-expedition-3`;
 }
 
 function makeCrewCompositeArt(className, lineup, shipId) {
