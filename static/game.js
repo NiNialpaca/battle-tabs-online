@@ -90,8 +90,8 @@ const CREW_ART = {
 
 const CREW_COMPOSITE_SHIPS = {
   nailong: {
-    destroyer: { src: "/static/images/ships/crew-units/nailong-destroyer.png?v=crew-units-1", width: 1774, height: 887 },
-    radar: { src: "/static/images/ships/crew-units/nailong-radar.png?v=crew-units-1", width: 1774, height: 887 },
+    destroyer: { src: "/static/images/ships/crew-units/nailong-destroyer-v2.png?v=crew-units-2", width: 1774, height: 887 },
+    radar: { src: "/static/images/ships/crew-units/nailong-radar-v2.png?v=crew-units-2", width: 1774, height: 887 },
     shield: { src: "/static/images/ships/crew-units/nailong-shield.png?v=crew-units-1", width: 2048, height: 682 },
     missile: { src: "/static/images/ships/crew-units/nailong-missile.png?v=crew-units-1", width: 1774, height: 887 }
   },
@@ -2160,6 +2160,11 @@ function renderShipSprites(
       const cellSize =
         rects[0].width;
 
+      const targetShipOffset =
+        definition.size >= 3 && ["shield", "missile"].includes(ship.id)
+          ? cellSize * 0.08
+          : 0;
+
 
       const angle =
         getPlacedShipRotation(
@@ -2204,7 +2209,7 @@ function renderShipSprites(
         `${centerX - horizontalSpan / 2 - boardRect.left}px`;
 
       visual.style.top =
-        `${centerY - cellSize / 2 - boardRect.top}px`;
+        `${centerY - cellSize / 2 - boardRect.top - targetShipOffset}px`;
 
       visual.style.width =
         `${horizontalSpan}px`;
@@ -2283,7 +2288,10 @@ function renderShipSprites(
       }
 
       if (CREW_COMPOSITE_SHIPS[lineup]?.[ship.id]) {
-        const crewWidth = Math.min(horizontalSpan, cellSize * definition.size);
+        const crewScale = definition.size >= 3
+          ? (["shield", "missile"].includes(ship.id) ? 0.9 * 0.75 * 1.2 : 0.9)
+          : 1;
+        const crewWidth = Math.min(horizontalSpan, cellSize * definition.size) * crewScale;
         const combinedShip = CREW_COMPOSITE_SHIPS[lineup][ship.id];
         const crewHeight = crewWidth * combinedShip.height / combinedShip.width;
         const crewLeft = (horizontalSpan - crewWidth) / 2;
