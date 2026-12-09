@@ -89,6 +89,12 @@ const CREW_ART = {
 };
 
 const CREW_COMPOSITE_SHIPS = {
+  nailong: {
+    destroyer: { src: "/static/images/ships/crew-units/nailong-destroyer.png?v=crew-units-1", width: 1774, height: 887 },
+    radar: { src: "/static/images/ships/crew-units/nailong-radar.png?v=crew-units-1", width: 1774, height: 887 },
+    shield: { src: "/static/images/ships/crew-units/nailong-shield.png?v=crew-units-1", width: 2048, height: 682 },
+    missile: { src: "/static/images/ships/crew-units/nailong-missile.png?v=crew-units-1", width: 1774, height: 887 }
+  },
   tidewatch: {
     destroyer: { src: "/static/images/ships/crew-units/tidewatch-destroyer.png?v=crew-units-2", width: 421, height: 214 },
     radar: { src: "/static/images/ships/crew-units/tidewatch-radar.png?v=crew-units-2", width: 477, height: 225 },
@@ -210,9 +216,8 @@ function renderLineupPicker() {
 
       const ship = document.createElement("img");
       ship.className = "lineup-card-ship";
-      ship.src = lineup.id === "nailong"
-        ? getNailongAsset("shield", "sprite")
-        : CREW_COMPOSITE_SHIPS[lineup.id].destroyer.src;
+      ship.src = CREW_COMPOSITE_SHIPS[lineup.id]?.destroyer.src
+        || getNailongAsset("shield", "sprite");
       ship.alt = "";
 
       const title = document.createElement("strong");
