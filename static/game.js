@@ -2290,9 +2290,12 @@ function renderShipSprites(
       }
 
       if (CREW_COMPOSITE_SHIPS[lineup]?.[ship.id]) {
-        const crewScale = definition.size >= 3
+        const baseCrewScale = definition.size >= 3
           ? (["shield", "missile"].includes(ship.id) ? 0.9 * 0.75 * 1.2 : 0.9)
           : 1;
+        const crewScale = lineup === "nailong" && ship.id === "shield"
+          ? baseCrewScale * 1.3
+          : baseCrewScale;
         const crewWidth = Math.min(horizontalSpan, cellSize * definition.size) * crewScale;
         const combinedShip = CREW_COMPOSITE_SHIPS[lineup][ship.id];
         const crewHeight = crewWidth * combinedShip.height / combinedShip.width;
