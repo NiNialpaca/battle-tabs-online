@@ -96,10 +96,10 @@ const CREW_COMPOSITE_SHIPS = {
     missile: { src: "/static/images/ships/crew-units/tidewatch-missile.png?v=crew-units-2", width: 628, height: 230 }
   },
   dawn: {
-    destroyer: { src: "/static/images/ships/crew-units/dawn-destroyer.png?v=crew-units-2", width: 426, height: 230 },
-    radar: { src: "/static/images/ships/crew-units/dawn-radar.png?v=crew-units-2", width: 473, height: 225 },
-    shield: { src: "/static/images/ships/crew-units/dawn-shield.png?v=crew-units-2", width: 492, height: 224 },
-    missile: { src: "/static/images/ships/crew-units/dawn-missile.png?v=crew-units-2", width: 629, height: 236 }
+    destroyer: { src: "/static/images/ships/crew-units/dawn-destroyer.png?v=crew-units-3", width: 426, height: 286 },
+    radar: { src: "/static/images/ships/crew-units/dawn-radar.png?v=crew-units-3", width: 473, height: 264 },
+    shield: { src: "/static/images/ships/crew-units/dawn-shield.png?v=crew-units-3", width: 492, height: 298 },
+    missile: { src: "/static/images/ships/crew-units/dawn-missile.png?v=crew-units-3", width: 629, height: 333 }
   },
   blacktide: {
     destroyer: { src: "/static/images/ships/crew-units/blacktide-destroyer.png?v=crew-units-2", width: 436, height: 247 },
