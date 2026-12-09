@@ -49,7 +49,7 @@ let setupReefs = [];
 let setupReefCells = new Set();
 
 const LINEUPS = [
-  { id: "nailong", name: "奶龍艦隊", characters: ["奶蛋", "奶蛇", "奶雞", "奶蛙"] },
+  { id: "nailong", name: "奶家大軍", characters: ["奶蛋", "奶蛇", "奶雞", "奶蛙"] },
   { id: "tidewatch", name: "星際遠征隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
   { id: "dawn", name: "晨港出航隊", characters: ["顧凌舟", "蘇青禾", "沈朝雨", "白雲程"] },
   { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
@@ -211,7 +211,9 @@ function renderLineupPicker() {
 
       const ship = document.createElement("img");
       ship.className = "lineup-card-ship";
-      ship.src = CREW_COMPOSITE_SHIPS[lineup.id]?.destroyer.src
+      const representativeShipId = lineup.id === "nailong" ? "missile" : "destroyer";
+      if (lineup.id === "nailong") ship.classList.add("lineup-card-ship--nailong");
+      ship.src = CREW_COMPOSITE_SHIPS[lineup.id]?.[representativeShipId].src
         || getNailongAsset("shield", "sprite");
       ship.alt = "";
 

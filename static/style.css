@@ -2279,6 +2279,10 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   filter: drop-shadow(0 7px 9px #071326a8);
 }
 
+#lineupScreen .lineup-card-ship--nailong {
+  transform: scaleX(-1);
+}
+
 .lineup-card-copy {
   display: grid;
   gap: 5px;
