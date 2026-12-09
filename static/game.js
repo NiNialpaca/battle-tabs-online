@@ -3917,8 +3917,7 @@ function renderSkills(state) {
         );
 
 
-      card.className =
-        "skill-card";
+      card.className = ship.sunk ? "skill-card is-sunk" : "skill-card";
 
 
       card.innerHTML = `
@@ -3938,10 +3937,20 @@ function renderSkills(state) {
         </span>
       `;
 
-      if (CREW_COMPOSITE_SHIPS[state.own_lineup]?.[ship.id]) {
-        card.prepend(makeCrewCompositeArt("crew-skill-portrait", state.own_lineup, ship.id));
-      } else if (CREW_ART[state.own_lineup]) {
-        card.prepend(makeCrewArt("crew-skill-portrait", state.own_lineup, ship.id, "portraits"));
+      const skillArt = CREW_COMPOSITE_SHIPS[state.own_lineup]?.[ship.id]
+        ? makeCrewCompositeArt("crew-skill-portrait", state.own_lineup, ship.id)
+        : CREW_ART[state.own_lineup]
+          ? makeCrewArt("crew-skill-portrait", state.own_lineup, ship.id, "portraits")
+          : null;
+      if (skillArt) {
+        if (ship.sunk) {
+          const wreckBadge = document.createElement("span");
+          wreckBadge.className = "skill-wreck-badge";
+          wreckBadge.textContent = "💥 已炸毀";
+          wreckBadge.setAttribute("aria-hidden", "true");
+          skillArt.append(wreckBadge);
+        }
+        card.prepend(skillArt);
       }
 
 
