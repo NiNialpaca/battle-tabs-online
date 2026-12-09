@@ -4,7 +4,7 @@ const SHIP_TYPES = [
     name: "Destroyer",
     size: 2,
     cooldown: 3,
-    description: "指定中心格必炸，並隨機轟炸周圍最多 4 格。",
+    description: "攻擊指定格，再從周圍 8 格隨機攻擊最多 4 格；已攻擊過的格子會略過。",
     sprite: "/static/images/ships/character-ship-sprites.png",
     logo: "/static/images/ships/character-line-logos.png"
   },
@@ -13,7 +13,7 @@ const SHIP_TYPES = [
     name: "Radar Ship",
     size: 3,
     cooldown: 3,
-    description: "掃描 3×3 區域，並攻擊指定的中心格。",
+    description: "顯示指定格周圍 3×3 範圍內的敵艦格數（含中心格），並攻擊指定格一次。",
     sprite: "/static/images/ships/character-ship-sprites.png",
     logo: "/static/images/ships/character-line-logos.png"
   },
@@ -22,7 +22,7 @@ const SHIP_TYPES = [
     name: "Shield Ship",
     size: 3,
     cooldown: 4,
-    description: "啟動後，下一次攻擊會被轉移到鄰近格。",
+    description: "啟動後，對手下一次攻擊你時，若上下左右有未被攻擊的鄰格，攻擊會隨機偏移到其中一格；否則仍攻擊原目標。",
     sprite: "/static/images/ships/character-ship-sprites.png",
     logo: "/static/images/ships/character-line-logos.png"
   },
@@ -31,7 +31,7 @@ const SHIP_TYPES = [
     name: "Missile Ship",
     size: 4,
     cooldown: 4,
-    description: "十字攻擊中心與上下左右共 5 格。",
+    description: "攻擊指定格及其上下左右鄰格，最多 5 格；超出棋盤或已攻擊過的格子會略過。",
     sprite: "/static/images/ships/character-ship-sprites.png",
     logo: "/static/images/ships/character-line-logos.png"
   }
@@ -55,21 +55,21 @@ const LINEUPS = [
   { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
 ];
 
-const CHARACTER_NAMES = {
+const SHIP_DISPLAY_NAMES = {
   nailong: {
-    destroyer: "奶蛋",
-    radar: "奶蛇",
-    shield: "奶雞",
-    missile: "奶蛙"
+    destroyer: "奶蛋・糖霜炮擊艦",
+    radar: "奶蛇・甜夢偵察艦",
+    shield: "奶雞・奶油護盾艦",
+    missile: "奶蛙・彩糖飛彈艦"
   },
   tidewatch: {
-    destroyer: "零音-01", radar: "雷序-02", shield: "光羽-03", missile: "星隼-04"
+    destroyer: "零音-01・脈衝驅逐艦", radar: "雷序-02・星域偵察艦", shield: "光羽-03・光盾防衛艦", missile: "星隼-04・軌道飛彈艦"
   },
   dawn: {
-    destroyer: "顧凌舟", radar: "蘇青禾", shield: "沈朝雨", missile: "白雲程"
+    destroyer: "顧凌舟・火砲驅逐艦", radar: "蘇青禾・雷達偵察艦", shield: "沈朝雨・潮汐護盾艦", missile: "白雲程・飛彈巡洋艦"
   },
   blacktide: {
-    destroyer: "Scarlett", radar: "Atlas", shield: "Drake", missile: "Mira"
+    destroyer: "Scarlett・掠襲炮艦", radar: "Atlas・海圖偵察艦", shield: "Drake・鐵甲護衛艦", missile: "Mira・火箭掠奪艦"
   }
 };
 
@@ -180,7 +180,7 @@ function makeCrewCompositeArt(className, lineup, shipId) {
 
 function getShipDisplayName(shipId, lineup = selectedLineup) {
   return (
-    CHARACTER_NAMES[lineup]?.[shipId]
+    SHIP_DISPLAY_NAMES[lineup]?.[shipId]
     ||
     SHIP_TYPES.find(item => item.id === shipId)?.name
     ||
