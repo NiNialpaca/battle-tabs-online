@@ -2300,6 +2300,33 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   font-size: .82rem;
 }
 
+.lineup-card-crew {
+  display: grid;
+  gap: 3px;
+  margin-top: 3px;
+}
+
+.lineup-card-crew-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px;
+}
+
+.lineup-card-crew-row > span:first-child {
+  overflow-wrap: anywhere;
+}
+
+#lineupScreen .lineup-card-copy .lineup-card-skill {
+  padding: 1px 6px;
+  border: 1px solid color-mix(in srgb, var(--fleet-accent), transparent 62%);
+  border-radius: 6px;
+  background: #0d22358c;
+  color: var(--fleet-accent);
+  font-size: .75rem;
+  white-space: nowrap;
+}
+
 .lineup-footer {
   display: flex;
   align-items: center;
@@ -2324,6 +2351,13 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   #lineupScreen .lineup-options { grid-template-columns: 1fr; }
   #lineupScreen .lineup-option { min-height: 96px; }
   .lineup-footer .primary-btn { width: 100%; }
+}
+
+@media (max-width: 380px) {
+  #lineupScreen .lineup-option {
+    grid-template-columns: minmax(64px, .65fr) minmax(0, 1fr);
+    gap: 10px;
+  }
 }
 
 #setupScreen .fleet-panel {

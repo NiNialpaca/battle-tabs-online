@@ -2,6 +2,7 @@ const SHIP_TYPES = [
   {
     id: "destroyer",
     name: "Destroyer",
+    skillLabel: "隨機轟炸",
     size: 2,
     cooldown: 3,
     description: "攻擊指定格，再從周圍隨機攻擊最多 4 格。礁岩不能瞄準，追加攻擊會略過礁岩與打過的格子。",
@@ -11,6 +12,7 @@ const SHIP_TYPES = [
   {
     id: "radar",
     name: "Radar Ship",
+    skillLabel: "雷達掃描",
     size: 3,
     cooldown: 3,
     description: "顯示指定格周圍 3×3 範圍內的敵艦格數（含中心格），並攻擊指定格一次。",
@@ -20,6 +22,7 @@ const SHIP_TYPES = [
   {
     id: "shield",
     name: "Shield Ship",
+    skillLabel: "護盾",
     size: 3,
     cooldown: 4,
     description: "啟動後，對手下一次攻擊你時，若上下左右有未被攻擊的鄰格，攻擊會隨機偏移到其中一格；否則仍攻擊原目標。",
@@ -29,6 +32,7 @@ const SHIP_TYPES = [
   {
     id: "missile",
     name: "Missile Ship",
+    skillLabel: "十字飛彈",
     size: 4,
     cooldown: 4,
     description: "攻擊指定格及其上下左右鄰格，最多 5 格；超出棋盤或已攻擊過的格子會略過。",
@@ -49,10 +53,10 @@ let setupReefs = [];
 let setupReefCells = new Set();
 
 const LINEUPS = [
-  { id: "nailong", name: "奶家大軍", characters: ["奶蛋", "奶蛇", "奶雞", "奶蛙"] },
-  { id: "tidewatch", name: "星際遠征隊", characters: ["零音-01", "雷序-02", "光羽-03", "星隼-04"] },
-  { id: "dawn", name: "晨港出航隊", characters: ["顧凌舟", "蘇青禾", "沈朝雨", "白雲程"] },
-  { id: "blacktide", name: "黑潮掠奪團", characters: ["Scarlett", "Atlas", "Drake", "Mira"] }
+  { id: "nailong", name: "奶家大軍", characters: { destroyer: "奶蛋", radar: "奶蛇", shield: "奶雞", missile: "奶蛙" } },
+  { id: "tidewatch", name: "星際遠征隊", characters: { destroyer: "零音-01", radar: "雷序-02", shield: "光羽-03", missile: "星隼-04" } },
+  { id: "dawn", name: "晨港出航隊", characters: { destroyer: "顧凌舟", radar: "蘇青禾", shield: "沈朝雨", missile: "白雲程" } },
+  { id: "blacktide", name: "黑潮掠奪團", characters: { destroyer: "Scarlett", radar: "Atlas", shield: "Drake", missile: "Mira" } }
 ];
 
 const SHIP_DISPLAY_NAMES = {
@@ -219,11 +223,22 @@ function renderLineupPicker() {
 
       const title = document.createElement("strong");
       title.textContent = lineup.name;
-      const detail = document.createElement("span");
-      detail.textContent = lineup.characters.join(" ／ ");
+      const crew = document.createElement("span");
+      crew.className = "lineup-card-crew";
+      for (const { id, skillLabel } of SHIP_TYPES) {
+        const row = document.createElement("span");
+        row.className = "lineup-card-crew-row";
+        const character = document.createElement("span");
+        character.textContent = lineup.characters[id];
+        const skill = document.createElement("span");
+        skill.className = "lineup-card-skill";
+        skill.textContent = skillLabel;
+        row.append(character, skill);
+        crew.append(row);
+      }
       const copy = document.createElement("span");
       copy.className = "lineup-card-copy";
-      copy.append(title, detail);
+      copy.append(title, crew);
       button.append(ship, copy);
       button.onclick = () => {
         selectedLineup = lineup.id;
