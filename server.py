@@ -1596,6 +1596,10 @@ async def websocket_endpoint(
 
                 if skill == "destroyer":
 
+                    if f"{row},{col}" in enemy["reef_cells"]:
+                        await ws.send_json({"type": "error", "message": REEF_TARGET_MESSAGE})
+                        continue
+
                     neighbors = []
 
                     for dr in [
@@ -1633,6 +1637,7 @@ async def websocket_endpoint(
                                 0 <= r < BOARD_SIZE
                                 and
                                 0 <= c < BOARD_SIZE
+                                and f"{r},{c}" not in enemy["reef_cells"]
                             ):
 
                                 neighbors.append(
@@ -1689,7 +1694,7 @@ async def websocket_endpoint(
                             continue
 
 
-                        _, _, sunk_name = attack_cell(enemy, r, c)
+                        _, _, sunk_name = attack_cell(enemy, r, c, allow_reef=False)
 
                         if (
                             sunk_name

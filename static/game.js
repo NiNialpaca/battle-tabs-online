@@ -4,7 +4,7 @@ const SHIP_TYPES = [
     name: "Destroyer",
     size: 2,
     cooldown: 3,
-    description: "攻擊指定格，再從周圍 8 格隨機攻擊最多 4 格；已攻擊過的格子會略過。",
+    description: "攻擊指定格，再從周圍隨機攻擊最多 4 格。礁岩不能瞄準，追加攻擊會略過礁岩與打過的格子。",
     sprite: "/static/images/ships/character-ship-sprites.png",
     logo: "/static/images/ships/character-line-logos.png"
   },
@@ -4084,7 +4084,7 @@ function onEnemyClick(
     return;
   }
 
-  if (!selectedSkill) {
+  if (!selectedSkill || selectedSkill === "destroyer") {
     const target = key(row, col);
     if (latestState.enemy_reefs.some(reef => reef.cells.includes(target))) {
       document.getElementById("statusText").textContent = "請選擇沒有礁岩的格子。";
