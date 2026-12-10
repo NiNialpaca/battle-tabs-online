@@ -59,6 +59,7 @@ SHIP_DEFS = {
 
 
 BOARD_SIZE = 10
+REEF_TARGET_MESSAGE = "請選擇沒有礁岩的格子。"
 LINEUPS = {"nailong", "tidewatch", "dawn", "blacktide"}
 
 REEF_SHAPES = (
@@ -627,12 +628,16 @@ def attack_cell(
     row,
     col,
     *,
-    redirect=True
+    redirect=True,
+    allow_reef=True
 ):
 
     cell_key = (
         f"{row},{col}"
     )
+
+    if not allow_reef and cell_key in enemy["reef_cells"]:
+        return False, REEF_TARGET_MESSAGE, None
 
     if (
         cell_key
@@ -700,6 +705,7 @@ def attack_cell(
                 enemy[
                     "attacks_received"
                 ]
+                and (allow_reef or f"{r},{c}" not in enemy["reef_cells"])
             )
         ]
 
@@ -1401,7 +1407,8 @@ async def websocket_endpoint(
                     attack_cell(
                         enemy,
                         row,
-                        col
+                        col,
+                        allow_reef=False
                     )
                 )
 

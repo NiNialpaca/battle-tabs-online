@@ -4084,6 +4084,14 @@ function onEnemyClick(
     return;
   }
 
+  if (!selectedSkill) {
+    const target = key(row, col);
+    if (latestState.enemy_reefs.some(reef => reef.cells.includes(target))) {
+      document.getElementById("statusText").textContent = "請選擇沒有礁岩的格子。";
+      return;
+    }
+  }
+
 
   if (
     !socket
