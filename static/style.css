@@ -2264,15 +2264,26 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 
 #lineupScreen .lineup-option {
   position: relative;
-  grid-template-columns: 48px minmax(0, 1fr);
-  align-items: center;
-  gap: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
   min-height: 64px;
   margin-inline-end: var(--lineup-tab-gap);
   padding: 8px 10px;
   border-color: #9ac1e34d;
   color: #f0f8ff;
   background: #162e48;
+  text-align: center;
+}
+
+#lineupScreen .lineup-option strong {
+  font-size: clamp(16px, 2.25vw, 20px);
+  line-height: 1.2;
+}
+
+#lineupScreen .lineup-option[aria-pressed="true"] strong {
+  color: var(--fleet-accent);
 }
 
 #lineupScreen .lineup-option:enabled:hover,
@@ -2323,9 +2334,10 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 
 .lineup-option-ship {
   display: block;
-  width: 100%;
-  height: 36px;
+  width: min(100%, 112px);
+  height: clamp(48px, 7vw, 64px);
   object-fit: contain;
+  filter: drop-shadow(0 4px 6px #061120ad);
 }
 
 .lineup-option-ship--nailong {
@@ -2432,20 +2444,17 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   .lineup-browser {
     --lineup-tab-gap: 6px;
     --lineup-join-radius: 6px;
-    grid-template-columns: clamp(82px, 23vw, 118px) minmax(0, 1fr);
+    grid-template-columns: clamp(88px, 23vw, 128px) minmax(0, 1fr);
   }
   #lineupScreen .lineup-option {
-    grid-template-columns: 1fr;
-    justify-items: center;
-    gap: 3px;
+    gap: 5px;
     padding: 7px 4px;
-    text-align: center;
   }
   #lineupScreen .lineup-option[aria-pressed="true"] {
     padding-inline-end: calc(5px + var(--lineup-tab-gap));
   }
-  #lineupScreen .lineup-option strong { font-size: .78rem; }
-  .lineup-option-ship { height: 26px; }
+  #lineupScreen .lineup-option strong { font-size: .875rem; }
+  .lineup-option-ship { height: 38px; }
   .lineup-fleet-ships { grid-template-columns: 1fr; }
   .lineup-footer .primary-btn { width: 100%; }
 }
