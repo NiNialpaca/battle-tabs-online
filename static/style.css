@@ -2240,15 +2240,18 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 }
 
 .lineup-browser {
+  --lineup-panel-bg: #11273e;
+  --lineup-tab-gap: 12px;
   display: grid;
-  grid-template-columns: clamp(148px, 19vw, 200px) minmax(0, 1fr);
-  align-items: start;
-  gap: clamp(16px, 3vw, 32px);
+  grid-template-columns: clamp(164px, 20vw, 200px) minmax(0, 1fr);
+  isolation: isolate;
 }
 
 #lineupScreen .lineup-options {
   grid-template-columns: minmax(0, 1fr);
+  align-content: start;
   gap: 9px;
+  padding-block: 18px;
 }
 
 #lineupScreen [data-fleet] {
@@ -2260,10 +2263,12 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 #lineupScreen [data-fleet="blacktide"] { --fleet-accent: #caa6e4; }
 
 #lineupScreen .lineup-option {
+  position: relative;
   grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
   gap: 8px;
   min-height: 64px;
+  margin-inline-end: var(--lineup-tab-gap);
   padding: 8px 10px;
   border-color: #9ac1e34d;
   color: #f0f8ff;
@@ -2276,8 +2281,28 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 }
 
 #lineupScreen .lineup-option[aria-pressed="true"] {
-  background: linear-gradient(135deg, #2b526b, #183652);
-  box-shadow: inset 3px 0 var(--fleet-accent);
+  z-index: 1;
+  margin-inline-end: 0;
+  padding-inline-end: calc(10px + var(--lineup-tab-gap));
+  border-inline-end: 0;
+  border-radius: 12px 0 0 12px;
+  background: var(--lineup-panel-bg);
+  box-shadow: none;
+  transform: none;
+}
+
+#lineupScreen .lineup-option[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset-block: 0;
+  inset-inline-end: -2px;
+  width: 3px;
+  background: inherit;
+  pointer-events: none;
+}
+
+#lineupScreen .lineup-option:focus-visible {
+  z-index: 2;
 }
 
 .lineup-option-ship {
@@ -2289,6 +2314,14 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 
 .lineup-option-ship--nailong {
   transform: scaleX(-1);
+}
+
+.lineup-fleet-details {
+  min-width: 0;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--fleet-accent);
+  border-radius: 18px;
+  background: var(--lineup-panel-bg);
 }
 
 .lineup-fleet-details h3 {
@@ -2373,8 +2406,8 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
     padding: 14px;
   }
   .lineup-browser {
-    grid-template-columns: clamp(76px, 23vw, 118px) minmax(0, 1fr);
-    gap: 10px;
+    --lineup-tab-gap: 6px;
+    grid-template-columns: clamp(82px, 23vw, 118px) minmax(0, 1fr);
   }
   #lineupScreen .lineup-option {
     grid-template-columns: 1fr;
@@ -2382,6 +2415,9 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
     gap: 3px;
     padding: 7px 4px;
     text-align: center;
+  }
+  #lineupScreen .lineup-option[aria-pressed="true"] {
+    padding-inline-end: calc(4px + var(--lineup-tab-gap));
   }
   #lineupScreen .lineup-option strong { font-size: .78rem; }
   .lineup-option-ship { height: 26px; }
