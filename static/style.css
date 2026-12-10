@@ -2381,6 +2381,21 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   background: linear-gradient(160deg, #1b3955, #132941 68%);
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .lineup-ship-card--entering {
+    animation: lineup-ship-enter 200ms ease-out backwards;
+  }
+
+  .lineup-ship-card--entering:nth-child(2) { animation-delay: 25ms; }
+  .lineup-ship-card--entering:nth-child(3) { animation-delay: 50ms; }
+  .lineup-ship-card--entering:nth-child(4) { animation-delay: 75ms; }
+}
+
+@keyframes lineup-ship-enter {
+  from { opacity: .45; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
 .lineup-ship-image {
   display: block;
   width: 100%;

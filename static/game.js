@@ -209,11 +209,13 @@ function renderLineupFleet() {
   if (details.dataset.fleet === selectedLineup) return;
 
   const fleet = LINEUPS.find(lineup => lineup.id === selectedLineup);
+  const switchingFleet = Boolean(details.dataset.fleet);
   details.dataset.fleet = fleet.id;
   document.getElementById("lineupFleetName").textContent = fleet.name;
   const cards = SHIP_TYPES.map(({ id, skillLabel, description }) => {
     const card = document.createElement("article");
     card.className = "lineup-ship-card";
+    card.classList.toggle("lineup-ship-card--entering", switchingFleet);
 
     const ship = CREW_COMPOSITE_SHIPS[fleet.id][id];
     const image = document.createElement("img");
