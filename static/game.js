@@ -53,10 +53,10 @@ let setupReefs = [];
 let setupReefCells = new Set();
 
 const LINEUPS = [
-  { id: "nailong", name: "奶家大軍", characters: { destroyer: "奶蛋", radar: "奶蛇", shield: "奶雞", missile: "奶蛙" } },
-  { id: "tidewatch", name: "星際遠征隊", characters: { destroyer: "零音-01", radar: "雷序-02", shield: "光羽-03", missile: "星隼-04" } },
-  { id: "dawn", name: "晨港出航隊", characters: { destroyer: "顧凌舟", radar: "蘇青禾", shield: "沈朝雨", missile: "白雲程" } },
-  { id: "blacktide", name: "黑潮掠奪團", characters: { destroyer: "Scarlett", radar: "Atlas", shield: "Drake", missile: "Mira" } }
+  { id: "nailong", name: "奶家大軍" },
+  { id: "tidewatch", name: "星際遠征隊" },
+  { id: "dawn", name: "晨港出航隊" },
+  { id: "blacktide", name: "黑潮掠奪團" }
 ];
 
 const SHIP_DISPLAY_NAMES = {
@@ -204,6 +204,39 @@ let opponentLineupConfirmed = false;
 
 const confirmLineupBtn = document.getElementById("confirmLineupBtn");
 
+function renderLineupFleet() {
+  const details = document.getElementById("lineupFleetDetails");
+  if (details.dataset.fleet === selectedLineup) return;
+
+  const fleet = LINEUPS.find(lineup => lineup.id === selectedLineup);
+  details.dataset.fleet = fleet.id;
+  document.getElementById("lineupFleetName").textContent = fleet.name;
+  const cards = SHIP_TYPES.map(({ id, skillLabel, description }) => {
+    const card = document.createElement("article");
+    card.className = "lineup-ship-card";
+
+    const ship = CREW_COMPOSITE_SHIPS[fleet.id][id];
+    const image = document.createElement("img");
+    image.className = "lineup-ship-image";
+    image.src = ship.src;
+    image.width = ship.width;
+    image.height = ship.height;
+    image.alt = "";
+
+    const name = document.createElement("h4");
+    name.textContent = getShipDisplayName(id, fleet.id);
+    const skill = document.createElement("span");
+    skill.className = "lineup-ship-skill";
+    skill.textContent = skillLabel;
+    const summary = document.createElement("p");
+    summary.textContent = description;
+
+    card.append(image, name, skill, summary);
+    return card;
+  });
+  document.getElementById("lineupFleetShips").replaceChildren(...cards);
+}
+
 function renderLineupPicker() {
   const options = document.getElementById("lineupOptions");
   if (!options.childElementCount) {
@@ -212,34 +245,19 @@ function renderLineupPicker() {
       button.type = "button";
       button.className = "lineup-option";
       button.dataset.fleet = lineup.id;
+      button.setAttribute("aria-controls", "lineupFleetDetails");
 
       const ship = document.createElement("img");
-      ship.className = "lineup-card-ship";
+      ship.className = "lineup-option-ship";
       const representativeShipId = lineup.id === "nailong" ? "missile" : "destroyer";
-      if (lineup.id === "nailong") ship.classList.add("lineup-card-ship--nailong");
+      if (lineup.id === "nailong") ship.classList.add("lineup-option-ship--nailong");
       ship.src = CREW_COMPOSITE_SHIPS[lineup.id]?.[representativeShipId].src
         || getNailongAsset("shield", "sprite");
       ship.alt = "";
 
       const title = document.createElement("strong");
       title.textContent = lineup.name;
-      const crew = document.createElement("span");
-      crew.className = "lineup-card-crew";
-      for (const { id, skillLabel } of SHIP_TYPES) {
-        const row = document.createElement("span");
-        row.className = "lineup-card-crew-row";
-        const character = document.createElement("span");
-        character.textContent = lineup.characters[id];
-        const skill = document.createElement("span");
-        skill.className = "lineup-card-skill";
-        skill.textContent = skillLabel;
-        row.append(character, skill);
-        crew.append(row);
-      }
-      const copy = document.createElement("span");
-      copy.className = "lineup-card-copy";
-      copy.append(title, crew);
-      button.append(ship, copy);
+      button.append(ship, title);
       button.onclick = () => {
         selectedLineup = lineup.id;
         renderLineupPicker();
@@ -253,6 +271,7 @@ function renderLineupPicker() {
     button.setAttribute("aria-pressed", String(button.dataset.fleet === selectedLineup));
     button.disabled = locked;
   }
+  renderLineupFleet();
   confirmLineupBtn.disabled = locked;
   confirmLineupBtn.textContent = lineupConfirmed ? "已確認艦隊" : "確認艦隊";
   document.getElementById("lineupStatus").textContent = lineupSubmitting

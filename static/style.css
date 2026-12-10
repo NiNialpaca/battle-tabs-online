@@ -2203,7 +2203,7 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 }
 
 #lineupScreen {
-  width: min(1030px, calc(100% - 32px));
+  width: min(1180px, calc(100% - 32px));
   margin: 0 auto 32px;
   padding: clamp(18px, 4vw, 38px);
   border: 1px solid #9cc8e73d;
@@ -2239,27 +2239,36 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   color: #acc8dd;
 }
 
-#lineupScreen .lineup-options {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
+.lineup-browser {
+  display: grid;
+  grid-template-columns: clamp(148px, 19vw, 200px) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(16px, 3vw, 32px);
 }
+
+#lineupScreen .lineup-options {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+}
+
+#lineupScreen [data-fleet] {
+  --fleet-accent: #60d6eb;
+}
+
+#lineupScreen [data-fleet="nailong"] { --fleet-accent: #f0c46d; }
+#lineupScreen [data-fleet="dawn"] { --fleet-accent: #f59d78; }
+#lineupScreen [data-fleet="blacktide"] { --fleet-accent: #caa6e4; }
 
 #lineupScreen .lineup-option {
-  --fleet-accent: #60d6eb;
-  display: grid;
-  grid-template-columns: minmax(105px, 1fr) minmax(0, 1fr);
+  grid-template-columns: 48px minmax(0, 1fr);
   align-items: center;
-  gap: 14px;
-  min-height: 130px;
-  padding: 12px;
+  gap: 8px;
+  min-height: 64px;
+  padding: 8px 10px;
   border-color: #9ac1e34d;
   color: #f0f8ff;
-  background: linear-gradient(135deg, #1e3d58, #152b43);
+  background: #162e48;
 }
-
-#lineupScreen .lineup-option[data-fleet="nailong"] { --fleet-accent: #f0c46d; }
-#lineupScreen .lineup-option[data-fleet="dawn"] { --fleet-accent: #f59d78; }
-#lineupScreen .lineup-option[data-fleet="blacktide"] { --fleet-accent: #caa6e4; }
 
 #lineupScreen .lineup-option:enabled:hover,
 #lineupScreen .lineup-option[aria-pressed="true"] {
@@ -2268,63 +2277,74 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 
 #lineupScreen .lineup-option[aria-pressed="true"] {
   background: linear-gradient(135deg, #2b526b, #183652);
-  box-shadow: 0 0 0 2px color-mix(in srgb, var(--fleet-accent), transparent 65%);
+  box-shadow: inset 3px 0 var(--fleet-accent);
 }
 
-.lineup-card-ship {
+.lineup-option-ship {
   display: block;
   width: 100%;
-  height: clamp(74px, 10vw, 108px);
+  height: 36px;
   object-fit: contain;
-  filter: drop-shadow(0 7px 9px #071326a8);
 }
 
-#lineupScreen .lineup-card-ship--nailong {
+.lineup-option-ship--nailong {
   transform: scaleX(-1);
 }
 
-.lineup-card-copy {
-  display: grid;
-  gap: 5px;
-  min-width: 0;
-}
-
-#lineupScreen .lineup-card-copy strong {
-  color: #f5fbff;
-  font-size: clamp(16px, 2.2vw, 21px);
+.lineup-fleet-details h3 {
+  margin: 0 0 12px;
+  color: var(--fleet-accent);
+  font-size: clamp(20px, 3vw, 28px);
   line-height: 1.25;
 }
 
-#lineupScreen .lineup-card-copy span {
-  color: #bfd6e9;
-  font-size: .82rem;
-}
-
-.lineup-card-crew {
+.lineup-fleet-ships {
   display: grid;
-  gap: 3px;
-  margin-top: 3px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
-.lineup-card-crew-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 6px;
+.lineup-ship-card {
+  min-width: 0;
+  padding: 12px 14px 14px;
+  border: 1px solid #9cc8e73d;
+  border-radius: 14px;
+  background: linear-gradient(160deg, #1b3955, #132941 68%);
 }
 
-.lineup-card-crew-row > span:first-child {
+.lineup-ship-image {
+  display: block;
+  width: 100%;
+  height: clamp(82px, 11vw, 128px);
+  margin-bottom: 7px;
+  object-fit: contain;
+  filter: drop-shadow(0 6px 8px #071326a8);
+}
+
+.lineup-ship-card h4 {
+  margin: 0 0 5px;
+  color: #f5fbff;
+  font-size: clamp(15px, 1.8vw, 19px);
+  line-height: 1.3;
   overflow-wrap: anywhere;
 }
 
-#lineupScreen .lineup-card-copy .lineup-card-skill {
-  padding: 1px 6px;
+.lineup-ship-skill {
+  display: inline-block;
+  padding: 2px 7px;
   border: 1px solid color-mix(in srgb, var(--fleet-accent), transparent 62%);
   border-radius: 6px;
   background: #0d22358c;
   color: var(--fleet-accent);
   font-size: .75rem;
   white-space: nowrap;
+}
+
+.lineup-ship-card p {
+  margin: 6px 0 0;
+  color: #bfd6e9;
+  font-size: .82rem;
+  line-height: 1.5;
 }
 
 .lineup-footer {
@@ -2348,16 +2368,25 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 }
 
 @media (max-width: 660px) {
-  #lineupScreen .lineup-options { grid-template-columns: 1fr; }
-  #lineupScreen .lineup-option { min-height: 96px; }
-  .lineup-footer .primary-btn { width: 100%; }
-}
-
-@media (max-width: 380px) {
-  #lineupScreen .lineup-option {
-    grid-template-columns: minmax(64px, .65fr) minmax(0, 1fr);
+  #lineupScreen {
+    width: calc(100% - 20px);
+    padding: 14px;
+  }
+  .lineup-browser {
+    grid-template-columns: clamp(76px, 23vw, 118px) minmax(0, 1fr);
     gap: 10px;
   }
+  #lineupScreen .lineup-option {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 3px;
+    padding: 7px 4px;
+    text-align: center;
+  }
+  #lineupScreen .lineup-option strong { font-size: .78rem; }
+  .lineup-option-ship { height: 26px; }
+  .lineup-fleet-ships { grid-template-columns: 1fr; }
+  .lineup-footer .primary-btn { width: 100%; }
 }
 
 #setupScreen .fleet-panel {

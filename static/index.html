@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=lineup-skill-labels-1" />
+  <link rel="stylesheet" href="/static/style.css?v=lineup-fleet-details-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -157,7 +157,13 @@
         <h2 id="lineupHeading">選擇艦隊</h2>
         <p class="muted">雙方都確認艦隊後，即可進入部署。</p>
       </header>
-      <div id="lineupOptions" class="lineup-options" aria-label="可選艦隊"></div>
+      <div class="lineup-browser">
+        <div id="lineupOptions" class="lineup-options" role="group" aria-label="可選艦隊"></div>
+        <section id="lineupFleetDetails" class="lineup-fleet-details" aria-labelledby="lineupFleetName">
+          <h3 id="lineupFleetName" aria-live="polite"></h3>
+          <div id="lineupFleetShips" class="lineup-fleet-ships"></div>
+        </section>
+      </div>
       <div class="lineup-footer">
         <p id="lineupStatus" aria-live="polite"></p>
         <button id="confirmLineupBtn" class="primary-btn" type="button">確認艦隊</button>
@@ -258,6 +264,6 @@
   </main>
 </div>
 <script src="/static/attack-impact.js?v=ship-impact-1"></script>
-<script src="/static/game.js?v=lineup-skill-labels-1"></script>
+<script src="/static/game.js?v=lineup-fleet-details-1"></script>
 </body>
 </html>
