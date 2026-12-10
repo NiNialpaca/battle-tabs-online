@@ -2211,8 +2211,8 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   border: 1px solid #7898ae;
   border-radius: 20px;
   background:
-    radial-gradient(ellipse at 8% 6%, #24607866, transparent 46%),
-    linear-gradient(145deg, #142c47, #0b1729 78%);
+    radial-gradient(ellipse at 86% 0%, #28546b 0%, transparent 44%),
+    linear-gradient(150deg, #18364c, #0b1b2e 72%);
   box-shadow: 0 24px 64px #030a15a3, inset 0 0 0 5px #081928a8;
 }
 
@@ -2285,9 +2285,10 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 .lineup-room {
   width: fit-content;
   padding: 5px 10px;
-  border: 1px solid #a5cce744;
+  border: 1px solid #bca67670;
   border-radius: 20px;
-  color: #c5def0;
+  background: #091d2ea6;
+  color: #e6d8b6;
   font-size: .82rem;
 }
 
