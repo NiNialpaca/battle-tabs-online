@@ -1694,8 +1694,7 @@ function handleMessage(msg) {
         "battle"
       );
 
-      renderBattle();
-      animateNewAttacks(previousState, latestState);
+      renderBattleWithAttacks(previousState, latestState);
     }
 
 
@@ -1706,8 +1705,7 @@ function handleMessage(msg) {
     ) {
 
       if (previousState?.phase === "battle") {
-        renderBattle();
-        animateNewAttacks(previousState, latestState);
+        renderBattleWithAttacks(previousState, latestState);
       }
       const finishedState = latestState;
       const delay = battleEffectsUntil - performance.now();
@@ -3548,7 +3546,7 @@ if (confirmSetupBtn) {
 // 戰鬥畫面
 // ======================================================
 
-function renderReefs(board, reefs = [], attacks = {}) {
+function renderReefs(board, reefs = []) {
   if (!board) return;
 
   for (const reef of reefs) {
@@ -3584,13 +3582,26 @@ function renderReefs(board, reefs = [], attacks = {}) {
       const cell = getBoardCell(board, row, col);
       if (!cell) continue;
 
-      const blocked = attacks[position] === "reef";
       cell.classList.add("reef-cell");
-      cell.classList.toggle("reef-blocked", blocked);
-      const reading = cell.classList.contains("radar-center") ? `，雷達讀數 ${cell.textContent}` : "";
-      cell.title = `${art.name}${blocked ? "（已擋下攻擊）" : ""}${reading}`;
+      cell.dataset.reefName = art.name;
+      cell.title = art.name;
       cell.setAttribute("aria-label", cell.title);
     }
+  }
+}
+
+function renderAttackMark(cell, outcome, radarNumber) {
+  if (outcome === "hit" || outcome === "miss") cell.classList.add(outcome);
+  if (radarNumber !== undefined) {
+    cell.classList.add("radar-center");
+    cell.textContent = radarNumber;
+  }
+  if (outcome === "reef") cell.classList.add("reef-blocked");
+  if (cell.dataset.reefName && (outcome === "reef" || radarNumber !== undefined)) {
+    const blocked = outcome === "reef" ? "（已擋下攻擊）" : "";
+    const reading = radarNumber === undefined ? "" : `，雷達讀數 ${radarNumber}`;
+    cell.title = `${cell.dataset.reefName}${blocked}${reading}`;
+    cell.setAttribute("aria-label", cell.title);
   }
 }
 
@@ -3715,168 +3726,24 @@ function renderBattle() {
   );
 
 
-  // ====================================================
-  // 自己棋盤
-  // ====================================================
+  renderReefs(ownBoard, state.own_reefs);
+  renderReefs(enemyBoard, state.enemy_reefs);
 
-  const ownShipCells =
-    new Set(
-      state.own_ships.flatMap(
-        ship =>
-          ship.cells
-      )
-    );
-
-
-  if (ownBoard) {
-
-    [
-      ...ownBoard.children
-    ].forEach(
-      cell => {
-
-        const cellKey =
-          key(
-            Number(
-              cell.dataset.row
-            ),
-            Number(
-              cell.dataset.col
-            )
-          );
-
-
-        if (
-          ownShipCells.has(
-            cellKey
-          )
-        ) {
-
-          cell.classList.add(
-            "ship"
-          );
-        }
-
-
-        const attackState =
-          state.own_attacks[
-            cellKey
-          ];
-
-
-        if (
-          attackState ===
-          "hit"
-        ) {
-
-          cell.classList.add(
-            "hit"
-          );
-        }
-
-
-        if (
-          attackState ===
-          "miss"
-        ) {
-
-          cell.classList.add(
-            "miss"
-          );
-        }
-      }
-    );
+  const ownShipCells = new Set(state.own_ships.flatMap(ship => ship.cells));
+  for (const cell of ownBoard.querySelectorAll(".cell")) {
+    const target = key(cell.dataset.row, cell.dataset.col);
+    if (ownShipCells.has(target)) cell.classList.add("ship");
+    if (!pendingAttackCells.ownBoard.has(target)) renderAttackMark(cell, state.own_attacks[target]);
   }
+  renderShipSprites(ownBoard, state.own_ships);
 
-
-  renderShipSprites(
-    ownBoard,
-    state.own_ships
-  );
-
-
-  // ====================================================
-  // 敵方棋盤
-  // ====================================================
-
-  if (enemyBoard) {
-
-    [
-      ...enemyBoard.children
-    ].forEach(
-      cell => {
-
-        const cellKey =
-          key(
-            Number(
-              cell.dataset.row
-            ),
-            Number(
-              cell.dataset.col
-            )
-          );
-
-
-        const attackState =
-          state.enemy_attacks[
-            cellKey
-          ];
-
-
-        if (
-          attackState ===
-          "hit"
-        ) {
-
-          cell.classList.add(
-            "hit"
-          );
-        }
-
-
-        if (
-          attackState ===
-          "miss"
-        ) {
-
-          cell.classList.add(
-            "miss"
-          );
-        }
-
-
-        // Radar 中心
-        if (
-          state.radar_numbers
-          &&
-          state.radar_numbers[
-            cellKey
-          ]
-          !==
-          undefined
-        ) {
-
-          cell.classList.add(
-            "radar-center"
-          );
-
-
-          cell.textContent =
-            state.radar_numbers[
-              cellKey
-            ];
-        }
-
-
-        cell.disabled =
-          !state.is_your_turn;
-      }
-    );
+  for (const cell of enemyBoard.querySelectorAll(".cell")) {
+    const target = key(cell.dataset.row, cell.dataset.col);
+    if (!pendingAttackCells.enemyBoard.has(target)) {
+      renderAttackMark(cell, state.enemy_attacks[target], state.radar_numbers?.[target]);
+    }
+    cell.disabled = !state.is_your_turn;
   }
-
-
-  renderReefs(ownBoard, state.own_reefs, state.own_attacks);
-  renderReefs(enemyBoard, state.enemy_reefs, state.enemy_attacks);
 
   renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], normalizeLineup(state.enemy_lineup));
 
@@ -4109,6 +3976,7 @@ const ATTACK_STAGGER_MS = 120;
 const WATER_SPLASH_MS = 650;
 const SHIP_HIT_MS = 850;
 const attackMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+const pendingAttackCells = { ownBoard: new Set(), enemyBoard: new Set() };
 let battleEffectsUntil = 0;
 
 function playFireSound(volume = 0.72) {
@@ -4122,31 +3990,50 @@ function playFireSound(volume = 0.72) {
   });
 }
 
-function animateNewAttacks(previousState, state) {
-  if (previousState?.phase !== "battle") return;
+function renderBattleWithAttacks(previousState, state) {
+  if (previousState?.phase !== "battle") {
+    renderBattle();
+    return;
+  }
 
   // Only animate newly resolved shots, including targets redirected by shields.
-  for (const [boardId, field, outgoing] of [
+  const groups = [
     ["enemyBoard", "enemy_attacks", true],
     ["ownBoard", "own_attacks", false]
-  ]) {
-    const newTargets = Object.keys(state[field]).filter(cell => !previousState[field][cell]);
-    if (!newTargets.length) continue;
+  ].map(([boardId, field, outgoing]) => ({
+    boardId,
+    field,
+    outgoing,
+    targets: Object.keys(state[field]).filter(cell => !previousState[field][cell])
+  }));
+  const reducedMotion = attackMotion.matches;
+  if (!reducedMotion) {
+    for (const { boardId, targets } of groups) {
+      for (const target of targets) pendingAttackCells[boardId].add(target);
+    }
+  }
+  renderBattle();
+
+  for (const { boardId, field, outgoing, targets } of groups) {
+    if (!targets.length) continue;
 
     const board = document.getElementById(boardId);
     const panel = board.parentElement;
     const bounds = panel.getBoundingClientRect();
-    newTargets.forEach((target, index) => {
+    targets.forEach((target, index) => {
       const delay = index * ATTACK_STAGGER_MS;
       const playLaunch = () => playFireSound(Math.min(0.58 + index * 0.085, 0.95));
-      if (attackMotion.matches) {
+      if (reducedMotion) {
         if (outgoing) window.setTimeout(playLaunch, delay);
         return;
       }
 
-      const [row, col] = target.split(",");
-      const cell = board.querySelector(`[data-row="${row}"][data-col="${col}"]`);
-      if (!cell) return;
+      const [row, col] = target.split(",").map(Number);
+      const cell = getBoardCell(board, row, col);
+      if (!cell) {
+        pendingAttackCells[boardId].delete(target);
+        return;
+      }
 
       const rect = cell.getBoundingClientRect();
       const effect = document.createElement("span");
@@ -4165,20 +4052,32 @@ function animateNewAttacks(previousState, state) {
       const outcome = state[field][target];
       const impactDuration = { hit: SHIP_HIT_MS, miss: WATER_SPLASH_MS }[outcome] ?? 0;
       const effectDuration = delay + ATTACK_FLIGHT_MS + impactDuration;
-      if (impactDuration) {
-        missile.addEventListener("animationend", () => {
-          const impact = document.createElement("canvas");
-          impact.className = "attack-impact";
-          impact.dataset.outcome = outcome;
-          impact.width = 540;
-          impact.height = 380;
-          effect.append(impact);
-          playAttackImpact(impact, outcome, impactDuration, () => effect.remove());
-        }, { once: true });
-      }
+      const revealTarget = () => {
+        if (!pendingAttackCells[boardId].delete(target)) return;
+        const currentCell = getBoardCell(board, row, col);
+        const radarNumber = outgoing ? latestState?.radar_numbers?.[target] : undefined;
+        if (currentCell) renderAttackMark(currentCell, outcome, radarNumber);
+      };
+      missile.addEventListener("animationend", () => {
+        revealTarget();
+        if (!impactDuration) {
+          effect.remove();
+          return;
+        }
+        const impact = document.createElement("canvas");
+        impact.className = "attack-impact";
+        impact.dataset.outcome = outcome;
+        impact.width = 540;
+        impact.height = 380;
+        effect.append(impact);
+        playAttackImpact(impact, outcome, impactDuration, () => effect.remove());
+      }, { once: true });
       effect.append(missile);
       panel.append(effect);
-      window.setTimeout(() => effect.remove(), effectDuration + 100);
+      window.setTimeout(() => {
+        revealTarget();
+        effect.remove();
+      }, effectDuration + 100);
       battleEffectsUntil = Math.max(battleEffectsUntil, performance.now() + effectDuration);
     });
   }
