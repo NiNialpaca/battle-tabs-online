@@ -2242,6 +2242,7 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 .lineup-browser {
   --lineup-panel-bg: #11273e;
   --lineup-tab-gap: 12px;
+  --lineup-join-radius: 12px;
   display: grid;
   grid-template-columns: clamp(164px, 20vw, 200px) minmax(0, 1fr);
   isolation: isolate;
@@ -2281,8 +2282,8 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 
 #lineupScreen .lineup-option[aria-pressed="true"] {
   z-index: 1;
-  margin-inline-end: 0;
-  padding-inline-end: calc(10px + var(--lineup-tab-gap));
+  margin-inline-end: -1px;
+  padding-inline-end: calc(11px + var(--lineup-tab-gap));
   border-inline-end: 0;
   border-radius: 12px 0 0 12px;
   background: var(--lineup-panel-bg);
@@ -2290,14 +2291,30 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   transform: none;
 }
 
-#lineupScreen .lineup-option[aria-pressed="true"]::after {
+#lineupScreen .lineup-option[aria-pressed="true"]:not(:first-child)::before,
+#lineupScreen .lineup-option[aria-pressed="true"]:not(:last-child)::after {
   content: "";
   position: absolute;
-  inset-block: 0;
-  inset-inline-end: -2px;
-  width: 3px;
-  background: inherit;
+  inset-inline-end: 0;
+  width: calc(var(--lineup-join-radius) + 1px);
+  height: calc(var(--lineup-join-radius) + 1px);
   pointer-events: none;
+  background: radial-gradient(
+    circle at left var(--join-origin),
+    transparent calc(var(--lineup-join-radius) - 1px),
+    var(--fleet-accent) var(--lineup-join-radius),
+    var(--lineup-panel-bg) calc(var(--lineup-join-radius) + .5px)
+  );
+}
+
+#lineupScreen .lineup-option[aria-pressed="true"]::before {
+  --join-origin: top;
+  inset-block-end: 100%;
+}
+
+#lineupScreen .lineup-option[aria-pressed="true"]::after {
+  --join-origin: bottom;
+  inset-block-start: 100%;
 }
 
 #lineupScreen .lineup-option:focus-visible {
@@ -2414,6 +2431,7 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   }
   .lineup-browser {
     --lineup-tab-gap: 6px;
+    --lineup-join-radius: 6px;
     grid-template-columns: clamp(82px, 23vw, 118px) minmax(0, 1fr);
   }
   #lineupScreen .lineup-option {
@@ -2424,7 +2442,7 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
     text-align: center;
   }
   #lineupScreen .lineup-option[aria-pressed="true"] {
-    padding-inline-end: calc(4px + var(--lineup-tab-gap));
+    padding-inline-end: calc(5px + var(--lineup-tab-gap));
   }
   #lineupScreen .lineup-option strong { font-size: .78rem; }
   .lineup-option-ship { height: 26px; }
