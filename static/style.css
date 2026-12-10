@@ -2208,12 +2208,29 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   width: min(1180px, calc(100% - 32px));
   margin: 0 auto 32px;
   padding: clamp(18px, 4vw, 38px);
-  border: 1px solid #9cc8e73d;
-  border-radius: 24px;
+  border: 1px solid #7898ae;
+  border-radius: 20px;
   background:
     radial-gradient(ellipse at 8% 6%, #24607866, transparent 46%),
     linear-gradient(145deg, #142c47, #0b1729 78%);
-  box-shadow: 0 24px 64px #030a15a3, inset 0 1px #d4eeff1a;
+  box-shadow: 0 24px 64px #030a15a3, inset 0 0 0 5px #081928a8;
+}
+
+#lineupScreen::before {
+  --lineup-rivet: radial-gradient(circle, #d9c69a 0 1px, #4d6674 1.5px 3px, transparent 3.5px);
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 7px;
+  border: 1px solid #a7b9bd46;
+  border-block-color: #bdac7f6b;
+  border-radius: 14px;
+  background:
+    var(--lineup-rivet) top left / 13px 13px no-repeat,
+    var(--lineup-rivet) top right / 13px 13px no-repeat,
+    var(--lineup-rivet) bottom left / 13px 13px no-repeat,
+    var(--lineup-rivet) bottom right / 13px 13px no-repeat;
+  pointer-events: none;
 }
 
 .lineup-chart {
@@ -2505,7 +2522,7 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 @media (max-width: 660px) {
   #lineupScreen {
     width: calc(100% - 20px);
-    padding: 14px;
+    padding: 16px;
   }
   .lineup-chart::before { display: none; }
   .lineup-compass { opacity: .65; }
