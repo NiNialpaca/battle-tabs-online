@@ -2249,9 +2249,8 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 
 #lineupScreen .lineup-options {
   grid-template-columns: minmax(0, 1fr);
-  align-content: start;
+  grid-template-rows: repeat(4, minmax(64px, 1fr));
   gap: 9px;
-  padding-block: 18px;
 }
 
 #lineupScreen [data-fleet] {
@@ -2322,6 +2321,14 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   border: 1px solid var(--fleet-accent);
   border-radius: 18px;
   background: var(--lineup-panel-bg);
+}
+
+.lineup-browser:has(.lineup-option:first-child[aria-pressed="true"]) .lineup-fleet-details {
+  border-start-start-radius: 0;
+}
+
+.lineup-browser:has(.lineup-option:last-child[aria-pressed="true"]) .lineup-fleet-details {
+  border-end-start-radius: 0;
 }
 
 .lineup-fleet-details h3 {
