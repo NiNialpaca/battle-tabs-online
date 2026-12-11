@@ -56,7 +56,7 @@ const LINEUPS = [
   { id: "nailong", name: "奶家大軍" },
   { id: "tidewatch", name: "星際遠征隊" },
   { id: "dawn", name: "晨港出航隊" },
-  { id: "blacktide", name: "黑潮掠奪團" },
+  { id: "blacktide", name: "烏骸海盜團" },
   { id: "darkknights", name: "黑曜誓衛團" }
 ];
 
@@ -265,7 +265,9 @@ function renderLineupPicker() {
       const ship = document.createElement("img");
       ship.className = "lineup-option-ship";
       const representativeShipId = lineup.id === "nailong" ? "missile" : "destroyer";
-      if (lineup.id === "nailong") ship.classList.add("lineup-option-ship--nailong");
+      if (["nailong", "darkknights"].includes(lineup.id)) {
+        ship.classList.add(`lineup-option-ship--${lineup.id}`);
+      }
       ship.src = CREW_COMPOSITE_SHIPS[lineup.id]?.[representativeShipId].src
         || getNailongAsset("shield", "sprite");
       ship.alt = "";
