@@ -3066,6 +3066,16 @@ body[data-lineup="chiikawa"] #battleScreen {
   color: #262013;
 }
 
+#battleScreen #skillList:has(.skill-btn[aria-pressed="true"]) .skill-card:not(:has(.skill-btn[aria-pressed="true"])) {
+  opacity: .65;
+  filter: brightness(.8);
+}
+
+#battleScreen #skillList:has(.skill-btn[aria-pressed="true"]) .skill-card:not(:has(.skill-btn[aria-pressed="true"])):is(:hover, :focus-within) {
+  opacity: .9;
+  filter: brightness(.95);
+}
+
 /* Medium / split-screen: keep skills compact as 2 x 2 instead of long vertical cards */
 @media (max-width: 1050px) {
   #battleScreen .battle-boards-row {
