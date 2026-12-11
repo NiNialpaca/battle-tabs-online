@@ -2194,6 +2194,7 @@ function renderShipSprites(
         definition.size >= 3 && ["shield", "missile"].includes(ship.id)
           ? cellSize * 0.08
           : 0;
+      const lineupVerticalOffset = lineup === "darkknights" ? cellSize * 0.18 : 0;
 
 
       const angle =
@@ -2239,7 +2240,7 @@ function renderShipSprites(
         `${centerX - horizontalSpan / 2 - boardRect.left}px`;
 
       visual.style.top =
-        `${centerY - cellSize / 2 - boardRect.top - targetShipOffset}px`;
+        `${centerY - cellSize / 2 - boardRect.top - targetShipOffset - lineupVerticalOffset}px`;
 
       visual.style.width =
         `${horizontalSpan}px`;
