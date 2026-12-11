@@ -290,6 +290,7 @@ function renderLineupPicker() {
   }
   renderLineupFleet();
   confirmLineupBtn.disabled = lineupSubmitting;
+  confirmLineupBtn.classList.toggle("lineup-cancel-btn", lineupConfirmed);
   confirmLineupBtn.textContent = lineupConfirmed ? "取消選擇" : "確認艦隊";
   document.getElementById("lineupStatus").textContent = lineupSubmitting
     ? (lineupConfirmed ? "正在取消選擇…" : "正在確認艦隊…")

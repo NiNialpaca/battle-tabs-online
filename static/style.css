@@ -2522,6 +2522,16 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
   min-height: 44px;
 }
 
+.lineup-footer .lineup-cancel-btn {
+  background: linear-gradient(135deg, #ba3949, #992a3c);
+  color: #fff3f4;
+  box-shadow: 0 10px 25px #92203440;
+}
+
+.lineup-footer .lineup-cancel-btn:hover:not(:disabled) {
+  background: linear-gradient(135deg, #c34152, #a53043);
+}
+
 @media (max-width: 660px) {
   #lineupScreen {
     width: calc(100% - 20px);
