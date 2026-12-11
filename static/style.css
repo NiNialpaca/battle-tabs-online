@@ -3025,6 +3025,10 @@ body[data-lineup="chiikawa"] #battleScreen {
   transform: translate(-50%, -54%);
 }
 
+body[data-lineup="nailong"] #battleScreen .battle-board-panel {
+  background: transparent;
+}
+
 #battleScreen .battle-board-panel .board {
   margin-inline: auto;
 }
