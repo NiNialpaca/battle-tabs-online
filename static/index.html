@@ -115,7 +115,7 @@
               <p>輸入對方分享給你的 4 碼代碼。</p>
             </div>
             <div class="join-row">
-              <input id="roomCodeInput" maxlength="4" placeholder="輸入 4 碼房號" autocomplete="off" inputmode="text" autocapitalize="characters" spellcheck="false" />
+              <input id="roomCodeInput" maxlength="4" aria-label="房間代碼" placeholder="輸入 4 碼房號" autocomplete="off" inputmode="text" autocapitalize="characters" spellcheck="false" />
               <button id="joinRoomBtn" class="ghost-btn" type="button">加入房間</button>
             </div>
             <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
@@ -135,7 +135,7 @@
             <button class="menu-back-btn" type="button" data-lobby-back>← 返回主選單</button>
           </div>
 
-          <p id="lobbyStatus" class="muted lobby-status"></p>
+          <p id="lobbyStatus" class="muted lobby-status" role="status"></p>
         </div>
       </div>
     </section>
@@ -267,6 +267,6 @@
   </main>
 </div>
 <script src="/static/attack-impact.js?v=ship-impact-1"></script>
-<script src="/static/game.js?v=room-code-paste-1"></script>
+<script src="/static/game.js?v=lobby-inline-errors-1"></script>
 </body>
 </html>

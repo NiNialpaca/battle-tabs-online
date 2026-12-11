@@ -1775,6 +1775,11 @@ function handleMessage(msg) {
     "error"
   ) {
 
+    if (currentScreenName === "lobby") {
+      document.getElementById("lobbyStatus").textContent = msg.message;
+      return;
+    }
+
     if (currentScreenName === "lineup" && lineupSubmitting) {
       lineupSubmitting = false;
       renderLineupPicker();
