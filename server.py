@@ -1849,6 +1849,8 @@ async def websocket_endpoint(
 
 
                     attack_results = enemy["attacks_received"]
+                    center_key = f"{row},{col}"
+                    center_already_attacked = center_key in attack_results
                     previous_hits = sum(result == "hit" for result in attack_results.values())
 
                     sunk_ship_ids = []
@@ -1905,6 +1907,12 @@ async def websocket_endpoint(
                     message = (
                         f"飛彈掃射完成，共命中 {hits} 格。"
                     )
+                    if center_already_attacked:
+                        message += "中心格已攻擊過，本次略過。"
+                    elif center_key not in attack_results:
+                        message += "中心格的飛彈被護盾偏轉。"
+                    elif attack_results[center_key] == "reef":
+                        message += "中心格的飛彈被礁岩擋下。"
 
 
                     if fleet_destroyed(

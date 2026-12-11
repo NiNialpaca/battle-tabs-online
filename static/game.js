@@ -35,7 +35,7 @@ const SHIP_TYPES = [
     skillLabel: "十字飛彈",
     size: 4,
     cooldown: 4,
-    description: "攻擊指定格及其上下左右鄰格，最多 5 格；超出棋盤或已攻擊過的格子會略過。",
+    description: "攻擊中心與上下左右，最多 5 格。打過的格子會略過，護盾可偏轉首發飛彈。",
     sprite: "/static/images/ships/character-ship-sprites.png",
     logo: "/static/images/ships/character-line-logos.png"
   }
