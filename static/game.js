@@ -1755,6 +1755,14 @@ function handleMessage(msg) {
       return;
     }
 
+    if (currentScreenName === "setup") {
+      setupLocked = Boolean(latestState?.own_ready);
+      document.getElementById("setupStatus").textContent = "等待雙方完成部署";
+      renderSetup();
+      setSetupActionStatus(msg.message);
+      return;
+    }
+
     if (currentScreenName === "battle") {
       document.getElementById("statusText").textContent = msg.message;
       return;
