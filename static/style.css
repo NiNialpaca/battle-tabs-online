@@ -1971,6 +1971,11 @@ body[data-lineup] #setupBoard::after {
   font-size: 17px;
 }
 
+#setupPlacementCount {
+  margin: 0 0 10px;
+  font-size: .875rem;
+}
+
 #shipList {
   display: grid;
   gap: 8px;

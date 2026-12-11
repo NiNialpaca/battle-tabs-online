@@ -2596,6 +2596,9 @@ clearSetupDialog?.addEventListener("close", () => {
 function renderSetup() {
   if (clearSetupBtn) clearSetupBtn.disabled = setupLocked || setupShips.length === 0;
   if (rotateBtn) rotateBtn.disabled = setupLocked;
+  const progress = document.getElementById("setupPlacementCount");
+  const countText = `已放置 ${setupShips.length} / ${SHIP_TYPES.length} 艘`;
+  if (progress && progress.textContent !== countText) progress.textContent = countText;
   document.querySelectorAll("[data-formation]").forEach(button => {
     button.disabled = setupLocked || setupShips.length > 0;
     button.title = setupShips.length > 0 ? "清空目前部署後即可套用陣型" : "一鍵套用此陣型";
