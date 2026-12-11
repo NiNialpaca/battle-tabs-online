@@ -216,6 +216,7 @@ let lineupSubmitting = false;
 let opponentLineupConfirmed = false;
 
 const confirmLineupBtn = document.getElementById("confirmLineupBtn");
+const lineupOptions = document.getElementById("lineupOptions");
 
 function renderLineupFleet() {
   const details = document.getElementById("lineupFleetDetails");
@@ -253,7 +254,7 @@ function renderLineupFleet() {
 }
 
 function renderLineupPicker() {
-  const options = document.getElementById("lineupOptions");
+  const options = lineupOptions;
   if (!options.childElementCount) {
     for (const lineup of LINEUPS) {
       const button = document.createElement("button");
@@ -300,6 +301,24 @@ function renderLineupPicker() {
         ? "對手已確認艦隊。"
         : "選好後，按下確認艦隊。";
 }
+
+lineupOptions.addEventListener("keydown", event => {
+  const buttons = [...lineupOptions.querySelectorAll("button")];
+  const current = buttons.indexOf(event.target);
+  if (current < 0 || event.target.disabled) return;
+
+  let next;
+  switch (event.key) {
+    case "ArrowUp": next = (current + buttons.length - 1) % buttons.length; break;
+    case "ArrowDown": next = (current + 1) % buttons.length; break;
+    case "Home": next = 0; break;
+    case "End": next = buttons.length - 1; break;
+    default: return;
+  }
+  event.preventDefault();
+  buttons[next].focus();
+  buttons[next].click();
+});
 
 function showLineupSelection(state = null) {
   const entering = currentScreenName !== "lineup";
