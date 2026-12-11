@@ -1070,12 +1070,15 @@ function wsUrl() {
 }
 
 
+let lobbyRequestPending = false;
+
 function connectSocket(onOpen) {
 
   socket =
     new WebSocket(
       wsUrl()
     );
+  const connectedSocket = socket;
 
 
   socket.onopen =
@@ -1130,6 +1133,8 @@ function connectSocket(onOpen) {
   socket.onclose =
     () => {
 
+      if (connectedSocket !== socket) return;
+      lobbyRequestPending = false;
       if (intentionalClose) {
         return;
       }
@@ -1290,6 +1295,8 @@ if (createRoomBtn) {
 
   createRoomBtn.onclick =
     () => {
+      if (lobbyRequestPending) return;
+      lobbyRequestPending = true;
 
       const status =
         document.getElementById(
@@ -1387,6 +1394,7 @@ if (joinRoomBtn) {
 
   joinRoomBtn.onclick =
     () => {
+      if (lobbyRequestPending) return;
 
       const input =
         document.getElementById(
@@ -1439,6 +1447,7 @@ if (joinRoomBtn) {
       }
 
 
+      lobbyRequestPending = true;
       connectSocket(
         () => {
 
@@ -1471,6 +1480,7 @@ function handleMessage(msg) {
     msg.type ===
     "room_created"
   ) {
+    lobbyRequestPending = false;
 
     roomCode =
       msg.room_code;
@@ -1521,6 +1531,7 @@ function handleMessage(msg) {
     msg.type ===
     "joined_room"
   ) {
+    lobbyRequestPending = false;
 
     roomCode =
       msg.room_code;
@@ -1745,6 +1756,12 @@ function handleMessage(msg) {
   ) {
 
     if (currentScreenName === "lobby") {
+      if (lobbyRequestPending) {
+        const rejectedSocket = socket;
+        socket = null;
+        rejectedSocket?.close();
+      }
+      lobbyRequestPending = false;
       document.getElementById("lobbyStatus").textContent = msg.message;
       return;
     }
