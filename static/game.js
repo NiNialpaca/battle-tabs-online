@@ -3821,7 +3821,41 @@ function renderEnemySunkShips(state) {
 // 技能
 // ======================================================
 
+const missilePreviewBoard = document.getElementById("enemyBoard");
+
+function clearMissilePreview() {
+  missilePreviewBoard.querySelectorAll(".missile-preview").forEach(cell => {
+    cell.classList.remove("missile-preview");
+  });
+}
+
+missilePreviewBoard.addEventListener("pointerover", event => {
+  if (selectedSkill !== "missile" || !latestState?.is_your_turn) return;
+  if (!latestState.own_ships.some(ship =>
+    ship.id === "missile" && !ship.sunk && ship.cooldown_remaining === 0
+  )) return;
+
+  const center = event.target.closest(".cell");
+  clearMissilePreview();
+  if (!center) return;
+
+  const row = Number(center.dataset.row);
+  const col = Number(center.dataset.col);
+  const targets = [[row, col], [row - 1, col], [row + 1, col], [row, col - 1], [row, col + 1]];
+  for (const [targetRow, targetCol] of targets) {
+    if (!inBounds(targetRow, targetCol) || latestState.enemy_attacks[key(targetRow, targetCol)]) {
+      continue;
+    }
+    const cell = getBoardCell(missilePreviewBoard, targetRow, targetCol);
+    if (cell && !cell.classList.contains("reef-cell")) {
+      cell.classList.add("missile-preview");
+    }
+  }
+});
+missilePreviewBoard.addEventListener("pointerleave", clearMissilePreview);
+
 function renderSkills(state) {
+  clearMissilePreview();
 
   const list =
     document.getElementById(

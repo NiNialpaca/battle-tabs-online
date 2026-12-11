@@ -2739,6 +2739,13 @@ body[data-lineup="chiikawa"] #setupScreen {
   background: rgba(61, 105, 140, .82);
 }
 
+#battleScreen #enemyBoard .cell.missile-preview {
+  z-index: 4;
+  background: rgba(246, 182, 72, .26);
+  border-color: #ffd378;
+  box-shadow: inset 0 0 0 1px #ffdf99, inset 0 0 13px rgba(255, 190, 76, .42);
+}
+
 #battleScreen .board .cell.miss {
   background: rgba(7, 11, 16, .82) !important;
 }
