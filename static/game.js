@@ -3946,10 +3946,9 @@ function renderSkills(state) {
                 );
 
 
-              if (sent) {
-
-                selectedSkill =
-                  null;
+              if (sent && selectedSkill) {
+                selectedSkill = null;
+                renderSkills(state);
               }
 
 
@@ -4197,7 +4196,10 @@ function onEnemyClick(
       );
 
 
-    if (sent) selectedSkill = null;
+    if (sent) {
+      selectedSkill = null;
+      renderSkills(latestState);
+    }
 
 
     return;

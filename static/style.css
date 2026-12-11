@@ -3052,6 +3052,20 @@ body[data-lineup="chiikawa"] #battleScreen {
   margin-top: auto;
 }
 
+#battleScreen .skill-card:has(.skill-btn[aria-pressed="true"]) {
+  border-color: var(--warning);
+  box-shadow: inset 0 0 0 1px var(--warning), 0 0 16px #ffc85740;
+}
+
+#battleScreen .skill-card:has(.skill-btn[aria-pressed="true"]) strong {
+  color: var(--warning);
+}
+
+#battleScreen .skill-card .skill-btn[aria-pressed="true"] {
+  background: #ffc857;
+  color: #262013;
+}
+
 /* Medium / split-screen: keep skills compact as 2 x 2 instead of long vertical cards */
 @media (max-width: 1050px) {
   #battleScreen .battle-boards-row {
