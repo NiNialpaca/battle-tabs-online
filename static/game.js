@@ -1592,9 +1592,7 @@ function handleMessage(msg) {
       "finished"
     ) {
 
-      showResultOverlay(
-        latestState.you_won
-      );
+      if (!pendingAttackEffects) showResultOverlay(latestState.you_won);
 
     } else if (
       latestState.phase
@@ -1728,15 +1726,7 @@ function handleMessage(msg) {
       if (previousState?.phase === "battle") {
         renderBattleWithAttacks(previousState, latestState);
       }
-      const finishedState = latestState;
-      const delay = battleEffectsUntil - performance.now();
-      if (delay > 0) {
-        window.setTimeout(() => {
-          if (latestState === finishedState) showResultOverlay(finishedState.you_won);
-        }, delay);
-      } else {
-        showResultOverlay(finishedState.you_won);
-      }
+      if (!pendingAttackEffects) showResultOverlay(latestState.you_won);
     }
 
 
@@ -3668,76 +3658,6 @@ function renderBattle() {
   }
 
 
-  const turnText =
-    document.getElementById(
-      "turnText"
-    );
-
-
-  if (turnText) {
-
-    turnText.textContent =
-      state.is_your_turn
-        ?
-        "你的回合"
-        :
-        "對手回合";
-  }
-
-
-  const statusText =
-    document.getElementById(
-      "statusText"
-    );
-
-
-  if (statusText) {
-
-    statusText.textContent =
-      state.message
-      ||
-      (
-        state.is_your_turn
-          ?
-          "選擇攻擊格子"
-          :
-          "等待對手行動"
-      );
-  }
-
-
-  const enemyPanel =
-    document.getElementById(
-      "enemyPanel"
-    );
-
-
-  const skillPanel =
-    document.getElementById(
-      "skillPanel"
-    );
-
-
-  const yourTurn =
-    state.is_your_turn === true;
-
-
-  if (enemyPanel) {
-    enemyPanel.classList.toggle(
-      "your-turn-highlight",
-      yourTurn
-    );
-  }
-
-
-  if (skillPanel) {
-    skillPanel.classList.toggle(
-      "your-turn-highlight",
-      yourTurn
-    );
-  }
-
-
   const ownBoard =
     document.getElementById(
       "ownBoard"
@@ -3779,15 +3699,39 @@ function renderBattle() {
     if (!pendingAttackCells.enemyBoard.has(target)) {
       renderAttackMark(cell, state.enemy_attacks[target], state.radar_numbers?.[target]);
     }
-    cell.disabled = !state.is_your_turn;
   }
 
   renderBattleShips(enemyBoard, state);
   renderEnemySunkShips(state);
+  renderBattleTurn(state);
+}
 
-  renderSkills(
-    state
-  );
+function canActInBattle(state) {
+  return state?.phase === "battle" && state.is_your_turn && pendingAttackEffects === 0;
+}
+
+function renderBattleTurn(state) {
+  const settling = pendingAttackEffects > 0;
+  const canAct = canActInBattle(state);
+  const turnText = document.getElementById("turnText");
+  const statusText = document.getElementById("statusText");
+
+  const turnLabel = canAct ? "你的回合" : "對手回合";
+  if (settling) {
+    turnText.textContent = "攻擊結算中";
+    statusText.textContent = "等待這一波攻擊特效播完。";
+  } else {
+    turnText.textContent = state.phase === "finished" ? "對戰結束" : turnLabel;
+    statusText.textContent = state.message || (canAct ? "選擇攻擊格子" : "等待對手行動");
+  }
+
+  for (const id of ["enemyPanel", "skillPanel"]) {
+    document.getElementById(id).classList.toggle("your-turn-highlight", canAct);
+  }
+  for (const cell of skillPreviewBoard.querySelectorAll(".cell")) {
+    cell.disabled = !canAct;
+  }
+  renderSkills(state);
 }
 
 
@@ -3825,7 +3769,7 @@ function renderEnemySunkShips(state) {
 const shieldConfirmDialog = document.getElementById("shieldConfirmDialog");
 
 function canUseSkill(state, ship) {
-  return state.is_your_turn && !ship.sunk && ship.cooldown_remaining === 0;
+  return canActInBattle(state) && !ship.sunk && ship.cooldown_remaining === 0;
 }
 
 function canConfirmShield(state) {
@@ -3868,7 +3812,7 @@ function clearSkillPreview() {
 skillPreviewBoard.addEventListener("pointerover", event => {
   const offsets = skillPreviewOffsets[selectedSkill];
   const state = latestState;
-  if (!offsets || !state?.is_your_turn) return;
+  if (!offsets || !canActInBattle(state)) return;
   if (!state.own_ships.some(ship =>
     ship.id === selectedSkill && canUseSkill(state, ship)
   )) return;
@@ -4085,8 +4029,19 @@ const WATER_SPLASH_MS = 650;
 const SHIP_HIT_MS = 850;
 const attackMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const pendingAttackCells = { ownBoard: new Set(), enemyBoard: new Set() };
-let battleEffectsUntil = 0;
+let pendingAttackEffects = 0;
 let shieldImpactTarget = null;
+
+function finishAttackEffect() {
+  pendingAttackEffects--;
+  if (pendingAttackEffects) return;
+
+  if (latestState?.phase === "battle") {
+    renderBattleTurn(latestState);
+  } else if (latestState?.phase === "finished") {
+    showResultOverlay(latestState.you_won);
+  }
+}
 
 function updateOwnShield(board, state) {
   const visible = state?.own_shield_active === true || shieldImpactTarget !== null;
@@ -4146,6 +4101,7 @@ function renderBattleWithAttacks(previousState, state) {
   }
   if (!reducedMotion) {
     for (const { boardId, targets } of groups) {
+      pendingAttackEffects += targets.length;
       for (const target of targets) pendingAttackCells[boardId].add(target);
     }
   }
@@ -4170,6 +4126,7 @@ function renderBattleWithAttacks(previousState, state) {
       if (!cell) {
         pendingAttackCells[boardId].delete(target);
         finishShieldImpact(board, target);
+        finishAttackEffect();
         return;
       }
 
@@ -4189,7 +4146,6 @@ function renderBattleWithAttacks(previousState, state) {
       if (outgoing) missile.addEventListener("animationstart", playLaunch, { once: true });
       const outcome = state[field][target];
       const impactDuration = { hit: SHIP_HIT_MS, miss: WATER_SPLASH_MS }[outcome] ?? 0;
-      const effectDuration = delay + ATTACK_FLIGHT_MS + impactDuration;
       const revealTarget = () => {
         if (!pendingAttackCells[boardId].delete(target)) return;
         finishShieldImpact(board, target);
@@ -4206,10 +4162,22 @@ function renderBattleWithAttacks(previousState, state) {
           renderBattleShips(board, latestState);
         }
       };
-      missile.addEventListener("animationend", () => {
+      let fallbackTimer;
+      let finished = false;
+      const finish = () => {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(fallbackTimer);
         revealTarget();
+        effect.remove();
+        finishAttackEffect();
+      };
+      missile.addEventListener("animationend", () => {
+        if (finished) return;
+        revealTarget();
+        window.clearTimeout(fallbackTimer);
         if (!impactDuration) {
-          effect.remove();
+          finish();
           return;
         }
         const impact = document.createElement("canvas");
@@ -4218,15 +4186,12 @@ function renderBattleWithAttacks(previousState, state) {
         impact.width = 540;
         impact.height = 380;
         effect.append(impact);
-        playAttackImpact(impact, outcome, impactDuration, () => effect.remove());
+        fallbackTimer = window.setTimeout(finish, impactDuration + 750);
+        playAttackImpact(impact, outcome, impactDuration, finish);
       }, { once: true });
       effect.append(missile);
       panel.append(effect);
-      window.setTimeout(() => {
-        revealTarget();
-        effect.remove();
-      }, effectDuration + 100);
-      battleEffectsUntil = Math.max(battleEffectsUntil, performance.now() + effectDuration);
+      fallbackTimer = window.setTimeout(finish, delay + ATTACK_FLIGHT_MS + impactDuration + 750);
     });
   }
 }
@@ -4241,14 +4206,7 @@ function onEnemyClick(
   col
 ) {
 
-  if (
-    !latestState
-    ||
-    !latestState.is_your_turn
-  ) {
-
-    return;
-  }
+  if (!canActInBattle(latestState)) return;
 
   const target = key(row, col);
   if (!selectedSkill && latestState.enemy_attacks[target]) {
