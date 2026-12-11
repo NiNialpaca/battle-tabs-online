@@ -4144,8 +4144,12 @@ function onEnemyClick(
     return;
   }
 
+  const target = key(row, col);
+  if (!selectedSkill && latestState.enemy_attacks[target]) {
+    document.getElementById("statusText").textContent = "這格已經攻擊過了，請選另一格。";
+    return;
+  }
   if (!selectedSkill || selectedSkill === "destroyer") {
-    const target = key(row, col);
     if (latestState.enemy_reefs.some(reef => reef.cells.includes(target))) {
       document.getElementById("statusText").textContent = "請選擇沒有礁岩的格子。";
       return;
