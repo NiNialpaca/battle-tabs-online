@@ -799,38 +799,20 @@ function renderBgmSettings() {
   refreshCurrentBgmVolume();
 }
 
+function setSettingsOpen(open, restoreFocus = false) {
+  settingsPanel?.classList.toggle("hidden", !open);
+  settingsBtn?.setAttribute("aria-expanded", String(open));
+  if (open) closeSettingsBtn?.focus();
+  if (restoreFocus) settingsBtn?.focus();
+}
+
 if (settingsBtn) {
-  settingsBtn.setAttribute(
-    "aria-expanded",
-    "false"
-  );
-
-  settingsBtn.onclick =
-    event => {
-      event.stopPropagation();
-
-      settingsPanel?.classList.toggle(
-        "hidden"
-      );
-
-      settingsBtn.setAttribute(
-        "aria-expanded",
-        String(
-          !settingsPanel?.classList.contains(
-            "hidden"
-          )
-        )
-      );
-    };
+  settingsBtn.setAttribute("aria-expanded", "false");
+  settingsBtn.onclick = () => setSettingsOpen(settingsPanel?.classList.contains("hidden") === true);
 }
 
 if (closeSettingsBtn) {
-  closeSettingsBtn.onclick =
-    () => {
-      settingsPanel?.classList.add(
-        "hidden"
-      );
-    };
+  closeSettingsBtn.onclick = () => setSettingsOpen(false, true);
 }
 
 if (bgmVolumeSlider) {
@@ -892,60 +874,19 @@ if (bgmMuteBtn) {
     };
 }
 
-document.addEventListener(
-  "pointerdown",
-  event => {
-    if (
-      !settingsPanel
-      ||
-      settingsPanel.classList.contains(
-        "hidden"
-      )
-    ) {
-      return;
-    }
-
-    if (
-      !settingsPanel.contains(
-        event.target
-      )
-      &&
-      event.target
-      !==
-      settingsBtn
-    ) {
-      settingsPanel.classList.add(
-        "hidden"
-      );
-    }
+document.addEventListener("pointerdown", event => {
+  if (!settingsPanel || settingsPanel.classList.contains("hidden")) return;
+  if (!settingsPanel.contains(event.target) && !settingsBtn?.contains(event.target)) {
+    setSettingsOpen(false);
   }
-);
+});
 
-document.addEventListener(
-  "keydown",
-  event => {
-    if (
-      event.key === "Escape"
-      &&
-      settingsPanel
-      &&
-      !settingsPanel.classList.contains(
-        "hidden"
-      )
-    ) {
-      settingsPanel.classList.add(
-        "hidden"
-      );
-
-      settingsBtn?.setAttribute(
-        "aria-expanded",
-        "false"
-      );
-
-      settingsBtn?.focus();
-    }
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && settingsPanel && !settingsPanel.classList.contains("hidden")) {
+    event.preventDefault();
+    setSettingsOpen(false, true);
   }
-);
+});
 
 renderBgmSettings();
 
@@ -4373,9 +4314,7 @@ function showResultOverlay(
     return;
   }
 
-  settingsPanel?.classList.add(
-    "hidden"
-  );
+  setSettingsOpen(false);
 
   hideSunkModal();
 
