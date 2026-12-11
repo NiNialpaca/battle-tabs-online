@@ -3806,7 +3806,7 @@ function renderEnemySunkShips(state) {
 
   const label = document.createElement("span");
   label.className = "enemy-sunk-label";
-  label.textContent = "對手已擊沉：";
+  label.textContent = "已擊沉：";
   const names = sunkShips.map(ship => {
     const name = document.createElement("span");
     name.className = "enemy-sunk-name";
