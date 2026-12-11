@@ -1647,15 +1647,12 @@ function handleMessage(msg) {
     "ship_sunk"
   ) {
 
-    showSunkModal(
-      msg.title
-      ||
-      "戰艦被擊沉！",
-
-      msg.message
-      ||
-      ""
-    );
+    let message = msg.message || "";
+    if (Array.isArray(msg.ship_ids) && msg.ship_ids.length) {
+      const names = msg.ship_ids.map(id => getShipDisplayName(id, msg.lineup)).join("、");
+      message = msg.is_attacker ? `你擊沉了對方的 ${names}` : `你的 ${names} 被擊沉了`;
+    }
+    showSunkModal(msg.title || "戰艦被擊沉！", message);
 
 
     return;

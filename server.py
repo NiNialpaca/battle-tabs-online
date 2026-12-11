@@ -324,65 +324,30 @@ def fleet_destroyed(player):
 # 擊沉通知
 # =========================================================
 
-async def notify_sunk(
-    room,
-    attacker_index,
-    ship_names
-):
-
-    if not ship_names:
+async def notify_sunk(room, attacker_index, ship_ids):
+    if not ship_ids:
         return
 
-    attacker = room["players"][
-        attacker_index
-    ]
+    attacker = room["players"][attacker_index]
+    defender = room["players"][1 - attacker_index]
+    # Keep readable text for clients that loaded the previous game script.
+    ship_names = "、".join(SHIP_DEFS[ship_id]["name"] for ship_id in ship_ids)
 
-    defender = room["players"][
-        1 - attacker_index
-    ]
-
-    for ship_name in ship_names:
-
-        if attacker.get("ws") is not None:
-
-            try:
-
-                await attacker[
-                    "ws"
-                ].send_json({
-                    "type":
-                        "ship_sunk",
-
-                    "title":
-                        "擊沉戰艦！",
-
-                    "message":
-                        f"你擊沉了對方的 {ship_name}"
-                })
-
-            except Exception:
-                pass
-
-
-        if defender.get("ws") is not None:
-
-            try:
-
-                await defender[
-                    "ws"
-                ].send_json({
-                    "type":
-                        "ship_sunk",
-
-                    "title":
-                        "戰艦被擊沉！",
-
-                    "message":
-                        f"你的 {ship_name} 被擊沉了"
-                })
-
-            except Exception:
-                pass
+    for is_attacker, player in ((True, attacker), (False, defender)):
+        ws = player.get("ws")
+        if ws is None:
+            continue
+        try:
+            await ws.send_json({
+                "type": "ship_sunk",
+                "title": "擊沉戰艦！" if is_attacker else "戰艦被擊沉！",
+                "message": f"你擊沉了對方的 {ship_names}" if is_attacker else f"你的 {ship_names} 被擊沉了",
+                "ship_ids": ship_ids,
+                "lineup": defender["lineup"],
+                "is_attacker": is_attacker,
+            })
+        except Exception:
+            pass
 
 
 # =========================================================
@@ -824,23 +789,8 @@ def attack_cell(
         not was_sunk
     ):
 
-        ship_name = SHIP_DEFS[
-            target_ship["id"]
-        ]["name"]
-
-        if shield_redirected:
-
-            return (
-                True,
-                f"攻擊被護盾偏移，但擊沉了 {ship_name}！",
-                ship_name
-            )
-
-        return (
-            True,
-            f"擊沉 {ship_name}！",
-            ship_name
-        )
+        message = "攻擊被護盾偏移，戰艦被擊沉！" if shield_redirected else "戰艦被擊沉！"
+        return True, message, target_ship["id"]
 
 
     # =====================================================
@@ -1409,7 +1359,7 @@ async def websocket_endpoint(
 
                     continue
 
-                ok, text, sunk_name = (
+                ok, text, sunk_ship_id = (
                     attack_cell(
                         enemy,
                         row,
@@ -1446,13 +1396,13 @@ async def websocket_endpoint(
 
 
                 # 一般擊沉
-                if sunk_name:
+                if sunk_ship_id:
 
                     await notify_sunk(
                         room,
                         player_index,
                         [
-                            sunk_name
+                            sunk_ship_id
                         ]
                     )
 
@@ -1679,7 +1629,7 @@ async def websocket_endpoint(
                     attack_results = enemy["attacks_received"]
                     previous_hits = sum(result == "hit" for result in attack_results.values())
 
-                    sunk_names = []
+                    sunk_ship_ids = []
 
 
                     for r, c in targets:
@@ -1700,18 +1650,18 @@ async def websocket_endpoint(
                             continue
 
 
-                        _, _, sunk_name = attack_cell(enemy, r, c, allow_reef=False)
+                        _, _, sunk_ship_id = attack_cell(enemy, r, c, allow_reef=False)
 
                         if (
-                            sunk_name
+                            sunk_ship_id
                             and
-                            sunk_name
+                            sunk_ship_id
                             not in
-                            sunk_names
+                            sunk_ship_ids
                         ):
 
-                            sunk_names.append(
-                                sunk_name
+                            sunk_ship_ids.append(
+                                sunk_ship_id
                             )
 
 
@@ -1741,12 +1691,12 @@ async def websocket_endpoint(
                         continue
 
 
-                    if sunk_names:
+                    if sunk_ship_ids:
 
                         await notify_sunk(
                             room,
                             player_index,
-                            sunk_names
+                            sunk_ship_ids
                         )
 
 
@@ -1817,7 +1767,7 @@ async def websocket_endpoint(
                     ] = count
 
                     # 雷達中心保留不受護盾偏移的規則。
-                    _, _, sunk_name = attack_cell(enemy, row, col, redirect=False)
+                    _, _, sunk_ship_id = attack_cell(enemy, row, col, redirect=False)
 
                     ship[
                         "cooldown_remaining"
@@ -1843,13 +1793,13 @@ async def websocket_endpoint(
                         continue
 
                     # 如果 Radar 中心這一下剛好擊沉某艘船
-                    if sunk_name:
+                    if sunk_ship_id:
 
                         await notify_sunk(
                             room,
                             player_index,
                             [
-                                sunk_name
+                                sunk_ship_id
                             ]
                         )
 
@@ -1895,7 +1845,7 @@ async def websocket_endpoint(
                     attack_results = enemy["attacks_received"]
                     previous_hits = sum(result == "hit" for result in attack_results.values())
 
-                    sunk_names = []
+                    sunk_ship_ids = []
 
 
                     for r, c in targets:
@@ -1923,18 +1873,18 @@ async def websocket_endpoint(
                             continue
 
 
-                        _, _, sunk_name = attack_cell(enemy, r, c)
+                        _, _, sunk_ship_id = attack_cell(enemy, r, c)
 
                         if (
-                            sunk_name
+                            sunk_ship_id
                             and
-                            sunk_name
+                            sunk_ship_id
                             not in
-                            sunk_names
+                            sunk_ship_ids
                         ):
 
-                            sunk_names.append(
-                                sunk_name
+                            sunk_ship_ids.append(
+                                sunk_ship_id
                             )
 
 
@@ -1964,12 +1914,12 @@ async def websocket_endpoint(
                         continue
 
 
-                    if sunk_names:
+                    if sunk_ship_ids:
 
                         await notify_sunk(
                             room,
                             player_index,
-                            sunk_names
+                            sunk_ship_ids
                         )
 
 
