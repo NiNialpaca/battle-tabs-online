@@ -2312,10 +2312,9 @@ function renderShipSprites(
       logo.style.backgroundSize = "200% 200%";
       logo.style.backgroundPosition = quadrant;
       logo.style.left = ["radar", "missile"].includes(ship.id) ? "12%" : "88%";
-      if (ship.sunk && board.id === "enemyBoard") {
-        visual.classList.add("sunk-ship-revealed");
-        visual.style.opacity = "0.85";
-        visual.setAttribute("aria-label", `已擊沉 ${definition.name}`);
+      if (ship.sunk) {
+        visual.classList.add("ship-visual--sunk");
+        visual.setAttribute("aria-label", `已擊沉 ${getShipDisplayName(ship.id, lineup)}`);
       }
 
       if (CREW_COMPOSITE_SHIPS[lineup]?.[ship.id]) {
@@ -3770,7 +3769,7 @@ function renderBattle() {
     if (ownShipCells.has(target)) cell.classList.add("ship");
     if (!pendingAttackCells.ownBoard.has(target)) renderAttackMark(cell, state.own_attacks[target]);
   }
-  renderShipSprites(ownBoard, state.own_ships);
+  renderBattleShips(ownBoard, state);
 
   for (const cell of enemyBoard.querySelectorAll(".cell")) {
     const target = key(cell.dataset.row, cell.dataset.col);
@@ -3780,7 +3779,7 @@ function renderBattle() {
     cell.disabled = !state.is_your_turn;
   }
 
-  renderShipSprites(enemyBoard, state.enemy_sunk_ships || [], normalizeLineup(state.enemy_lineup));
+  renderBattleShips(enemyBoard, state);
   renderEnemySunkShips(state);
 
   renderSkills(
@@ -4038,6 +4037,19 @@ const attackMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const pendingAttackCells = { ownBoard: new Set(), enemyBoard: new Set() };
 let battleEffectsUntil = 0;
 
+function renderBattleShips(board, state) {
+  const own = board.id === "ownBoard";
+  const lineup = normalizeLineup(own ? state.own_lineup : state.enemy_lineup);
+  const pending = pendingAttackCells[board.id];
+  const ships = (own ? state.own_ships : state.enemy_sunk_ships || []).flatMap(ship => {
+    const waitingForImpact = ship.sunk && ship.cells.some(cell => pending.has(cell));
+    if (!waitingForImpact) return [ship];
+    return own ? [{ ...ship, sunk: false }] : [];
+  });
+  board.querySelectorAll(".ship-visual").forEach(visual => visual.remove());
+  renderShipSprites(board, ships, lineup);
+}
+
 function playFireSound(volume = 0.72) {
   const audio = new Audio(FIRE_AUDIO_SRC);
   audio.preload = "auto";
@@ -4115,7 +4127,16 @@ function renderBattleWithAttacks(previousState, state) {
         if (!pendingAttackCells[boardId].delete(target)) return;
         const currentCell = getBoardCell(board, row, col);
         const radarNumber = outgoing ? latestState?.radar_numbers?.[target] : undefined;
-        if (currentCell) renderAttackMark(currentCell, outcome, radarNumber);
+        if (currentCell) {
+          renderAttackMark(currentCell, outcome, radarNumber);
+        }
+        const ships = outgoing ? latestState?.enemy_sunk_ships : latestState?.own_ships;
+        if (outcome === "hit" && ships?.some(ship =>
+          ship.sunk && ship.cells.includes(target) &&
+          !ship.cells.some(cell => pendingAttackCells[boardId].has(cell))
+        )) {
+          renderBattleShips(board, latestState);
+        }
       };
       missile.addEventListener("animationend", () => {
         revealTarget();

@@ -679,6 +679,10 @@ body[data-lineup="nailong"] .ship-card-logo {
   user-select: none;
 }
 
+.ship-visual--sunk {
+  filter: grayscale(1) brightness(.76) drop-shadow(0 1px 3px rgba(230, 235, 242, .45));
+}
+
 .ship-sprite {
   position: absolute;
 
