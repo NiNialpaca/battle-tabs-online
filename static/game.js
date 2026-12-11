@@ -1352,12 +1352,9 @@ const roomCodeInput =
   );
 
 if (roomCodeInput && joinRoomBtn) {
+  const normalizeRoomCode = value => value.replace(/[^a-z0-9]/gi, "").toUpperCase().slice(0, 4);
   const syncJoinButton = () => {
-    roomCodeInput.value =
-      roomCodeInput.value
-        .replace(/[^a-z0-9]/gi, "")
-        .toUpperCase()
-        .slice(0, 4);
+    roomCodeInput.value = normalizeRoomCode(roomCodeInput.value);
 
     joinRoomBtn.disabled =
       roomCodeInput.value.length !== 4;
@@ -1391,6 +1388,14 @@ if (roomCodeInput && joinRoomBtn) {
       }
     }
   );
+
+  roomCodeInput.addEventListener("paste", event => {
+    const pasted = event.clipboardData?.getData("text/plain");
+    if (pasted === undefined) return;
+    event.preventDefault();
+    roomCodeInput.value = normalizeRoomCode(pasted);
+    roomCodeInput.dispatchEvent(new Event("input"));
+  });
 
   syncJoinButton();
 }
