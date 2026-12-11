@@ -62,10 +62,10 @@ const LINEUPS = [
 
 const SHIP_DISPLAY_NAMES = {
   nailong: {
-    destroyer: "奶蛋・糖霜炮擊艦",
-    radar: "奶蛇・甜夢偵察艦",
-    shield: "奶雞・奶油護盾艦",
-    missile: "奶蛙・彩糖飛彈艦"
+    destroyer: "奶蛋・驅逐艦",
+    radar: "奶蛇・雷達艦",
+    shield: "奶雞・護盾艦",
+    missile: "奶蛙・飛彈艦"
   },
   tidewatch: {
     destroyer: "零音-01・脈衝驅逐艦", radar: "雷序-02・星域偵察艦", shield: "光羽-03・光盾防衛艦", missile: "星隼-04・軌道飛彈艦"
