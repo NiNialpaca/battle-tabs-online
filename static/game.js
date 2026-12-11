@@ -289,10 +289,10 @@ function renderLineupPicker() {
     button.disabled = locked;
   }
   renderLineupFleet();
-  confirmLineupBtn.disabled = locked;
-  confirmLineupBtn.textContent = lineupConfirmed ? "已確認艦隊" : "確認艦隊";
+  confirmLineupBtn.disabled = lineupSubmitting;
+  confirmLineupBtn.textContent = lineupConfirmed ? "取消選擇" : "確認艦隊";
   document.getElementById("lineupStatus").textContent = lineupSubmitting
-    ? "正在確認艦隊…"
+    ? (lineupConfirmed ? "正在取消選擇…" : "正在確認艦隊…")
     : lineupConfirmed
       ? "已確認，等待對手選擇艦隊。"
       : opponentLineupConfirmed
@@ -302,12 +302,13 @@ function renderLineupPicker() {
 
 function showLineupSelection(state = null) {
   const entering = currentScreenName !== "lineup";
-  if (entering || state?.own_lineup_confirmed) {
+  const confirmed = state?.own_lineup_confirmed === true;
+  if (entering || confirmed) {
     selectedLineup = normalizeLineup(state?.own_lineup);
   }
-  lineupConfirmed = state?.own_lineup_confirmed === true;
+  if (entering || lineupConfirmed !== confirmed) lineupSubmitting = false;
+  lineupConfirmed = confirmed;
   opponentLineupConfirmed = state?.opponent_lineup_confirmed === true;
-  if (entering || lineupConfirmed) lineupSubmitting = false;
   document.getElementById("lineupRoomCode").textContent = roomCode;
   document.getElementById("lineupPlayerLabel").textContent = `玩家 ${playerIndex + 1}`;
   if (entering) showScreen("lineup");
@@ -315,8 +316,11 @@ function showLineupSelection(state = null) {
 }
 
 confirmLineupBtn.onclick = () => {
-  if (lineupConfirmed || lineupSubmitting) return;
-  if (!send("confirm_lineup", { room_code: roomCode, player_id: playerId, lineup: selectedLineup })) return;
+  if (lineupSubmitting) return;
+  const action = lineupConfirmed ? "cancel_lineup" : "confirm_lineup";
+  const payload = { room_code: roomCode, player_id: playerId };
+  if (!lineupConfirmed) payload.lineup = selectedLineup;
+  if (!send(action, payload)) return;
   lineupSubmitting = true;
   renderLineupPicker();
 };

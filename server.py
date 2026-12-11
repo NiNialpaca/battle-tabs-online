@@ -1234,6 +1234,12 @@ async def websocket_endpoint(
             # 部署
             # =================================================
 
+            if msg_type == "cancel_lineup":
+                if room["phase"] == "lineup":
+                    player["lineup_confirmed"] = False
+                    await broadcast_state(room)
+                continue
+
             if msg_type == "confirm_lineup":
                 if room["phase"] != "lineup" or player["lineup_confirmed"]:
                     continue
