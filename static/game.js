@@ -3901,6 +3901,14 @@ skillPreviewBoard.addEventListener("focusout", event => {
   if (!skillPreviewBoard.contains(event.relatedTarget)) clearSkillPreview();
 });
 
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape" || event.defaultPrevented || currentScreenName !== "battle"
+      || !selectedSkill || shieldConfirmDialog.open) return;
+
+  selectedSkill = null;
+  renderSkills(latestState);
+});
+
 function renderSkills(state) {
   clearSkillPreview();
   if (shieldConfirmDialog.open && !canConfirmShield(state)) shieldConfirmDialog.close("cancel");
