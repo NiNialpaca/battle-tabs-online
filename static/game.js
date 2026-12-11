@@ -983,7 +983,10 @@ renderSfxSettings();
 // 大廳子選單
 // ======================================================
 
-function showLobbyPane(paneId) {
+let lobbyReturnFocus = null;
+
+function showLobbyPane(paneId, trigger = null) {
+  if (trigger) lobbyReturnFocus = trigger;
   const paneIds = [
     "lobbyMainMenu",
     "lobbyCreatePane",
@@ -1002,30 +1005,46 @@ function showLobbyPane(paneId) {
   if (status) {
     status.textContent = "";
   }
+
+  if (paneId === "lobbyMainMenu") {
+    lobbyReturnFocus?.focus();
+    lobbyReturnFocus = null;
+  }
 }
 
 const openCreateRoomBtn = document.getElementById("openCreateRoomBtn");
 if (openCreateRoomBtn) {
-  openCreateRoomBtn.onclick = () => showLobbyPane("lobbyCreatePane");
+  openCreateRoomBtn.onclick = () => {
+    showLobbyPane("lobbyCreatePane", openCreateRoomBtn);
+    document.getElementById("createRoomBtn")?.focus();
+  };
 }
 
 const openJoinRoomBtn = document.getElementById("openJoinRoomBtn");
 if (openJoinRoomBtn) {
   openJoinRoomBtn.onclick = () => {
-    showLobbyPane("lobbyJoinPane");
-    requestAnimationFrame(() => {
-      document.getElementById("roomCodeInput")?.focus();
-    });
+    showLobbyPane("lobbyJoinPane", openJoinRoomBtn);
+    document.getElementById("roomCodeInput")?.focus();
   };
 }
 
 const openHowToPlayBtn = document.getElementById("openHowToPlayBtn");
 if (openHowToPlayBtn) {
-  openHowToPlayBtn.onclick = () => showLobbyPane("lobbyHelpPane");
+  openHowToPlayBtn.onclick = () => {
+    showLobbyPane("lobbyHelpPane", openHowToPlayBtn);
+    document.getElementById("lobbyHelpHeading")?.focus();
+  };
 }
 
 document.querySelectorAll("[data-lobby-back]").forEach(button => {
   button.onclick = () => showLobbyPane("lobbyMainMenu");
+});
+
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !event.defaultPrevented && currentScreenName === "lobby" && lobbyReturnFocus) {
+    event.preventDefault();
+    showLobbyPane("lobbyMainMenu");
+  }
 });
 
 showLobbyPane("lobbyMainMenu");
