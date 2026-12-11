@@ -3896,9 +3896,10 @@ function renderSkills(state) {
       button.disabled =
         disabled;
 
+      const isSelected = !disabled && selectedSkill === ship.id;
       if (ship.id !== "shield") {
         button.dataset.targetSkill = ship.id;
-        button.setAttribute("aria-pressed", String(selectedSkill === ship.id));
+        button.setAttribute("aria-pressed", String(isSelected));
       }
 
 
@@ -3913,8 +3914,7 @@ function renderSkills(state) {
 
       } else {
 
-        button.textContent =
-          "使用技能";
+        button.textContent = isSelected ? "取消使用" : "使用技能";
       }
 
 
@@ -3982,16 +3982,7 @@ function renderSkills(state) {
       }
 
 
-      if (
-        selectedSkill
-        ===
-        ship.id
-      ) {
-
-        button.classList.add(
-          "active"
-        );
-      }
+      button.classList.toggle("active", isSelected);
 
 
       card.appendChild(
