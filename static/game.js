@@ -1766,6 +1766,11 @@ function handleMessage(msg) {
       return;
     }
 
+    if (currentScreenName === "battle") {
+      document.getElementById("statusText").textContent = msg.message;
+      return;
+    }
+
     alert(
       msg.message
     );
