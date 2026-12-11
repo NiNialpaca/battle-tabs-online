@@ -1912,7 +1912,7 @@ main {
   background: #472a3a;
 }
 
-.clear-setup-dialog {
+.confirmation-dialog {
   box-sizing: border-box;
   width: min(400px, calc(100% - 32px));
   padding: 24px;
@@ -1923,21 +1923,21 @@ main {
   box-shadow: 0 20px 64px #030a15aa;
 }
 
-.clear-setup-dialog::backdrop {
+.confirmation-dialog::backdrop {
   background: #030d1abb;
 }
 
-.clear-setup-dialog h3 {
+.confirmation-dialog h3 {
   margin: 0 0 8px;
 }
 
-.clear-setup-dialog p {
+.confirmation-dialog p {
   margin: 0;
   color: #c1d4e7;
   line-height: 1.6;
 }
 
-.clear-setup-dialog-actions {
+.confirmation-dialog-actions {
   display: flex;
   justify-content: flex-end;
   flex-wrap: wrap;

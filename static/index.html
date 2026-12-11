@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=shield-effect-1" />
+  <link rel="stylesheet" href="/static/style.css?v=shield-confirm-effect-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -209,11 +209,11 @@
           <p id="setupStatus" class="muted"></p>
         </aside>
       </div>
-      <dialog id="clearSetupDialog" class="clear-setup-dialog" aria-labelledby="clearSetupHeading" aria-describedby="clearSetupDescription">
+      <dialog id="clearSetupDialog" class="confirmation-dialog" aria-labelledby="clearSetupHeading" aria-describedby="clearSetupDescription">
         <form method="dialog">
           <h3 id="clearSetupHeading">要清空部署嗎？</h3>
           <p id="clearSetupDescription">已放置的船隻會全部收回，礁岩會留在原位。</p>
-          <div class="clear-setup-dialog-actions">
+          <div class="confirmation-dialog-actions">
             <button class="secondary-btn" value="cancel" autofocus>返回部署</button>
             <button class="clear-setup-btn clear-setup-btn--confirm" value="clear">確認清空</button>
           </div>
@@ -259,6 +259,16 @@
           <div id="skillList"></div>
         </aside>
       </div>
+      <dialog id="shieldConfirmDialog" class="confirmation-dialog" aria-labelledby="shieldConfirmHeading" aria-describedby="shieldConfirmDescription">
+        <form method="dialog">
+          <h3 id="shieldConfirmHeading">要啟動護盾嗎？</h3>
+          <p id="shieldConfirmDescription">確認後會用掉這一回合。護盾可偏轉一次來襲攻擊。</p>
+          <div class="confirmation-dialog-actions">
+            <button class="secondary-btn" value="cancel" autofocus>取消</button>
+            <button class="primary-btn" value="confirm">確認使用</button>
+          </div>
+        </form>
+      </dialog>
     </section>
 
     <section id="gameOverScreen" class="panel hidden center-panel">
@@ -268,6 +278,6 @@
   </main>
 </div>
 <script src="/static/attack-impact.js?v=ship-impact-1"></script>
-<script src="/static/game.js?v=shield-effect-1"></script>
+<script src="/static/game.js?v=shield-confirm-effect-1"></script>
 </body>
 </html>

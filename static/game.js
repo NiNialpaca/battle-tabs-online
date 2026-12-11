@@ -3822,6 +3822,26 @@ function renderEnemySunkShips(state) {
 // 技能
 // ======================================================
 
+const shieldConfirmDialog = document.getElementById("shieldConfirmDialog");
+
+function canUseSkill(state, ship) {
+  return state.is_your_turn && !ship.sunk && ship.cooldown_remaining === 0;
+}
+
+function canConfirmShield(state) {
+  return state?.phase === "battle" && state.own_ships.some(ship =>
+    ship.id === "shield" && canUseSkill(state, ship)
+  );
+}
+
+shieldConfirmDialog.addEventListener("close", () => {
+  if (shieldConfirmDialog.returnValue !== "confirm" || !canConfirmShield(latestState)) return;
+  if (send("use_skill", { room_code: roomCode, player_id: playerId, skill: "shield" })) {
+    selectedSkill = null;
+    renderSkills(latestState);
+  }
+});
+
 const skillPreviewBoard = document.getElementById("enemyBoard");
 const squarePreviewOffsets = [
   [-1, -1], [-1, 0], [-1, 1],
@@ -3850,7 +3870,7 @@ skillPreviewBoard.addEventListener("pointerover", event => {
   const state = latestState;
   if (!offsets || !state?.is_your_turn) return;
   if (!state.own_ships.some(ship =>
-    ship.id === selectedSkill && !ship.sunk && ship.cooldown_remaining === 0
+    ship.id === selectedSkill && canUseSkill(state, ship)
   )) return;
 
   const center = event.target.closest(".cell");
@@ -3882,6 +3902,7 @@ skillPreviewBoard.addEventListener("pointerleave", clearSkillPreview);
 
 function renderSkills(state) {
   clearSkillPreview();
+  if (shieldConfirmDialog.open && !canConfirmShield(state)) shieldConfirmDialog.close("cancel");
 
   const list =
     document.getElementById(
@@ -3968,23 +3989,17 @@ function renderSkills(state) {
         "skill-btn";
 
 
-      const disabled =
-        (
-          !state.is_your_turn
-          ||
-          ship.sunk
-          ||
-          ship.cooldown_remaining
-            >
-            0
-        );
+      const disabled = !canUseSkill(state, ship);
 
 
       button.disabled =
         disabled;
 
       const isSelected = !disabled && selectedSkill === ship.id;
-      if (ship.id !== "shield") {
+      if (ship.id === "shield") {
+        button.setAttribute("aria-haspopup", "dialog");
+        button.setAttribute("aria-controls", "shieldConfirmDialog");
+      } else {
         button.dataset.targetSkill = ship.id;
         button.setAttribute("aria-pressed", String(isSelected));
       }
@@ -4010,38 +4025,11 @@ function renderSkills(state) {
         button.onclick =
           () => {
 
-            // Shield 直接啟動
-            if (
-              ship.id
-              ===
-              "shield"
-            ) {
-
-              const sent =
-                send(
-                  "use_skill",
-                  {
-                    room_code:
-                      roomCode,
-
-                    player_id:
-                      playerId,
-
-                    skill:
-                      "shield"
-                  }
-                );
-
-
-              if (sent && selectedSkill) {
-                selectedSkill = null;
-                renderSkills(state);
-              }
-
-
+            if (ship.id === "shield") {
+              shieldConfirmDialog.returnValue = "";
+              shieldConfirmDialog.showModal();
               return;
             }
-
 
             // Destroyer / Radar / Missile
             selectedSkill = selectedSkill === ship.id ? null : ship.id;
