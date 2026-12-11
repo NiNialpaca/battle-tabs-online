@@ -3802,14 +3802,19 @@ const skillPreviewClasses = [
   "destroyer-strike-preview", "destroyer-candidate-preview"
 ];
 
+let skillPreviewAnchor = null;
+let skillPreviewFromFocus = false;
+
 function clearSkillPreview() {
+  skillPreviewAnchor = null;
+  skillPreviewFromFocus = false;
   const selector = skillPreviewClasses.map(name => `.${name}`).join(", ");
   skillPreviewBoard.querySelectorAll(selector).forEach(cell => {
     cell.classList.remove(...skillPreviewClasses);
   });
 }
 
-skillPreviewBoard.addEventListener("pointerover", event => {
+function previewSkillTargets(event) {
   const offsets = skillPreviewOffsets[selectedSkill];
   const state = latestState;
   if (!offsets || !canActInBattle(state)) return;
@@ -3818,9 +3823,13 @@ skillPreviewBoard.addEventListener("pointerover", event => {
   )) return;
 
   const center = event.target.closest(".cell");
+  const fromFocus = event.type === "focusin";
+  if (center && center === skillPreviewAnchor && fromFocus === skillPreviewFromFocus) return;
   clearSkillPreview();
   if (!center || (selectedSkill === "destroyer" && center.classList.contains("reef-cell"))) return;
 
+  skillPreviewAnchor = center;
+  skillPreviewFromFocus = fromFocus;
   const row = Number(center.dataset.row);
   const col = Number(center.dataset.col);
   for (const [rowOffset, colOffset] of offsets) {
@@ -3841,8 +3850,15 @@ skillPreviewBoard.addEventListener("pointerover", event => {
       cell.classList.add(preview);
     }
   }
+}
+skillPreviewBoard.addEventListener("pointermove", previewSkillTargets);
+skillPreviewBoard.addEventListener("pointerleave", () => {
+  if (!skillPreviewFromFocus) clearSkillPreview();
 });
-skillPreviewBoard.addEventListener("pointerleave", clearSkillPreview);
+skillPreviewBoard.addEventListener("focusin", previewSkillTargets);
+skillPreviewBoard.addEventListener("focusout", event => {
+  if (!skillPreviewBoard.contains(event.relatedTarget)) clearSkillPreview();
+});
 
 function renderSkills(state) {
   clearSkillPreview();
@@ -4066,6 +4082,16 @@ function renderBattleShips(board, state) {
   });
   board.querySelectorAll(".ship-visual").forEach(visual => visual.remove());
   renderShipSprites(board, ships, lineup);
+}
+
+const battleBoardResizeObserver = new ResizeObserver(entries => {
+  if (latestState?.phase !== "battle") return;
+  for (const { target: board, contentRect } of entries) {
+    if (contentRect.width > 0) renderBattleShips(board, latestState);
+  }
+});
+for (const id of ["ownBoard", "enemyBoard"]) {
+  battleBoardResizeObserver.observe(document.getElementById(id));
 }
 
 function playFireSound(volume = 0.72) {
