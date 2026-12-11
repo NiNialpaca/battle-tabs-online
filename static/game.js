@@ -1362,8 +1362,9 @@ if (roomCodeInput && joinRoomBtn) {
     event => {
       if (
         event.key === "Enter"
-        &&
-        roomCodeInput.value.length === 4
+        && !event.isComposing
+        && event.keyCode !== 229
+        && roomCodeInput.value.length === 4
       ) {
         joinRoomBtn.click();
       }
