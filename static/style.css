@@ -2319,7 +2319,7 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 
 #lineupScreen .lineup-options {
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: repeat(4, minmax(64px, 1fr));
+  grid-template-rows: repeat(5, minmax(64px, 1fr));
   gap: 9px;
 }
 
@@ -2330,6 +2330,7 @@ body:has(#lobbyScreen:not(.hidden)) .topbar {
 #lineupScreen [data-fleet="nailong"] { --fleet-accent: #f0c46d; }
 #lineupScreen [data-fleet="dawn"] { --fleet-accent: #f59d78; }
 #lineupScreen [data-fleet="blacktide"] { --fleet-accent: #caa6e4; }
+#lineupScreen [data-fleet="darkknights"] { --fleet-accent: #a9675d; }
 
 #lineupScreen .lineup-option {
   position: relative;
@@ -3469,6 +3470,11 @@ body[data-lineup="dawn"] .lineup-option[aria-pressed="true"] {
 
 body[data-lineup="blacktide"] .lineup-option[aria-pressed="true"] {
   border-color: #b97870;
+}
+
+body[data-lineup="darkknights"] .lineup-option[aria-pressed="true"] {
+  border-color: #a9675d;
+  color: #e7c6a2;
 }
 
 @media (max-width: 700px) {

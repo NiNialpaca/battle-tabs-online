@@ -56,7 +56,8 @@ const LINEUPS = [
   { id: "nailong", name: "奶家大軍" },
   { id: "tidewatch", name: "星際遠征隊" },
   { id: "dawn", name: "晨港出航隊" },
-  { id: "blacktide", name: "黑潮掠奪團" }
+  { id: "blacktide", name: "黑潮掠奪團" },
+  { id: "darkknights", name: "黑曜誓衛團" }
 ];
 
 const SHIP_DISPLAY_NAMES = {
@@ -74,6 +75,12 @@ const SHIP_DISPLAY_NAMES = {
   },
   blacktide: {
     destroyer: "Scarlett・掠襲炮艦", radar: "Atlas・海圖偵察艦", shield: "Drake・鐵甲護衛艦", missile: "Mira・火箭掠奪艦"
+  },
+  darkknights: {
+    destroyer: "赤誓・破城槌",
+    radar: "苔影・幽視者",
+    shield: "紫棘・暮壁",
+    missile: "熔燼・末日齊射"
   }
 };
 
@@ -116,6 +123,12 @@ const CREW_COMPOSITE_SHIPS = {
     radar: { src: "/static/images/ships/crew-units/blacktide-radar.png?v=crew-units-2", width: 514, height: 234 },
     shield: { src: "/static/images/ships/crew-units/blacktide-shield.png?v=crew-units-2", width: 554, height: 245 },
     missile: { src: "/static/images/ships/crew-units/blacktide-missile.png?v=crew-units-2", width: 639, height: 245 }
+  },
+  darkknights: {
+    destroyer: { src: "/static/images/ships/crew-units/darkknights-destroyer.png?v=crew-units-1", width: 483, height: 347 },
+    radar: { src: "/static/images/ships/crew-units/darkknights-radar.png?v=crew-units-1", width: 550, height: 337 },
+    shield: { src: "/static/images/ships/crew-units/darkknights-shield.png?v=crew-units-1", width: 543, height: 370 },
+    missile: { src: "/static/images/ships/crew-units/darkknights-missile.png?v=crew-units-1", width: 575, height: 312 }
   }
 };
 

@@ -60,7 +60,7 @@ SHIP_DEFS = {
 
 BOARD_SIZE = 10
 REEF_TARGET_MESSAGE = "請選擇沒有礁岩的格子。"
-LINEUPS = {"nailong", "tidewatch", "dawn", "blacktide"}
+LINEUPS = {"nailong", "tidewatch", "dawn", "blacktide", "darkknights"}
 
 REEF_SHAPES = (
     ("square-2x2", ((0, 0), (0, 1), (1, 0), (1, 1))),
