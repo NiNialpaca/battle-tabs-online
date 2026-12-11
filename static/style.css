@@ -2739,11 +2739,20 @@ body[data-lineup="chiikawa"] #setupScreen {
   background: rgba(61, 105, 140, .82);
 }
 
-#battleScreen #enemyBoard .cell.missile-preview {
+#battleScreen #enemyBoard .cell:is(.missile-preview, .radar-strike-preview) {
   z-index: 4;
   background: rgba(246, 182, 72, .26);
   border-color: #ffd378;
   box-shadow: inset 0 0 0 1px #ffdf99, inset 0 0 13px rgba(255, 190, 76, .42);
+}
+
+#battleScreen #enemyBoard .cell.radar-scan-preview {
+  z-index: 4;
+  background: rgba(144, 234, 177, .22);
+  border-color: #b1f5c8;
+  box-shadow: inset 0 0 0 1px rgba(195, 251, 211, .72), inset 0 0 13px rgba(150, 231, 171, .38);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 #battleScreen .board .cell.miss {
