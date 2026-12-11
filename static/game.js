@@ -2330,6 +2330,7 @@ function renderShipSprites(
         const crewShip = makeCrewCompositeArt("crew-board-ship", lineup, ship.id);
         if (fitCrewToCell) {
           crewShip.style.backgroundImage = `url("/static/images/ships/crew-units/darkknights-${ship.id}-board.png")`;
+          crewShip.style.backgroundSize = "100% 130%";
         }
         visual.dataset.crewLineup = lineup;
         crewShip.style.width = `${crewWidth}px`;
