@@ -1810,8 +1810,12 @@ if (copyRoomCodeBtn) {
           document.body.appendChild(textarea);
           textarea.select();
 
-          document.execCommand("copy");
-          textarea.remove();
+          try {
+            if (!document.execCommand("copy")) throw new Error("Copy command failed");
+          } finally {
+            textarea.remove();
+            copyRoomCodeBtn.focus({ preventScroll: true });
+          }
         }
 
         if (status) {
