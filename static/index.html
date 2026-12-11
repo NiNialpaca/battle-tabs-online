@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=skill-cancel-label-1" />
+  <link rel="stylesheet" href="/static/style.css?v=enemy-sunk-list-2" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -250,11 +250,8 @@
         <aside id="skillPanel" class="panel skill-panel">
           <div class="skill-panel-head">
             <h3>技能</h3>
-            <div class="legend battle-legend">
-              <div><span class="legend-box ship"></span> 自己的船</div>
-              <div><span class="legend-box hit"></span> 命中</div>
-              <div><span class="legend-box miss"></span> 未命中</div>
-              <div><span class="legend-box scan"></span> 雷達掃描</div>
+            <div id="enemySunkShips" class="battle-legend enemy-sunk-list" aria-live="polite">
+              <span class="enemy-sunk-empty">尚無對手船艦被擊沉</span>
             </div>
           </div>
           <div id="skillList"></div>
@@ -269,6 +266,6 @@
   </main>
 </div>
 <script src="/static/attack-impact.js?v=ship-impact-1"></script>
-<script src="/static/game.js?v=sunk-ship-display-names-1"></script>
+<script src="/static/game.js?v=enemy-sunk-list-2"></script>
 </body>
 </html>

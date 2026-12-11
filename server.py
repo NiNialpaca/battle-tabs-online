@@ -463,6 +463,11 @@ def public_state(
         state.update({
             "enemy_reefs": enemy["reefs"],
             "enemy_lineup": enemy.get("lineup", "tidewatch"),
+            "enemy_sunk_ships": [
+                {"id": ship["id"], "cells": ship["cells"], "sunk": True}
+                for ship in enemy["ships"]
+                if ship["sunk"]
+            ],
             "is_your_turn":
                 (
                     room["turn"]

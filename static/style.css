@@ -3014,10 +3014,28 @@ body[data-lineup="chiikawa"] #battleScreen {
 #battleScreen .battle-legend {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 8px 12px;
   margin: 0;
   font-size: 12px;
   opacity: .88;
+}
+
+#battleScreen .enemy-sunk-empty {
+  color: var(--muted);
+}
+
+#battleScreen .enemy-sunk-label {
+  color: var(--muted);
+}
+
+#battleScreen .enemy-sunk-name {
+  padding: 3px 8px;
+  border: 1px solid #b76f67;
+  border-radius: 999px;
+  background: #572d3b;
+  color: #ffe1d0;
+  font-weight: 700;
 }
 
 #battleScreen #skillList {
