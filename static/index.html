@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>咻～蹦幾勒金大聲</title>
-  <link rel="stylesheet" href="/static/style.css?v=setup-placement-count-1" />
+  <link rel="stylesheet" href="/static/style.css?v=setup-inline-feedback-1" />
   <link rel="preload" href="/static/videos/win.mp4" as="video" type="video/mp4">
   <link rel="preload" href="/static/videos/lose.mp4" as="video" type="video/mp4">
 </head>
@@ -197,6 +197,7 @@
             <div class="board-title">你的戰場</div>
             <button id="clearSetupBtn" class="clear-setup-btn" type="button" aria-haspopup="dialog" disabled>清空部署</button>
           </div>
+          <p id="setupActionStatus" class="setup-action-status" role="status"></p>
           <div id="setupBoard" class="board"></div>
         </div>
         <aside class="fleet-panel">
@@ -268,6 +269,6 @@
   </main>
 </div>
 <script src="/static/attack-impact.js?v=ship-impact-1"></script>
-<script src="/static/game.js?v=battle-repeat-target-1"></script>
+<script src="/static/game.js?v=setup-inline-feedback-1"></script>
 </body>
 </html>

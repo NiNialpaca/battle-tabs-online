@@ -1866,6 +1866,7 @@ if (copyRoomCodeBtn) {
 // ======================================================
 
 function beginSetup(state) {
+  setSetupActionStatus();
   setupReefs = state.own_reefs;
   setupReefCells = new Set(setupReefs.flatMap(reef => reef.cells));
   selectedLineup = normalizeLineup(state.own_lineup);
@@ -2553,13 +2554,14 @@ function applySetupFormation(formation) {
     candidates.sort((a, b) => a.priority - b.priority);
     const placement = candidates[0];
     if (!placement) {
-      document.getElementById("setupStatus").textContent = "找不到可用的陣型，請手動部署。";
+      setSetupActionStatus("找不到可用的陣型，請手動部署。");
       return;
     }
     placements.push({ id: ship.id, cells: placement.cells });
     placement.cells.forEach(cell => occupied.add(cell));
   }
 
+  setSetupActionStatus();
   setupShips = placements;
   selectedSetupShip = null;
   selectedPlacementShipId = null;
@@ -2574,6 +2576,11 @@ function applySetupFormation(formation) {
 
 const clearSetupBtn = document.getElementById("clearSetupBtn");
 const clearSetupDialog = document.getElementById("clearSetupDialog");
+const setupActionStatus = document.getElementById("setupActionStatus");
+
+function setSetupActionStatus(message = "") {
+  setupActionStatus.textContent = message;
+}
 
 clearSetupBtn?.addEventListener("click", () => {
   if (clearSetupBtn.disabled) return;
@@ -2584,6 +2591,7 @@ clearSetupBtn?.addEventListener("click", () => {
 clearSetupDialog?.addEventListener("close", () => {
   if (clearSetupDialog.returnValue !== "clear" || setupLocked || !setupShips.length) return;
 
+  setSetupActionStatus();
   setupShips = [];
   selectedSetupShip = null;
   selectedPlacementShipId = null;
@@ -3041,9 +3049,7 @@ function tryPlaceShip(
 
 
   if (!shipType) {
-    alert(
-      "請先從艦隊清單選擇要放置的船"
-    );
+    setSetupActionStatus("請先從艦隊清單選擇要放置的船");
 
     return;
   }
@@ -3060,9 +3066,7 @@ function tryPlaceShip(
 
   if (!cells) {
 
-    alert(
-      "超出戰場範圍"
-    );
+    setSetupActionStatus("超出戰場範圍");
 
     return;
   }
@@ -3074,14 +3078,13 @@ function tryPlaceShip(
     )
   ) {
 
-    alert(
-      "戰艦不能與其他戰艦或礁石重疊"
-    );
+    setSetupActionStatus("戰艦不能與其他戰艦或礁石重疊");
 
     return;
   }
 
 
+  setSetupActionStatus();
   setupShips.push({
     id:
       shipType.id,
@@ -3381,9 +3384,7 @@ function rotateSetupShip(
 
   if (!newCells) {
 
-    alert(
-      "這個方向會超出戰場範圍"
-    );
+    setSetupActionStatus("這個方向會超出戰場範圍");
 
     return false;
   }
@@ -3396,9 +3397,7 @@ function rotateSetupShip(
     )
   ) {
 
-    alert(
-      "旋轉後會撞到其他戰艦或礁石"
-    );
+    setSetupActionStatus("旋轉後會撞到其他戰艦或礁石");
 
     return false;
   }
@@ -3456,6 +3455,7 @@ if (rotateBtn) {
       }
 
 
+      setSetupActionStatus();
       const nextDirection =
         (direction + 90) % 360;
 
@@ -3546,6 +3546,7 @@ if (confirmSetupBtn) {
       setupLocked =
         true;
 
+      setSetupActionStatus();
 
       draggingShipIndex =
         null;

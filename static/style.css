@@ -1976,6 +1976,14 @@ body[data-lineup] #setupBoard::after {
   font-size: .875rem;
 }
 
+.setup-action-status {
+  width: min(100%, 520px);
+  min-height: 1.5em;
+  margin: -3px auto 6px;
+  color: #ffd1a0;
+  font-size: .875rem;
+}
+
 #shipList {
   display: grid;
   gap: 8px;
