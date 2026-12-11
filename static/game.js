@@ -2595,6 +2595,7 @@ clearSetupDialog?.addEventListener("close", () => {
 
 function renderSetup() {
   if (clearSetupBtn) clearSetupBtn.disabled = setupLocked || setupShips.length === 0;
+  if (rotateBtn) rotateBtn.disabled = setupLocked;
   document.querySelectorAll("[data-formation]").forEach(button => {
     button.disabled = setupLocked || setupShips.length > 0;
     button.title = setupShips.length > 0 ? "清空目前部署後即可套用陣型" : "一鍵套用此陣型";
