@@ -3822,11 +3822,20 @@ function renderEnemySunkShips(state) {
 // ======================================================
 
 const skillPreviewBoard = document.getElementById("enemyBoard");
+const squarePreviewOffsets = [
+  [-1, -1], [-1, 0], [-1, 1],
+  [0, -1], [0, 0], [0, 1],
+  [1, -1], [1, 0], [1, 1]
+];
 const skillPreviewOffsets = {
+  destroyer: squarePreviewOffsets,
   missile: [[0, 0], [-1, 0], [1, 0], [0, -1], [0, 1]],
-  radar: [[-1, -1], [-1, 0], [-1, 1], [0, -1], [0, 0], [0, 1], [1, -1], [1, 0], [1, 1]]
+  radar: squarePreviewOffsets
 };
-const skillPreviewClasses = ["missile-preview", "radar-scan-preview", "radar-strike-preview"];
+const skillPreviewClasses = [
+  "missile-preview", "radar-scan-preview", "radar-strike-preview",
+  "destroyer-strike-preview", "destroyer-candidate-preview"
+];
 
 function clearSkillPreview() {
   const selector = skillPreviewClasses.map(name => `.${name}`).join(", ");
@@ -3845,7 +3854,7 @@ skillPreviewBoard.addEventListener("pointerover", event => {
 
   const center = event.target.closest(".cell");
   clearSkillPreview();
-  if (!center) return;
+  if (!center || (selectedSkill === "destroyer" && center.classList.contains("reef-cell"))) return;
 
   const row = Number(center.dataset.row);
   const col = Number(center.dataset.col);
@@ -3858,10 +3867,13 @@ skillPreviewBoard.addEventListener("pointerover", event => {
     if (!cell) continue;
 
     const canAttack = !state.enemy_attacks[key(targetRow, targetCol)] && !cell.classList.contains("reef-cell");
-    if (selectedSkill === "missile") {
-      if (canAttack) cell.classList.add("missile-preview");
-    } else {
+    if (selectedSkill === "radar") {
       cell.classList.add(cell === center && canAttack ? "radar-strike-preview" : "radar-scan-preview");
+    } else if (canAttack) {
+      const preview = selectedSkill === "missile"
+        ? "missile-preview"
+        : cell === center ? "destroyer-strike-preview" : "destroyer-candidate-preview";
+      cell.classList.add(preview);
     }
   }
 });
