@@ -3890,6 +3890,11 @@ function renderSkills(state) {
       button.disabled =
         disabled;
 
+      if (ship.id !== "shield") {
+        button.dataset.targetSkill = ship.id;
+        button.setAttribute("aria-pressed", String(selectedSkill === ship.id));
+      }
+
 
       if (
         ship.cooldown_remaining
@@ -3947,8 +3952,7 @@ function renderSkills(state) {
 
 
             // Destroyer / Radar / Missile
-            selectedSkill =
-              ship.id;
+            selectedSkill = selectedSkill === ship.id ? null : ship.id;
 
 
             const status =
@@ -3959,14 +3963,16 @@ function renderSkills(state) {
 
             if (status) {
 
-              status.textContent =
-                `已選擇 ${getShipDisplayName(ship.id, state.own_lineup || selectedLineup)}，請點敵方格子`;
+              status.textContent = selectedSkill
+                ? `已選擇 ${getShipDisplayName(ship.id, state.own_lineup || selectedLineup)}，請點敵方格子`
+                : "已取消技能，請選擇普攻格子。";
             }
 
 
             renderSkills(
               state
             );
+            list.querySelector(`[data-target-skill="${ship.id}"]`)?.focus({ preventScroll: true });
           };
       }
 
