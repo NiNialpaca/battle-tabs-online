@@ -2182,11 +2182,11 @@ function renderShipSprites(
       const cellSize =
         rects[0].width;
 
+      const fitCrewToCell = lineup === "darkknights";
       const targetShipOffset =
-        definition.size >= 3 && ["shield", "missile"].includes(ship.id)
+        !fitCrewToCell && definition.size >= 3 && ["shield", "missile"].includes(ship.id)
           ? cellSize * 0.08
           : 0;
-      const lineupVerticalOffset = lineup === "darkknights" ? cellSize * 0.18 : 0;
 
 
       const angle =
@@ -2232,7 +2232,7 @@ function renderShipSprites(
         `${centerX - horizontalSpan / 2 - boardRect.left}px`;
 
       visual.style.top =
-        `${centerY - cellSize / 2 - boardRect.top - targetShipOffset - lineupVerticalOffset}px`;
+        `${centerY - cellSize / 2 - boardRect.top - targetShipOffset}px`;
 
       visual.style.width =
         `${horizontalSpan}px`;
@@ -2316,11 +2316,21 @@ function renderShipSprites(
         const crewScale = lineup === "nailong" && ship.id === "shield"
           ? baseCrewScale * 1.3
           : baseCrewScale;
-        const crewWidth = Math.min(horizontalSpan, cellSize * definition.size) * crewScale;
-        const combinedShip = CREW_COMPOSITE_SHIPS[lineup][ship.id];
+        const combinedShip = fitCrewToCell
+          ? { width: definition.size, height: 1 }
+          : CREW_COMPOSITE_SHIPS[lineup][ship.id];
+        const maxCrewWidth = fitCrewToCell
+          ? horizontalSpan
+          : Math.min(horizontalSpan, cellSize * definition.size) * crewScale;
+        const crewWidth = fitCrewToCell
+          ? Math.min(maxCrewWidth, cellSize * combinedShip.width / combinedShip.height)
+          : maxCrewWidth;
         const crewHeight = crewWidth * combinedShip.height / combinedShip.width;
         const crewLeft = (horizontalSpan - crewWidth) / 2;
         const crewShip = makeCrewCompositeArt("crew-board-ship", lineup, ship.id);
+        if (fitCrewToCell) {
+          crewShip.style.backgroundImage = `url("/static/images/ships/crew-units/darkknights-${ship.id}-board.png")`;
+        }
         visual.dataset.crewLineup = lineup;
         crewShip.style.width = `${crewWidth}px`;
         crewShip.style.height = `${crewHeight}px`;
