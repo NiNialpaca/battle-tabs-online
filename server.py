@@ -60,6 +60,7 @@ SHIP_DEFS = {
 
 BOARD_SIZE = 10
 REEF_TARGET_MESSAGE = "請選擇沒有礁岩的格子。"
+DEFAULT_LINEUP = "nailong"
 LINEUPS = {"nailong", "tidewatch", "dawn", "blacktide", "darkknights"}
 
 REEF_SHAPES = (
@@ -148,7 +149,7 @@ def make_player(ws, *, avoid_reef_cells=None):
         "connected": True,
         "ready": False,
         "ships": [],
-        "lineup": "tidewatch",
+        "lineup": DEFAULT_LINEUP,
         "lineup_confirmed": False,
         "attacks_received": {},
         "radar_numbers": {},
@@ -421,7 +422,7 @@ def public_state(
         "phase":
             phase,
 
-        "own_lineup": me.get("lineup", "tidewatch"),
+        "own_lineup": me.get("lineup", DEFAULT_LINEUP),
 
         "own_ready": me["ready"],
 
@@ -462,7 +463,7 @@ def public_state(
         enemy = room["players"][1 - viewer_index]
         state.update({
             "enemy_reefs": enemy["reefs"],
-            "enemy_lineup": enemy.get("lineup", "tidewatch"),
+            "enemy_lineup": enemy.get("lineup", DEFAULT_LINEUP),
             "enemy_sunk_ships": [
                 {"id": ship["id"], "cells": ship["cells"], "sunk": True}
                 for ship in enemy["ships"]

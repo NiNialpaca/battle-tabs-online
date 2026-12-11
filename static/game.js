@@ -206,11 +206,13 @@ function getShipDisplayName(shipId, lineup = selectedLineup) {
   );
 }
 
+const DEFAULT_LINEUP = LINEUPS[0].id;
+
 function normalizeLineup(lineup) {
-  return LINEUPS.some(item => item.id === lineup) ? lineup : "tidewatch";
+  return LINEUPS.some(item => item.id === lineup) ? lineup : DEFAULT_LINEUP;
 }
 
-let selectedLineup = "tidewatch";
+let selectedLineup = DEFAULT_LINEUP;
 let lineupConfirmed = false;
 let lineupSubmitting = false;
 let opponentLineupConfirmed = false;
