@@ -3029,6 +3029,41 @@ body[data-lineup="chiikawa"] #battleScreen {
   margin-inline: auto;
 }
 
+#ownBoard::after {
+  content: "";
+  position: absolute;
+  inset: -5px;
+  z-index: 8;
+  pointer-events: none;
+  border: 2px solid #a3e3ff;
+  border-radius: 12px;
+  box-shadow: 0 0 16px rgba(102, 198, 255, .62), inset 0 0 12px rgba(102, 198, 255, .48);
+  opacity: 0;
+  transition: opacity .22s ease;
+}
+
+#ownBoard.shield-active::after {
+  opacity: 1;
+}
+
+.shield-status {
+  display: inline-block;
+  margin-inline-start: 5px;
+  padding: 2px 7px;
+  border: 1px solid rgba(163, 227, 255, .52);
+  border-radius: 999px;
+  background: rgba(28, 96, 145, .48);
+  color: #c4efff;
+  font-size: .75em;
+  vertical-align: middle;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #ownBoard::after {
+    transition: none;
+  }
+}
+
 #battleScreen #skillPanel {
   width: 100%;
   min-width: 0;

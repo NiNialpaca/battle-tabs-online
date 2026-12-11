@@ -469,6 +469,7 @@ def public_state(
                 for ship in enemy["ships"]
                 if ship["sunk"]
             ],
+            "own_shield_active": me["shield_active"],
             "is_your_turn":
                 (
                     room["turn"]

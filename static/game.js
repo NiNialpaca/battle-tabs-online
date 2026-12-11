@@ -3772,6 +3772,7 @@ function renderBattle() {
     if (!pendingAttackCells.ownBoard.has(target)) renderAttackMark(cell, state.own_attacks[target]);
   }
   renderBattleShips(ownBoard, state);
+  updateOwnShield(ownBoard, state);
 
   for (const cell of enemyBoard.querySelectorAll(".cell")) {
     const target = key(cell.dataset.row, cell.dataset.col);
@@ -4097,6 +4098,19 @@ const SHIP_HIT_MS = 850;
 const attackMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
 const pendingAttackCells = { ownBoard: new Set(), enemyBoard: new Set() };
 let battleEffectsUntil = 0;
+let shieldImpactTarget = null;
+
+function updateOwnShield(board, state) {
+  const visible = state?.own_shield_active === true || shieldImpactTarget !== null;
+  board.classList.toggle("shield-active", visible);
+  document.getElementById("ownShieldStatus").classList.toggle("hidden", !visible);
+}
+
+function finishShieldImpact(board, target) {
+  if (board.id !== "ownBoard" || shieldImpactTarget !== target) return;
+  shieldImpactTarget = null;
+  updateOwnShield(board, latestState);
+}
 
 function renderBattleShips(board, state) {
   const own = board.id === "ownBoard";
@@ -4139,6 +4153,9 @@ function renderBattleWithAttacks(previousState, state) {
     targets: Object.keys(state[field]).filter(cell => !previousState[field][cell])
   }));
   const reducedMotion = attackMotion.matches;
+  if (!reducedMotion && previousState.own_shield_active && !state.own_shield_active) {
+    shieldImpactTarget = groups.find(group => group.boardId === "ownBoard").targets[0] ?? null;
+  }
   if (!reducedMotion) {
     for (const { boardId, targets } of groups) {
       for (const target of targets) pendingAttackCells[boardId].add(target);
@@ -4164,6 +4181,7 @@ function renderBattleWithAttacks(previousState, state) {
       const cell = getBoardCell(board, row, col);
       if (!cell) {
         pendingAttackCells[boardId].delete(target);
+        finishShieldImpact(board, target);
         return;
       }
 
@@ -4186,6 +4204,7 @@ function renderBattleWithAttacks(previousState, state) {
       const effectDuration = delay + ATTACK_FLIGHT_MS + impactDuration;
       const revealTarget = () => {
         if (!pendingAttackCells[boardId].delete(target)) return;
+        finishShieldImpact(board, target);
         const currentCell = getBoardCell(board, row, col);
         const radarNumber = outgoing ? latestState?.radar_numbers?.[target] : undefined;
         if (currentCell) {
