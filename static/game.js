@@ -2522,6 +2522,7 @@ function inspectSetupPlacement(size, row, col, shipDirection, ignoredShipIndex =
 }
 
 let invalidSetupCells = [];
+let setupPlacementFeedbackTimer;
 
 function paintSetupPlacementFeedback() {
   const board = document.getElementById("setupBoard");
@@ -2534,9 +2535,17 @@ function paintSetupPlacementFeedback() {
 }
 
 function showSetupPlacementFeedback({ cells, reason }) {
+  clearTimeout(setupPlacementFeedbackTimer);
   invalidSetupCells = reason ? cells : [];
   setSetupActionStatus(reason);
   paintSetupPlacementFeedback();
+
+  if (reason && draggingShipIndex === null) {
+    setupPlacementFeedbackTimer = setTimeout(() => {
+      invalidSetupCells = [];
+      paintSetupPlacementFeedback();
+    }, 1500);
+  }
 }
 
 function applySetupFormation(formation) {
@@ -2601,9 +2610,12 @@ const clearSetupDialog = document.getElementById("clearSetupDialog");
 const setupActionStatus = document.getElementById("setupActionStatus");
 
 function setSetupActionStatus(message = "") {
-  if (!message && invalidSetupCells.length) {
-    invalidSetupCells = [];
-    paintSetupPlacementFeedback();
+  if (!message) {
+    clearTimeout(setupPlacementFeedbackTimer);
+    if (invalidSetupCells.length) {
+      invalidSetupCells = [];
+      paintSetupPlacementFeedback();
+    }
   }
   if (setupActionStatus.textContent !== message) setupActionStatus.textContent = message;
 }
