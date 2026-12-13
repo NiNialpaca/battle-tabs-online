@@ -3946,13 +3946,16 @@ function playNailongMissileSkillAnimation() {
   lobbyBgm.volume = Math.min(originalLobbyVolume, getBgmVolume(0.05));
 
   const drawChromaFrame = () => {
+    if (finished || video.ended) {
+      return;
+    }
+
     if (
-      finished
-      || video.paused
-      || video.ended
-      || !video.videoWidth
+      !video.videoWidth
       || !video.videoHeight
+      || video.readyState < 2
     ) {
+      rafId = requestAnimationFrame(drawChromaFrame);
       return;
     }
 
@@ -3974,7 +3977,6 @@ function playNailongMissileSkillAnimation() {
       const g = data[i + 1];
       const b = data[i + 2];
 
-      // Chroma-key green. Keep yellow/cyan effects while removing #00FF00.
       const greenDominance = g - Math.max(r, b);
 
       if (g > 110 && greenDominance > 45) {
@@ -3987,7 +3989,6 @@ function playNailongMissileSkillAnimation() {
           data[i + 3] * (1 - strength)
         );
 
-        // Reduce green spill on semi-transparent edge pixels.
         if (data[i + 3] > 0) {
           data[i + 1] = Math.round(
             g * (1 - strength * 0.55)
@@ -4022,9 +4023,17 @@ function playNailongMissileSkillAnimation() {
     }
   };
 
-  video.addEventListener("play", () => {
+  let chromaStarted = false;
+
+  const startChroma = () => {
+    if (chromaStarted || finished) return;
+    chromaStarted = true;
     drawChromaFrame();
-  }, { once: true });
+  };
+
+  video.addEventListener("loadeddata", startChroma, { once: true });
+  video.addEventListener("canplay", startChroma, { once: true });
+  video.addEventListener("play", startChroma, { once: true });
 
   video.addEventListener("ended", finish, { once: true });
   video.addEventListener("error", finish, { once: true });
