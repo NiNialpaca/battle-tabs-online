@@ -4081,7 +4081,9 @@ function playNailongMissileSkillAnimation() {
     video.play().catch(finish);
   });
 
-  window.setTimeout(finish, 6500);
+  // Let the skill video play to its real end.
+  // Keep only a long safety fallback in case the media element gets stuck.
+  window.setTimeout(finish, 20000);
 }
 
 
