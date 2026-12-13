@@ -3909,6 +3909,64 @@ document.addEventListener("keydown", event => {
   renderSkills(latestState);
 });
 
+let nailongMissileSkillAnimationPlaying = false;
+
+function playNailongMissileSkillAnimation() {
+  const existing = document.getElementById("nailongMissileSkillOverlay");
+  if (existing) existing.remove();
+
+  const overlay = document.createElement("div");
+  overlay.id = "nailongMissileSkillOverlay";
+  overlay.className = "nailong-missile-skill-overlay";
+  overlay.setAttribute("aria-hidden", "true");
+
+  const video = document.createElement("video");
+  video.className = "nailong-missile-skill-video";
+  video.src = "/static/videos/nailong-missile-skill.mp4?v=skill-1";
+  video.autoplay = true;
+  video.playsInline = true;
+  video.preload = "auto";
+  video.muted = false;
+  video.volume = getSfxVolume(1);
+
+  overlay.appendChild(video);
+  document.body.appendChild(overlay);
+  nailongMissileSkillAnimationPlaying = true;
+
+  const originalGameVolume = gameBgm.volume;
+  const originalLobbyVolume = lobbyBgm.volume;
+  gameBgm.volume = Math.min(originalGameVolume, getBgmVolume(0.05));
+  lobbyBgm.volume = Math.min(originalLobbyVolume, getBgmVolume(0.05));
+
+  let finished = false;
+  const finish = () => {
+    if (finished) return;
+    finished = true;
+    nailongMissileSkillAnimationPlaying = false;
+    overlay.classList.add("is-ending");
+    gameBgm.volume = originalGameVolume;
+    lobbyBgm.volume = originalLobbyVolume;
+
+    window.setTimeout(() => overlay.remove(), 180);
+
+    const status = document.getElementById("statusText");
+    if (status && selectedSkill === "missile") {
+      status.textContent = "奶蛙變身完成！請點敵方格子發射十字飛彈。";
+    }
+  };
+
+  video.addEventListener("ended", finish, { once: true });
+  video.addEventListener("error", finish, { once: true });
+
+  video.currentTime = 0;
+  video.play().catch(() => {
+    video.muted = true;
+    video.play().catch(finish);
+  });
+
+  window.setTimeout(finish, 5500);
+}
+
 function renderSkills(state) {
   clearSkillPreview();
   if (shieldConfirmDialog.open && !canConfirmShield(state)) shieldConfirmDialog.close("cancel");
@@ -4041,7 +4099,16 @@ function renderSkills(state) {
             }
 
             // Destroyer / Radar / Missile
-            selectedSkill = selectedSkill === ship.id ? null : ship.id;
+            const wasSelected = selectedSkill === ship.id;
+            selectedSkill = wasSelected ? null : ship.id;
+
+            if (
+              !wasSelected
+              && ship.id === "missile"
+              && normalizeLineup(state.own_lineup || selectedLineup) === "nailong"
+            ) {
+              playNailongMissileSkillAnimation();
+            }
 
 
             const status =
@@ -4053,7 +4120,13 @@ function renderSkills(state) {
             if (status) {
 
               status.textContent = selectedSkill
-                ? `已選擇 ${getShipDisplayName(ship.id, state.own_lineup || selectedLineup)}，請點敵方格子`
+                ? (
+                    ship.id === "missile"
+                    && normalizeLineup(state.own_lineup || selectedLineup) === "nailong"
+                    && nailongMissileSkillAnimationPlaying
+                      ? "奶蛙變身中…"
+                      : `已選擇 ${getShipDisplayName(ship.id, state.own_lineup || selectedLineup)}，請點敵方格子`
+                  )
                 : "已取消技能，請選擇普攻格子。";
             }
 
@@ -4282,6 +4355,14 @@ function onEnemyClick(
 ) {
 
   if (!canActInBattle(latestState)) return;
+
+  if (nailongMissileSkillAnimationPlaying) {
+    const status = document.getElementById("statusText");
+    if (status) {
+      status.textContent = "奶蛙變身中，動畫結束後再選擇目標。";
+    }
+    return;
+  }
 
   const target = key(row, col);
   if (!selectedSkill && latestState.enemy_attacks[target]) {
