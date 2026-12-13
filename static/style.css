@@ -3806,3 +3806,44 @@ input:focus-visible,
     line-height: 1.25;
   }
 }
+
+
+/* =========================================================
+   Nailong missile transformation skill
+   ========================================================= */
+
+.nailong-missile-skill-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000012;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  background: rgba(2, 8, 18, .12);
+  opacity: 1;
+  transition: opacity .18s ease;
+}
+
+.nailong-missile-skill-overlay.is-ending {
+  opacity: 0;
+}
+
+.nailong-missile-skill-video {
+  width: min(78vw, 980px);
+  max-height: 82vh;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 38px rgba(0, 0, 0, .32));
+}
+
+@media (max-width: 620px) {
+  .nailong-missile-skill-video {
+    width: min(96vw, 720px);
+    max-height: 72svh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nailong-missile-skill-overlay {
+    transition: none;
+  }
+}
