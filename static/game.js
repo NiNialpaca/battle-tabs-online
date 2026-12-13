@@ -3977,21 +3977,57 @@ function playNailongMissileSkillAnimation() {
       const g = data[i + 1];
       const b = data[i + 2];
 
-      const greenDominance = g - Math.max(r, b);
+      const maxRB = Math.max(r, b);
+      const minRB = Math.min(r, b);
+      const greenDominance = g - maxRB;
+      const greenPurity = g - minRB;
 
-      if (g > 110 && greenDominance > 45) {
-        const strength = Math.min(
+      // Wider chroma-key range for compressed green-screen video.
+      if (
+        g > 85
+        && greenDominance > 28
+        && greenPurity > 38
+      ) {
+        const dominanceStrength = Math.min(
           1,
-          (greenDominance - 45) / 110
+          (greenDominance - 28) / 95
         );
 
-        data[i + 3] = Math.round(
-          data[i + 3] * (1 - strength)
+        const brightnessStrength = Math.min(
+          1,
+          Math.max(0, (g - 85) / 135)
+        );
+
+        const strength = Math.min(
+          1,
+          Math.max(
+            dominanceStrength,
+            brightnessStrength * 0.72
+          )
+        );
+
+        // Remove most green pixels completely; feather edge pixels.
+        const alphaScale =
+          strength > 0.72
+            ? 0
+            : 1 - strength * 1.18;
+
+        data[i + 3] = Math.max(
+          0,
+          Math.round(
+            data[i + 3] * alphaScale
+          )
         );
 
         if (data[i + 3] > 0) {
+          // Strong spill suppression on semi-transparent edges.
+          const neutralGreen =
+            Math.max(r, b);
+
           data[i + 1] = Math.round(
-            g * (1 - strength * 0.55)
+            g
+            - (g - neutralGreen)
+              * Math.min(1, strength * 1.35)
           );
         }
       }
