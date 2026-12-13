@@ -3870,3 +3870,14 @@ input:focus-visible,
     max-height: 84svh;
   }
 }
+
+#setupBoard .cell.setup-placement-invalid::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  border: 2px solid #ff818a;
+  border-radius: inherit;
+  background: rgb(213 47 66 / 32%);
+  pointer-events: none;
+}

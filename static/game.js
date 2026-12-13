@@ -2404,7 +2404,8 @@ function buildShipCells(
   size,
   startRow,
   startCol,
-  shipDirection
+  shipDirection,
+  allowOutside = false
 ) {
 
   const cells =
@@ -2436,7 +2437,7 @@ function buildShipCells(
 
 
     if (
-      !inBounds(
+      !allowOutside && !inBounds(
         row,
         col
       )
@@ -2502,49 +2503,40 @@ function getPlacedShipRotation(
 // 碰撞檢查
 // ======================================================
 
-function hasSetupCollision(
-  testCells,
-  ignoredShipIndex = null
-) {
+function inspectSetupPlacement(size, row, col, shipDirection, ignoredShipIndex = null) {
+  const footprint = buildShipCells(size, row, col, shipDirection, true);
+  const cells = footprint.filter(cell => inBounds(...cell.split(",").map(Number)));
+  let reason = "";
 
-  const occupied =
-    new Set(setupReefCells);
+  if (cells.length !== footprint.length) {
+    reason = "超出棋盤範圍";
+  } else if (cells.some(cell => setupReefCells.has(cell))) {
+    reason = "會撞到礁岩";
+  } else if (setupShips.some((ship, index) =>
+    index !== ignoredShipIndex && ship.cells.some(cell => cells.includes(cell))
+  )) {
+    reason = "會撞到其他戰艦";
+  }
 
+  return { cells, reason };
+}
 
-  setupShips.forEach(
-    (
-      ship,
-      index
-    ) => {
+let invalidSetupCells = [];
 
-      if (
-        index
-        ===
-        ignoredShipIndex
-      ) {
+function paintSetupPlacementFeedback() {
+  const board = document.getElementById("setupBoard");
+  board.querySelectorAll(".setup-placement-invalid").forEach(cell => {
+    cell.classList.remove("setup-placement-invalid");
+  });
+  invalidSetupCells.forEach(cell => {
+    getBoardCell(board, ...cell.split(",").map(Number))?.classList.add("setup-placement-invalid");
+  });
+}
 
-        return;
-      }
-
-
-      ship.cells.forEach(
-        cell => {
-
-          occupied.add(
-            cell
-          );
-        }
-      );
-    }
-  );
-
-
-  return testCells.some(
-    cell =>
-      occupied.has(
-        cell
-      )
-  );
+function showSetupPlacementFeedback({ cells, reason }) {
+  invalidSetupCells = reason ? cells : [];
+  setSetupActionStatus(reason);
+  paintSetupPlacementFeedback();
 }
 
 function applySetupFormation(formation) {
@@ -2609,7 +2601,11 @@ const clearSetupDialog = document.getElementById("clearSetupDialog");
 const setupActionStatus = document.getElementById("setupActionStatus");
 
 function setSetupActionStatus(message = "") {
-  setupActionStatus.textContent = message;
+  if (!message && invalidSetupCells.length) {
+    invalidSetupCells = [];
+    paintSetupPlacementFeedback();
+  }
+  if (setupActionStatus.textContent !== message) setupActionStatus.textContent = message;
 }
 
 clearSetupBtn?.addEventListener("click", () => {
@@ -2668,6 +2664,7 @@ function renderSetup() {
     tryPlaceShip
   );
   renderReefs(board, setupReefs);
+  paintSetupPlacementFeedback();
 
 
   // ====================================================
@@ -2785,6 +2782,7 @@ function renderSetup() {
                 shipIndex;
 
 
+              setSetupActionStatus();
               draggingShipIndex =
                 shipIndex;
 
@@ -3085,36 +3083,11 @@ function tryPlaceShip(
   }
 
 
-  const cells =
-    buildShipCells(
-      shipType.size,
-      row,
-      col,
-      direction
-    );
+  const placement = inspectSetupPlacement(shipType.size, row, col, direction);
+  showSetupPlacementFeedback(placement);
+  if (placement.reason) return;
 
-
-  if (!cells) {
-
-    setSetupActionStatus("超出戰場範圍");
-
-    return;
-  }
-
-
-  if (
-    hasSetupCollision(
-      cells
-    )
-  ) {
-
-    setSetupActionStatus("戰艦不能與其他戰艦或礁石重疊");
-
-    return;
-  }
-
-
-  setSetupActionStatus();
+  const { cells } = placement;
   setupShips.push({
     id:
       shipType.id,
@@ -3153,206 +3126,54 @@ function tryPlaceShip(
 // 移動已放的船
 // ======================================================
 
-function moveSetupShip(
-  shipIndex,
-  startRow,
-  startCol
-) {
+function inspectSetupDrag(event, shipIndex) {
+  const ship = setupShips[shipIndex];
+  const board = document.getElementById("setupBoard");
+  const cell = document.elementFromPoint(event.clientX, event.clientY)?.closest(".cell");
 
-  if (setupLocked) {
-    return false;
+  if (!cell || !board.contains(cell)) {
+    return { cells: ship.cells, reason: "超出棋盤範圍" };
   }
 
-
-  const ship =
-    setupShips[
-      shipIndex
-    ];
-
-
-  if (!ship) {
-    return false;
-  }
-
-
-  const definition =
-    SHIP_TYPES.find(
-      item =>
-        item.id
-        ===
-        ship.id
-    );
-
-
-  if (!definition) {
-    return false;
-  }
-
-
-  const shipDirection =
-    getPlacedShipRotation(
-      ship
-    );
-
-
-  const newCells =
-    buildShipCells(
-      definition.size,
-      startRow,
-      startCol,
-      shipDirection
-    );
-
-
-  if (!newCells) {
-
-    return false;
-  }
-
-
-  if (
-    hasSetupCollision(
-      newCells,
-      shipIndex
-    )
-  ) {
-
-    return false;
-  }
-
-
-  ship.cells =
-    newCells;
-
-
-  selectedSetupShip =
-    shipIndex;
-
-
-  return true;
+  return inspectSetupPlacement(
+    ship.cells.length,
+    Number(cell.dataset.row) - dragOffsetRow,
+    Number(cell.dataset.col) - dragOffsetCol,
+    getPlacedShipRotation(ship),
+    shipIndex
+  );
 }
 
+document.addEventListener("pointermove", event => {
+  if (setupLocked || draggingShipIndex === null) return;
+  showSetupPlacementFeedback(inspectSetupDrag(event, draggingShipIndex));
+});
 
-// ======================================================
-// 全域 pointerup：拖船真正放下
-// ======================================================
+document.addEventListener("pointerup", event => {
+  if (setupLocked || draggingShipIndex === null) return;
 
-document.addEventListener(
-  "pointerup",
-  event => {
+  const shipIndex = draggingShipIndex;
+  const placement = inspectSetupDrag(event, shipIndex);
+  draggingShipIndex = null;
+  document.body.classList.remove("dragging-ship");
+  showSetupPlacementFeedback(placement);
 
-    if (
-      setupLocked
-      ||
-      draggingShipIndex
-      ===
-      null
-    ) {
-
-      return;
-    }
-
-
-    const currentDraggingIndex =
-      draggingShipIndex;
-
-
-    draggingShipIndex =
-      null;
-
-
-    document.body.classList.remove(
-      "dragging-ship"
-    );
-
-
-    const board =
-      document.getElementById(
-        "setupBoard"
-      );
-
-
-    if (!board) {
-
-      renderSetup();
-
-      return;
-    }
-
-
-    const element =
-      document.elementFromPoint(
-        event.clientX,
-        event.clientY
-      );
-
-
-    if (!element) {
-
-      renderSetup();
-
-      return;
-    }
-
-
-    const cell =
-      element.closest(
-        ".cell"
-      );
-
-
-    if (
-      !cell
-      ||
-      !board.contains(
-        cell
-      )
-    ) {
-
-      renderSetup();
-
-      return;
-    }
-
-
-    const targetRow =
-      Number(
-        cell.dataset.row
-      );
-
-
-    const targetCol =
-      Number(
-        cell.dataset.col
-      );
-
-
-    moveSetupShip(
-      currentDraggingIndex,
-      targetRow - dragOffsetRow,
-      targetCol - dragOffsetCol
-    );
-
-
-    renderSetup();
+  if (!placement.reason) {
+    setupShips[shipIndex].cells = placement.cells;
+    selectedSetupShip = shipIndex;
   }
-);
+  renderSetup();
+});
 
+function cancelSetupDrag() {
+  if (draggingShipIndex === null) return;
+  draggingShipIndex = null;
+  document.body.classList.remove("dragging-ship");
+  setSetupActionStatus();
+}
 
-// 如果滑鼠離開視窗，也結束拖曳
-window.addEventListener(
-  "blur",
-  () => {
-
-    draggingShipIndex =
-      null;
-
-
-    document.body.classList.remove(
-      "dragging-ship"
-    );
-  }
-);
+document.addEventListener("pointercancel", cancelSetupDrag);
+window.addEventListener("blur", cancelSetupDrag);
 
 
 // ======================================================
@@ -3403,36 +3224,13 @@ function rotateSetupShip(
       .map(Number);
 
 
-  const newCells =
-    buildShipCells(
-      definition.size,
-      startRow,
-      startCol,
-      newDirection
-    );
+  const placement = inspectSetupPlacement(
+    definition.size, startRow, startCol, newDirection, shipIndex
+  );
+  showSetupPlacementFeedback(placement);
+  if (placement.reason) return false;
 
-
-  if (!newCells) {
-
-    setSetupActionStatus("這個方向會超出戰場範圍");
-
-    return false;
-  }
-
-
-  if (
-    hasSetupCollision(
-      newCells,
-      shipIndex
-    )
-  ) {
-
-    setSetupActionStatus("旋轉後會撞到其他戰艦或礁石");
-
-    return false;
-  }
-
-
+  const newCells = placement.cells;
   ship.cells =
     newCells;
 
