@@ -3850,8 +3850,8 @@ input:focus-visible,
 
 
 .nailong-missile-skill-canvas {
-  width: min(78vw, 980px);
-  max-height: 82vh;
+  width: min(94vw, 1320px);
+  max-height: 90vh;
   object-fit: contain;
   filter: drop-shadow(0 22px 38px rgba(0, 0, 0, .32));
 }
@@ -3866,7 +3866,7 @@ input:focus-visible,
 
 @media (max-width: 620px) {
   .nailong-missile-skill-canvas {
-    width: min(96vw, 720px);
-    max-height: 72svh;
+    width: min(100vw, 900px);
+    max-height: 84svh;
   }
 }
