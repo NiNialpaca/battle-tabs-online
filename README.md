@@ -2,6 +2,8 @@
 
 Battle Tabs Online 是一款以經典海戰棋為基礎的雙人線上對戰遊戲。
 
+🎮 **線上遊玩：** https://battle-tabs-online.onrender.com
+
 玩家需要先部署自己的 4 艘戰艦，再和對手輪流攻擊敵方海域。除了普通攻擊以外，每艘戰艦都有不同的技能，因此除了猜測敵方船的位置，也要考慮技能的使用時機與冷卻。
 
 ---
@@ -123,7 +125,7 @@ Battle Tabs Online 是一款以經典海戰棋為基礎的雙人線上對戰遊�
 WIN / LOSE
 ```
 
-遊戲已部署至 Railway，因此玩家不需要下載程式，也不需要註冊帳號，只要打開網站並輸入房間代碼即可進行遠端對戰。
+遊戲已部署至 Render，因此玩家不需要下載程式，也不需要註冊帳號，只要開啟 https://battle-tabs-online.onrender.com 並輸入房間代碼即可進行遠端對戰。
 
 ---
 
@@ -140,7 +142,7 @@ WIN / LOSE
 - 技能冷卻系統
 - WIN / LOSE 結算畫面
 - WebSocket 斷線重新連線
-- 遠端 Railway 部署
+- 遠端 Render 部署
 
 ---
 
@@ -162,7 +164,7 @@ WIN / LOSE
 ### Deployment
 
 - GitHub
-- Railway
+- Render
 
 ---
 
