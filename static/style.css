@@ -3847,3 +3847,26 @@ input:focus-visible,
     transition: none;
   }
 }
+
+
+.nailong-missile-skill-canvas {
+  width: min(78vw, 980px);
+  max-height: 82vh;
+  object-fit: contain;
+  filter: drop-shadow(0 22px 38px rgba(0, 0, 0, .32));
+}
+
+.nailong-missile-skill-source {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 620px) {
+  .nailong-missile-skill-canvas {
+    width: min(96vw, 720px);
+    max-height: 72svh;
+  }
+}
