@@ -3920,29 +3920,96 @@ function playNailongMissileSkillAnimation() {
   overlay.className = "nailong-missile-skill-overlay";
   overlay.setAttribute("aria-hidden", "true");
 
+  const canvas = document.createElement("canvas");
+  canvas.className = "nailong-missile-skill-canvas";
+
   const video = document.createElement("video");
-  video.className = "nailong-missile-skill-video";
-  video.src = "/static/videos/nailong-missile-skill.mp4?v=skill-1";
-  video.autoplay = true;
+  video.src = "/static/videos/nailong-missile-skill.mp4?v=skill-2";
   video.playsInline = true;
   video.preload = "auto";
   video.muted = false;
   video.volume = getSfxVolume(1);
+  video.crossOrigin = "anonymous";
+  video.className = "nailong-missile-skill-source";
 
-  overlay.appendChild(video);
+  overlay.append(canvas, video);
   document.body.appendChild(overlay);
   nailongMissileSkillAnimationPlaying = true;
+
+  const ctx = canvas.getContext("2d", { willReadFrequently: true });
+  let rafId = null;
+  let finished = false;
 
   const originalGameVolume = gameBgm.volume;
   const originalLobbyVolume = lobbyBgm.volume;
   gameBgm.volume = Math.min(originalGameVolume, getBgmVolume(0.05));
   lobbyBgm.volume = Math.min(originalLobbyVolume, getBgmVolume(0.05));
 
-  let finished = false;
+  const drawChromaFrame = () => {
+    if (
+      finished
+      || video.paused
+      || video.ended
+      || !video.videoWidth
+      || !video.videoHeight
+    ) {
+      return;
+    }
+
+    if (
+      canvas.width !== video.videoWidth
+      || canvas.height !== video.videoHeight
+    ) {
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+    }
+
+    ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+    const frame = ctx.getImageData(0, 0, canvas.width, canvas.height);
+    const data = frame.data;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+
+      // Chroma-key green. Keep yellow/cyan effects while removing #00FF00.
+      const greenDominance = g - Math.max(r, b);
+
+      if (g > 110 && greenDominance > 45) {
+        const strength = Math.min(
+          1,
+          (greenDominance - 45) / 110
+        );
+
+        data[i + 3] = Math.round(
+          data[i + 3] * (1 - strength)
+        );
+
+        // Reduce green spill on semi-transparent edge pixels.
+        if (data[i + 3] > 0) {
+          data[i + 1] = Math.round(
+            g * (1 - strength * 0.55)
+          );
+        }
+      }
+    }
+
+    ctx.putImageData(frame, 0, 0);
+    rafId = requestAnimationFrame(drawChromaFrame);
+  };
+
   const finish = () => {
     if (finished) return;
     finished = true;
+
     nailongMissileSkillAnimationPlaying = false;
+
+    if (rafId !== null) {
+      cancelAnimationFrame(rafId);
+    }
+
     overlay.classList.add("is-ending");
     gameBgm.volume = originalGameVolume;
     lobbyBgm.volume = originalLobbyVolume;
@@ -3955,17 +4022,23 @@ function playNailongMissileSkillAnimation() {
     }
   };
 
+  video.addEventListener("play", () => {
+    drawChromaFrame();
+  }, { once: true });
+
   video.addEventListener("ended", finish, { once: true });
   video.addEventListener("error", finish, { once: true });
 
   video.currentTime = 0;
+
   video.play().catch(() => {
     video.muted = true;
     video.play().catch(finish);
   });
 
-  window.setTimeout(finish, 5500);
+  window.setTimeout(finish, 6500);
 }
+
 
 function renderSkills(state) {
   clearSkillPreview();
