@@ -1804,6 +1804,8 @@ const copyRoomCodeBtn =
     "copyRoomCodeBtn"
   );
 
+let copyRoomCodeTimer;
+
 if (copyRoomCodeBtn) {
   copyRoomCodeBtn.onclick =
     async () => {
@@ -1852,7 +1854,8 @@ if (copyRoomCodeBtn) {
         copyRoomCodeBtn.textContent =
           "已複製";
 
-        setTimeout(
+        clearTimeout(copyRoomCodeTimer);
+        copyRoomCodeTimer = setTimeout(
           () => {
             copyRoomCodeBtn.textContent =
               "複製房號";
@@ -1866,6 +1869,8 @@ if (copyRoomCodeBtn) {
 
       } catch (error) {
 
+        clearTimeout(copyRoomCodeTimer);
+        copyRoomCodeBtn.textContent = "複製房號";
         console.error(
           "複製房號失敗:",
           error
