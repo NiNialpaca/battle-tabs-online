@@ -1071,6 +1071,7 @@ function wsUrl() {
 
 
 let lobbyRequestPending = false;
+let requestedLobbyAction = null;
 
 function connectSocket(onOpen) {
 
@@ -1297,6 +1298,7 @@ if (createRoomBtn) {
     () => {
       if (lobbyRequestPending) return;
       lobbyRequestPending = true;
+      requestedLobbyAction = "create";
 
       const status =
         document.getElementById(
@@ -1448,6 +1450,7 @@ if (joinRoomBtn) {
 
 
       lobbyRequestPending = true;
+      requestedLobbyAction = "join";
       connectSocket(
         () => {
 
@@ -1763,6 +1766,11 @@ function handleMessage(msg) {
       }
       lobbyRequestPending = false;
       document.getElementById("lobbyStatus").textContent = msg.message;
+      if (requestedLobbyAction === "join" && !document.getElementById("lobbyJoinPane").classList.contains("hidden")) {
+        roomCodeInput.focus();
+        roomCodeInput.select();
+      }
+      requestedLobbyAction = null;
       return;
     }
 
